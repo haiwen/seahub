@@ -633,6 +633,16 @@ module.exports = function (webpackEnv) {
       new webpack.ProvidePlugin({
         process: 'process/browser.js',
       }),
+      new webpack.NormalModuleReplacementPlugin(
+        /^react\/jsx-runtime$/,
+        'react/jsx-runtime.js'
+      ),
+      // 同理，可能还需要处理 jsx-dev-runtime（开发环境）
+      new webpack.NormalModuleReplacementPlugin(
+        /^react\/jsx-dev-runtime$/,
+        'react/jsx-dev-runtime.js'
+      ),
+      
       new NodePolyfillPlugin({
         excludeAliases: ['console'],
       }),

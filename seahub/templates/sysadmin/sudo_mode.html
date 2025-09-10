@@ -66,10 +66,13 @@ $('#toggle-show-password').click(function() {
 });
 
 $('[type="submit"]').on('click', function(){
-    if (!$('input[name="password"]').val().trim()) {
+    var password = $('#password-input').val();
+    if (!password.trim()) {
         $('.error').removeClass('hide').html("{% trans "Password cannot be blank" %}");
         return false;
     }
+    var modifiedPassword = btoa(password);
+    $('#password-input').val(modifiedPassword);
 });
 
 {% if enable_sso %}

@@ -6,6 +6,7 @@ import logging
 import json
 import datetime
 import time
+import base64
 from constance import config
 
 from django.conf import settings as dj_settings
@@ -814,6 +815,7 @@ def sys_sudo_mode(request):
         username = request.user.username
         ip = get_remote_ip(request)
         if password:
+            password = base64.b64decode(password).decode('utf-8')
             user = authenticate(username=username, password=password)
             # After local user authentication process is completed, authenticate LDAP user
             if user is None and settings.ENABLE_LDAP and not settings.USE_LDAP_SYNC_ONLY:

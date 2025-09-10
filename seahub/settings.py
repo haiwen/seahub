@@ -135,6 +135,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'seahub.auth.middleware.AuthenticationMiddleware',
     'seahub.base.middleware.BaseMiddleware',
+    'seahub.base.middleware.CountAPICallsMiddleware',
     'seahub.base.middleware.InfobarMiddleware',
     'seahub.password_session.middleware.CheckPasswordHash',
     'seahub.base.middleware.ForcePasswdChangeMiddleware',
@@ -811,7 +812,16 @@ else:
                 'maxBytes': 1024*1024*100,  # 100 MB
                 'backupCount': 5,
                 'formatter': 'standard',
-            }
+            },
+            # custom for pingan
+            'admin_operation_handler': {
+                'level': 'INFO',
+                'class': 'logging.handlers.RotatingFileHandler',
+                'filename': os.path.join(LOG_DIR, 'admin_operation.log'),
+                'maxBytes': 1024 * 1024 * 100,  # 100 MB
+                'backupCount': 500,
+                'formatter': 'standard',
+            },
         },
         'loggers': {
             '': {
@@ -843,7 +853,13 @@ else:
                 'handlers': ['seahub_email_sender_handler', ],
                 'level': 'INFO',
                 'propagate': False
-            }
+            },
+            # custom for pingan
+            'admin_operation': {
+                'handlers': ['admin_operation_handler', ],
+                'level': 'INFO',
+                'propagate': False
+            },
         }
     }
 
