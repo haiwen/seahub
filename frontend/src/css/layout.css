@@ -349,3 +349,9 @@ img[src=""],img:not([src]) { /* for first loading img*/
   font-size: 13px;
   color: #666;
 }
+
+.guest-layout {
+  text-align: center;
+  font-size: 18px;
+  padding: 100px;
+}

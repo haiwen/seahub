@@ -9,7 +9,7 @@ import RepoHistoryDialog from '../../dialog/repo-history';
 
 import './index.css';
 
-const DirOthers = ({ userPerm, repoID, currentRepoInfo }) => {
+const DirOthers = ({ userPerm, repoID, currentRepoInfo, isExternal }) => {
   const showSettings = currentRepoInfo.is_admin; // repo owner, department admin, shared with 'Admin' permission
   let [isSettingsDialogOpen, setSettingsDialogOpen] = useState(false);
   const toggleSettingsDialog = () => {
@@ -52,6 +52,7 @@ const DirOthers = ({ userPerm, repoID, currentRepoInfo }) => {
           currentRepoInfo={currentRepoInfo}
           showTrashDialog={showTrashDialog}
           toggleTrashDialog={toggleTrashDialog}
+          isExternal={isExternal}
         />
       )}
       {isSettingsDialogOpen && (

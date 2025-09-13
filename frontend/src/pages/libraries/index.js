@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import cookie from 'react-cookies';
 import { Utils } from '../../utils/utils';
 import { seafileAPI } from '../../utils/seafile-api';
-import { gettext, canAddRepo, canViewOrg, enableOCM } from '../../utils/constants';
+import { gettext, canAddRepo, canViewOrg, enableOCM, isGuest } from '../../utils/constants';
 import Repo from '../../models/repo';
 import Group from '../../models/group';
 import toaster from '../../components/toast';
@@ -64,6 +64,9 @@ class Libraries extends Component {
   }
 
   initLibraries = () => {
+    if (isGuest) {
+      return;
+    }
     const promiseListRepos = seafileAPI.listRepos({ 'type': ['mine', 'shared', 'public'] });
     const promiseListGroups = seafileAPI.listGroups(true);
     Promise.all([promiseListRepos, promiseListGroups]).then(res => {
@@ -421,6 +424,25 @@ class Libraries extends Component {
   };
 
   render() {
+    if (isGuest) {
+      return (
+        <>
+          <div className="main-panel-center">
+            <div className="cur-view-container">
+              <div className="cur-view-path">
+                <h3 className="sf-heading m-0"> </h3>
+              </div>
+              <div className="cur-view-content">
+                <div className="guest-layout">
+                  访客模式下无法访问平安网盘主页，如需获得完整的平安网盘用户权限，请 <a href="http://626888.paic.com.cn/#/main/ereport/eventReport/1098">点击申请</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      );
+    }
+
     const { isLoading, currentViewMode, sortBy, sortOrder, groupList } = this.state;
     const isDesktop = Utils.isDesktop();
     const sortIcon = sortOrder === 'asc' ? <span className="sf3-font sf3-font-down rotate-180 d-inline-block"></span> : <span className="sf3-font sf3-font-down"></span>;

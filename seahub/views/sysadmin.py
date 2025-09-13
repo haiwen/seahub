@@ -46,6 +46,9 @@ from seahub.forms import SetUserQuotaForm, AddUserForm
 from seahub.options.models import UserOptions
 from seahub.profile.models import Profile, DetailedProfile
 from seahub.signals import repo_deleted
+from seahub.profile.models import Profile, DetailedProfile, ExUser
+from seahub.signals import repo_deleted, institution_deleted
+from seahub.share.models import FileShare, UploadLinkShare
 from seahub.admin_log.signals import admin_operation
 from seahub.admin_log.models import USER_DELETE, USER_ADD
 import seahub.settings as settings
@@ -85,6 +88,11 @@ def sysadmin_react_fake_view(request, **kwargs):
     if multi_institution:
         institutions = [inst.name for inst in Institution.objects.all()]
 
+    username = request.user.username
+    can_use_ex_repos = False
+    if ExUser.objects.filter(email=username).exists():
+        can_use_ex_repos = True 
+
     return render(request, 'sysadmin/sysadmin_react_app.html', {
         'constance_enabled': dj_settings.CONSTANCE_ENABLED,
         'multi_tenancy': MULTI_TENANCY,
@@ -104,6 +112,7 @@ def sysadmin_react_fake_view(request, **kwargs):
         'have_ldap': get_ldap_info(),
         'two_factor_auth_enabled': has_two_factor_auth(),
         'enable_share_link_report_abuse': ENABLE_SHARE_LINK_REPORT_ABUSE,
+        'can_use_ex_repos': can_use_ex_repos
     })
 
 def can_view_sys_admin_repo(repo):

@@ -195,7 +195,7 @@ class TrashDialog extends React.Component {
             close={
               <div className="button-control">
                 <a className="trash-dialog-old-page" href={oldTrashUrl}>{gettext('Visit old version page')}</a>
-                {(enableUserCleanTrash && !showFolder && isRepoAdmin) &&
+                {(enableUserCleanTrash && !showFolder && isRepoAdmin && !this.props.isExternal) &&
                   <button className="btn btn-secondary clean flex-shrink-0 ml-4" onClick={this.cleanTrash}>{gettext('Clean')}</button>
                 }
                 <button type="button" className="close seahub-modal-btn" aria-label={gettext('Close')} onClick={toggleTrashDialog}>
@@ -254,7 +254,8 @@ TrashDialog.propTypes = {
   repoID: PropTypes.string.isRequired,
   currentRepoInfo: PropTypes.object.isRequired,
   showTrashDialog: PropTypes.bool.isRequired,
-  toggleTrashDialog: PropTypes.func.isRequired
+  toggleTrashDialog: PropTypes.func.isRequired,
+  isExternal: PropTypes.bool,
 };
 
 export default TrashDialog;

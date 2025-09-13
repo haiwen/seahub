@@ -32,6 +32,7 @@ const propTypes = {
   onItemsMove: PropTypes.func.isRequired,
   getMenuContainerSize: PropTypes.func,
   updateDirent: PropTypes.func,
+  isExternal: PropTypes.bool,
 };
 
 class DirColumnNav extends React.Component {
@@ -74,7 +75,7 @@ class DirColumnNav extends React.Component {
             />
             <DirViews repoID={repoID} currentPath={currentPath} userPerm={userPerm} currentRepoInfo={currentRepoInfo} />
             <DirTags repoID={repoID} currentPath={currentPath} userPerm={userPerm} currentRepoInfo={currentRepoInfo} />
-            <DirOthers repoID={repoID} userPerm={userPerm} currentRepoInfo={currentRepoInfo} />
+            <DirOthers repoID={repoID} userPerm={userPerm} currentRepoInfo={currentRepoInfo} isExternal={this.props.isExternal}/>
           </>
         )}
       </div>

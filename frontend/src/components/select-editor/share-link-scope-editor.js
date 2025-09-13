@@ -14,11 +14,11 @@ class ShareLinkScopeEditor extends React.Component {
 
   translateScope = (scope) => {
     if (scope === 'all_users') {
-      return gettext('Anyone with the link');
+      return gettext('全网盘用户');
     }
 
     if (scope === 'specific_users') {
-      return gettext('Specific users in the team');
+      return gettext('指定用户');
     }
 
     if (scope === 'specific_emails') {

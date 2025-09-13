@@ -9,6 +9,7 @@ const propTypes = {
   libraryType: PropTypes.string.isRequired,
   onCreateRepo: PropTypes.func.isRequired,
   onCreateToggle: PropTypes.func.isRequired,
+  isExternal: PropTypes.bool,
 };
 
 class CreateRepoDialog extends React.Component {
@@ -165,6 +166,13 @@ class CreateRepoDialog extends React.Component {
         passwd: password,
       };
     }
+    if (libraryType === 'external') {
+      repo = {
+        name: repoName,
+        passwd: password,
+        is_external: true,
+      };
+    }
 
     const storage_id = this.state.storage_id;
     if (storage_id) {
@@ -230,7 +238,7 @@ class CreateRepoDialog extends React.Component {
                 </Input>
               </FormGroup>
             )}
-            {enableEncryptedLibrary &&
+            {enableEncryptedLibrary && !this.props.isExternal &&
               <div>
                 <FormGroup check>
                   <Input type="checkbox" id="encrypt" onChange={this.onEncrypted} />
