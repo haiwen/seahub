@@ -398,7 +398,7 @@ class LinkCreation extends React.Component {
                 />
                 }
               </FormGroup>
-              {isEmailConfigured && (
+              { false && (
                 <FormGroup check className="ml-4">
                   <Label check>
                     <Input type="radio" name='scope' value={'specific_emails'} checked={this.state.currentScope === 'specific_emails'} onChange={this.setScope} className="mr-1" />

@@ -370,7 +370,7 @@ class SeafileAPI {
     return this._sendPostRequest(url, form);
   }
 
-  updateShareLink(token, permissions, expirationTime = '') {
+  updateShareLink(token, permissions, expirationTime = '', scope = '') {
     var url = this.server + '/api/v2.1/share-links/' + token + '/';
     let form = new FormData();
     if (permissions) {
@@ -378,6 +378,9 @@ class SeafileAPI {
     }
     if (expirationTime) {
       form.append('expiration_time', expirationTime);
+    }
+    if (scope) {
+      form.append('user_scope', scope);
     }
     return this.req.put(url, form);
   }

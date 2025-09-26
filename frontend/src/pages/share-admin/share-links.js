@@ -2,7 +2,7 @@ import React, { Component, Fragment } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from '@gatsbyjs/reach-router';
 import dayjs from 'dayjs';
-import { Dropdown, DropdownToggle, DropdownItem } from 'reactstrap';
+import { Dropdown, DropdownToggle, DropdownItem, Modal, ModalBody, ModalHeader } from 'reactstrap';
 import classnames from 'classnames';
 import { seafileAPI } from '../../utils/seafile-api';
 import { Utils } from '../../utils/utils';
@@ -17,6 +17,7 @@ import CommonOperationConfirmationDialog from '../../components/dialog/common-op
 import Selector from '../../components/single-selector';
 import SingleDropdownToolbar from '../../components/toolbar/single-dropdown-toolbar';
 import FixedWidthTable from '../../components/common/fixed-width-table';
+import LinkUserAuth from "../../components/share-link-panel/link-user-auth";
 
 const contentPropTypes = {
   loading: PropTypes.bool.isRequired,
@@ -67,9 +68,10 @@ class Content extends Component {
           className={classnames('', { 'table-thead-hidden': !isDesktop })}
           headers={isDesktop ? [
             { isFixed: true, width: 40 }, // icon
-            { isFixed: false, width: 0.35, children: gettext('Name') },
+            { isFixed: false, width: 0.15, children: gettext('Name') },
             { isFixed: false, width: columnWidths[0], children: gettext('Library') },
             isPro ? { isFixed: false, width: 0.2, children: gettext('Permission') } : null,
+            isPro ? { isFixed: false, width: 0.2, children: gettext('访问范围') } : null,
             { isFixed: false, width: columnWidths[1], children: gettext('Visits') },
             { isFixed: false, width: columnWidths[2], children: gettext('Expiration') },
             { isFixed: false, width: 0.1 }, // operations
@@ -119,6 +121,10 @@ class Item extends Component {
       isLinkDialogOpen: false,
       permissionOptions: [],
       currentPermission: '',
+      scopeOptions: [],
+      currentScope: this.props.item.user_scope,
+      isScopeOpIconShown: false,
+      isUserAuthDialogOpen: false,
     };
   }
 
@@ -126,6 +132,13 @@ class Item extends Component {
     if (isPro) {
       this.updatePermissionOptions();
     }
+    this.state.scopeOptions = ['all_users', 'specific_users'].map(item => {
+      return {
+        value: item,
+        text: this.translateScope(item),
+        isSelected: item == this.props.item.user_scope
+      };
+    });
   }
 
   updatePermissionOptions = () => {
@@ -216,9 +229,45 @@ class Item extends Component {
     });
   };
 
+  changeScope = (option) => {
+    const item = this.props.item;
+    seafileAPI.updateShareLink(item.token, '', '', option.value).then(() => {
+      let scopeOptions = ['all_users', 'specific_users'].map(item => {
+        return {
+          value: item,
+          text: this.translateScope(item),
+          isSelected: item == option.value
+        };
+      });
+      this.setState({
+        scopeOptions: scopeOptions,
+        currentScope: option.value,
+      });
+      let message = gettext('Successfully modified user scope.');
+      toaster.success(message);
+    }).catch((error) => {
+      let errMessage = Utils.getErrorMsg(error);
+      toaster.danger(errMessage);
+    });
+  };
+
+  onUserAuthToggle = () => {
+    this.setState({isUserAuthDialogOpen: !this.state.isUserAuthDialogOpen})
+  }
+
+  translateScope = (scope) => {
+    if (scope === 'all_users') {
+      return gettext('Anyone with the link');
+    }
+
+    if (scope === 'specific_users') {
+      return gettext('Specific users in the team');
+    }
+  };
+
   render() {
     const item = this.props.item;
-    const { currentPermission, permissionOptions, isOpIconShown, isPermSelectDialogOpen, isLinkDialogOpen } = this.state;
+    const { currentPermission, permissionOptions, isOpIconShown, isPermSelectDialogOpen, isLinkDialogOpen, scopeOptions, currentScope, isUserAuthDialogOpen } = this.state;
     this.permOptions = permissionOptions.map(item => {
       return {
         value: item,
@@ -227,6 +276,7 @@ class Item extends Component {
       };
     });
     const currentSelectedPermOption = this.permOptions.filter(item => item.isSelected)[0] || {};
+    const currentSelectedScopeOption = scopeOptions.filter(item => item.isSelected)[0] || {};
 
     let iconUrl; let objUrl;
     if (item.is_dir) {
@@ -269,9 +319,19 @@ class Item extends Component {
                 />
               </td>
             }
+            <td>
+              <Selector
+                isDropdownToggleShown={isOpIconShown && !item.is_expired}
+                currentSelectedOption={currentSelectedScopeOption}
+                options={this.state.scopeOptions}
+                selectOption={this.changeScope}
+                toggleItemFreezed={this.props.toggleItemFreezed}
+              />
+            </td>
             <td>{item.view_cnt}</td>
             <td>{this.renderExpiration()}</td>
             <td>
+              {currentScope === 'specific_users' && <a href="#" className={`sf2-icon-user action-icon ${isOpIconShown ? '' : 'invisible'}`} title={'授权用户'} aria-label={'授权用户'} role="button" onClick={this.onUserAuthToggle}></a>}
               {!item.is_expired &&
                 <a
                   href="#"
@@ -345,6 +405,22 @@ class Item extends Component {
           link={item.link}
           toggleDialog={this.toggleLinkDialog}
         />
+        }
+        {isUserAuthDialogOpen &&
+          <div>
+            <Modal isOpen={true} toggle={this.onUserAuthToggle}>
+              <ModalHeader toggle={this.onUserAuthToggle}>{item.obj_name + ' 授权用户'}</ModalHeader>
+              <ModalBody style={{height: '450px', overflow: 'auto'}}>
+                <LinkUserAuth
+                  repoID={item.repo_id}
+                  linkToken={item.token}
+                  setMode={this.onUserAuthToggle}
+                  path={item.path}
+                  hideHead={true}
+                />
+              </ModalBody>
+            </Modal>
+          </div>
         }
       </Fragment>
     );
