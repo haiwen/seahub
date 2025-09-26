@@ -3,6 +3,8 @@ from django.urls import include, path, re_path
 from django.views.generic import TemplateView
 
 from seahub.pingan.internal_api import InternalUploadLinkLogs
+from seahub.api2.endpoints.cross_users_copy import CrossUsersCopyView
+
 from seahub.ai.apis import ImageCaption, GenerateSummary, GenerateFileTags, OCR, Translate, WritingAssistant
 from seahub.api2.endpoints.share_link_auth import ShareLinkUserAuthView, ShareLinkEmailAuthView
 from seahub.api2.endpoints.internal_api import InternalUserListView, InternalCheckShareLinkAccess, \
@@ -397,6 +399,7 @@ urlpatterns = [
     re_path(r'^api/v2.1/shared-repos/(?P<repo_id>[-0-9a-f]{36})/$', SharedRepo.as_view(), name='api-v2.1-shared-repo'),
 
     re_path(r'^api/v2.1/internal/ex-upload-link/logs/$', InternalUploadLinkLogs.as_view(), name='api-v2.1-ex-upload-links-log'),
+    re_path(r'^api/v2.1/cross-users-copy/$', CrossUsersCopyView.as_view(), name='api-v2.1-cross-users-copy'),
 
     ## user::shared-download-links
     re_path(r'^api/v2.1/share-links/$', ShareLinks.as_view(), name='api-v2.1-share-links'),
