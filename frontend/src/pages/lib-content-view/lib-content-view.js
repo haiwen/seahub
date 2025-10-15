@@ -1507,7 +1507,8 @@ class LibContentView extends React.Component {
         url = siteRoot + 'lib/' + repoID + '/revisions/' + dirent.revision_id + '/';
       }
       let isWeChat = Utils.isWeChat();
-      if (!isWeChat) {
+      let isWebView = Utils.isWebView();
+      if (!isWeChat && !isWebView) {
         window.open(url);
       } else {
         location.href = url;

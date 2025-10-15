@@ -20,11 +20,11 @@ class UserItem extends React.Component {
   }
 
   onMouseEnter = () => {
-    this.setState({isOperationShow: true});
+    this.setState({ isOperationShow: true });
   };
 
   onMouseLeave = () => {
-    this.setState({isOperationShow: false});
+    this.setState({ isOperationShow: false });
   };
 
   deleteItem = () => {
@@ -116,7 +116,7 @@ class LinkUserAuth extends React.Component {
   }
 
   handleSelectChange = (option) => {
-    this.setState({selectedOption: option});
+    this.setState({ selectedOption: option });
   };
 
   componentDidMount() {
@@ -126,9 +126,9 @@ class LinkUserAuth extends React.Component {
   listLinkAuthUsers = () => {
     const { linkToken, path } = this.props;
     shareLinkAPI.listShareLinkAuthUsers(linkToken, path).then(res => {
-      this.setState({authUsers: res.data.auth_list})
-    })
-  }
+      this.setState({ authUsers: res.data.auth_list });
+    });
+  };
 
   addLinkAuthUsers = () => {
     const { linkToken, path } = this.props;
@@ -163,7 +163,7 @@ class LinkUserAuth extends React.Component {
 
   deleteItem = (username) => {
     const { linkToken, path } = this.props;
-    let users = [username, ];
+    let users = [username,];
     shareLinkAPI.deleteShareLinkAuthUsers(linkToken, users, path).then(res => {
       let authUsers = this.state.authUsers.filter(user => {
         return user.username !== username;
@@ -172,11 +172,11 @@ class LinkUserAuth extends React.Component {
         authUsers: authUsers
       });
     });
-  }
+  };
 
   goBack = () => {
-    this.props.setMode('')
-  }
+    this.props.setMode('');
+  };
 
   render() {
     let { authUsers } = this.state;
@@ -185,10 +185,10 @@ class LinkUserAuth extends React.Component {
         <tr>
           <th width="82%">
             <button
-                className="fa fa-arrow-left back-icon border-0 bg-transparent text-secondary p-0 mr-2"
-                onClick={this.goBack}
-                title={gettext('Back')}
-                aria-label={gettext('Back')}>
+              className="fa fa-arrow-left back-icon border-0 bg-transparent text-secondary p-0 mr-2"
+              onClick={this.goBack}
+              title={gettext('Back')}
+              aria-label={gettext('Back')}>
             </button>
             {'授权用户'}
           </th>

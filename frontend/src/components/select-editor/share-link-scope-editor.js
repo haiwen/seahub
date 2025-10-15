@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import SelectEditor from './select-editor';
-import { gettext, isEmailConfigured } from '../../utils/constants';
+import { gettext } from '../../utils/constants';
 
 const propTypes = {
   isTextMode: PropTypes.bool.isRequired,

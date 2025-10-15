@@ -17,7 +17,7 @@ import CommonOperationConfirmationDialog from '../../components/dialog/common-op
 import Selector from '../../components/single-selector';
 import SingleDropdownToolbar from '../../components/toolbar/single-dropdown-toolbar';
 import FixedWidthTable from '../../components/common/fixed-width-table';
-import LinkUserAuth from "../../components/share-link-panel/link-user-auth";
+import LinkUserAuth from '../../components/share-link-panel/link-user-auth';
 
 const contentPropTypes = {
   loading: PropTypes.bool.isRequired,
@@ -132,12 +132,12 @@ class Item extends Component {
     if (isPro) {
       this.updatePermissionOptions();
     }
-    this.state.scopeOptions = ['all_users', 'specific_users'].map(item => {
-      return {
+    this.setState({
+      scopeOptions: ['all_users', 'specific_users'].map(item => ({
         value: item,
         text: this.translateScope(item),
-        isSelected: item == this.props.item.user_scope
-      };
+        isSelected: item === this.props.item.user_scope
+      }))
     });
   }
 
@@ -236,7 +236,7 @@ class Item extends Component {
         return {
           value: item,
           text: this.translateScope(item),
-          isSelected: item == option.value
+          isSelected: item === option.value
         };
       });
       this.setState({
@@ -252,16 +252,16 @@ class Item extends Component {
   };
 
   onUserAuthToggle = () => {
-    this.setState({isUserAuthDialogOpen: !this.state.isUserAuthDialogOpen})
-  }
+    this.setState({ isUserAuthDialogOpen: !this.state.isUserAuthDialogOpen });
+  };
 
   translateScope = (scope) => {
     if (scope === 'all_users') {
-      return gettext('Anyone with the link');
+      return gettext('全网盘用户');
     }
 
     if (scope === 'specific_users') {
-      return gettext('Specific users in the team');
+      return gettext('指定用户');
     }
   };
 
@@ -410,7 +410,7 @@ class Item extends Component {
           <div>
             <Modal isOpen={true} toggle={this.onUserAuthToggle}>
               <ModalHeader toggle={this.onUserAuthToggle}>{item.obj_name + ' 授权用户'}</ModalHeader>
-              <ModalBody style={{height: '450px', overflow: 'auto'}}>
+              <ModalBody style={{ height: '450px', overflow: 'auto' }}>
                 <LinkUserAuth
                   repoID={item.repo_id}
                   linkToken={item.token}

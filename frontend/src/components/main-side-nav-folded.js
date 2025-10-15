@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import ModalPortal from './modal-portal';
 import { Link } from '@gatsbyjs/reach-router';
 import { gettext, siteRoot, canInvitePeople, enableTC, sideNavFooterCustomHtml, showWechatSupportGroup,
-  isPro, isDBSqlite3, customNavItems, mediaUrl, curNoteMsg, enableShowAbout } from '../utils/constants';
+  isPro, isDBSqlite3, customNavItems, mediaUrl, curNoteMsg, enableShowAbout, canCreateWiki } from '../utils/constants';
 import { SIDE_PANEL_FOLDED_WIDTH, SUB_NAV_ITEM_HEIGHT } from '../constants';
 import Tip from './side-nav-icon-tip';
 import FilesSubNav from '../components/files-sub-nav';
@@ -175,7 +175,7 @@ class MainSideNavFolded extends React.Component {
                   </li>
                 </>
                 }
-
+                {canCreateWiki &&
                 <li className={`nav-item ${this.getActiveClass('published')}`} onMouseEnter={this.closeSubNav}>
                   <Link
                     className={`nav-link ellipsis ${this.getActiveClass('published')}`}
@@ -183,10 +183,10 @@ class MainSideNavFolded extends React.Component {
                     onClick={(e) => this.tabItemClick(e, 'published')}
                   >
                     <span className="sf3-font-wiki sf3-font mr-0" aria-hidden="true" id="main-side-nav-folded-wikis"></span>
-                    <Tip target="main-side-nav-folded-wikis" text={gettext('Wikis')} />
+                    <Tip target="main-side-nav-folded-wikis" text={gettext('Wikis')}/>
                   </Link>
                 </li>
-
+                }
                 {canInvitePeople &&
                 <li className={`nav-item ${this.getActiveClass('invitations')}`} onMouseEnter={this.closeSubNav}>
                   <Link

@@ -2,7 +2,7 @@ import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
 import dayjs from 'dayjs';
 import { Button, Form, FormGroup, Label, Input, InputGroup, InputGroupAddon, Alert } from 'reactstrap';
-import { gettext, shareLinkExpireDaysMin, shareLinkExpireDaysMax, shareLinkExpireDaysDefault, shareLinkForceUsePassword, shareLinkPasswordMinLength, shareLinkPasswordStrengthLevel, isEmailConfigured } from '../../utils/constants';
+import { gettext, shareLinkExpireDaysMin, shareLinkExpireDaysMax, shareLinkExpireDaysDefault, shareLinkForceUsePassword, shareLinkPasswordMinLength, shareLinkPasswordStrengthLevel, } from '../../utils/constants';
 import { seafileAPI } from '../../utils/seafile-api';
 import { shareLinkAPI } from '../../utils/share-link-api';
 import { Utils } from '../../utils/utils';
@@ -381,13 +381,13 @@ class LinkCreation extends React.Component {
               <FormGroup check className="ml-4">
                 <Label check>
                   <Input type="radio" name='scope' value={'all_users'} checked={this.state.currentScope === 'all_users'} onChange={this.setScope} className="mr-1" />
-                  {gettext('Anyone with the link')}
+                  {gettext('全网盘用户')}
                 </Label>
               </FormGroup>
               <FormGroup check className="ml-4">
                 <Label check>
                   <Input type="radio" name='scope' value={'specific_users'} checked={this.state.currentScope === 'specific_users'} onChange={this.setScope} className="mr-1" />
-                  {gettext('Specific users in the team')}
+                  {gettext('指定用户')}
                 </Label>
                 {this.state.currentScope === 'specific_users' &&
                 <UserSelect
