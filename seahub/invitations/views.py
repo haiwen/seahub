@@ -28,7 +28,7 @@ def token_view(request, token):
     """Show form to let user set password.
     """
     i = get_object_or_404(Invitation, token=token)
-    if i.is_expired():
+    if i.is_expired() or i.accept_time is not None:
         raise Http404
 
     vid = get_virtual_id_by_email(i.accepter)
@@ -60,9 +60,8 @@ def token_view(request, token):
                 messages.error(request, _('A user with this email already exists.'))
                 return render(request, 'invitations/token_view.html', {'iv': i, })
             else:
-                # Org admins pre-create inactive accounts for regular user invitations.
-                is_pending_org_invite = i.invite_type == DEFAULT_USER and i.accept_time is None
-                if user.role != GUEST_USER and not is_pending_org_invite:
+                # Admins pre-create inactive accounts for regular user invitations.
+                if i.invite_type != DEFAULT_USER and user.role != GUEST_USER:
                     messages.error(request, _('An (inactive) regular account already exists for this mail address, can not proceed to accept the invitation.'))
                     return render(request, 'invitations/token_view.html', {'iv': i, })
 
@@ -73,6 +72,9 @@ def token_view(request, token):
                 user.set_password(passwd)
                 user.is_active = True
                 user.save()
+                if not user.role:
+                    role = GUEST_USER if i.is_guest() else DEFAULT_USER
+                    User.objects.update_role(user.username, role)
                 user = authenticate(username=user.username, password=passwd)
 
         except User.DoesNotExist:
@@ -80,10 +82,11 @@ def token_view(request, token):
                 messages.error(request, _('The number of users exceeds the limit.'))
                 return render(request, 'invitations/token_view.html', {'iv': i, })
 
-            # Create user, set that user as guest.
+            # Create user, then set the role according to the invitation type.
             user = User.objects.create_user(
                 email=i.accepter, password=passwd, is_active=True)
-            User.objects.update_role(user.username, GUEST_USER)
+            role = GUEST_USER if i.is_guest() else DEFAULT_USER
+            User.objects.update_role(user.username, role)
             for backend in get_backends():
                 user.backend = "%s.%s" % (backend.__module__, backend.__class__.__name__)
 
@@ -94,8 +97,9 @@ def token_view(request, token):
         auth_login(request, user)
 
         # send signal to notify inviter
-        accept_guest_invitation_successful.send(
-            sender=None, invitation_obj=i)
+        if i.is_guest():
+            accept_guest_invitation_successful.send(
+                sender=None, invitation_obj=i)
 
         # send email to notify admin
         if NOTIFY_ADMIN_AFTER_REGISTRATION:
