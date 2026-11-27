@@ -5,7 +5,7 @@
   padding: 0 8px 0 2px;
   height: 20px;
   border-radius: 10px;
-  background: #eaeaea;
+  background-color: var(--bs-border-quartus-color);
   max-width: 100%;
 }
 
@@ -29,11 +29,6 @@
   color: var(--bs-body-color);
 }
 
-.user-select-trigger .user-item .user-name,
-.selected-user-item-container .user-item .user-name {
-  color: #212529;
-}
-
 .user-item .user-avatar img {
   width: 16px;
   height: 16px;
@@ -49,7 +44,7 @@
 .user-item .seafile-multicolor-icon-close {
   width: 10px;
   height: 10px;
-  color: #666;
+  color: var(--bs-icon-color);
   cursor: pointer;
 }
 
