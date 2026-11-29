@@ -14,13 +14,6 @@
   margin: 5px 10px 5px 0;
 }
 
-.sf-metadata-collaborator-property-detail-editor .sf-metadata-delete-collaborator .collaborator .collaborator-name {
-  /* The background color of the collaborator container is light gray, so in both light and dark modes,
-  the color of the collaborator name remains black, ensuring a high contrast between the name and the background color. */
-  color: #212529;
-  margin-left: 4px;
-}
-
 .cur-view-detail-large .sf-metadata-collaborator-property-detail-editor .sf-metadata-delete-collaborator .collaborator {
   width: fit-content;
 }
@@ -33,17 +26,14 @@
   width: 100%;
   position: unset;
   min-width: 200px;
+  max-height: calc(100dvh - 16px);
   padding: 0;
-  overflow: hidden;
+  overflow-y: auto;
   opacity: 1;
   background: var(--bs-popover-bg);
   border: none;
   border-radius: 8px;
   box-shadow: none;
-}
-
-.sf-metadata-collaborator-property-editor-popover .sf-metadata-delete-collaborator {
-  display: none;
 }
 
 .sf-metadata-collaborator-property-detail-editor:empty::before {
