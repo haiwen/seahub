@@ -10,6 +10,8 @@ import { gettext } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
 import Icon from '../../icon';
 import ModalPortal from '../../modal-portal';
+import OpIcon from '../../op-icon';
+import SearchEmptyTip from '../../search-empty-tip';
 import toaster from '../../toast';
 import UserItem from './user-item';
 
@@ -60,10 +62,16 @@ const FilterByCreator = ({ creatorList, onChange }) => {
   const handleInputChange = useCallback((e) => {
     const v = e.target.value;
     setSearchValue(v);
-    if (!selectedOptions) {
+    if (!v) {
       setOptions([]);
     }
-  }, [selectedOptions]);
+  }, []);
+
+  const handleClearInput = useCallback((e) => {
+    e.stopPropagation();
+    setSearchValue('');
+    setOptions([]);
+  }, []);
 
   const handleInputKeyDown = useCallback((e) => {
     if (isHotkey('enter')(e)) {
@@ -124,7 +132,7 @@ const FilterByCreator = ({ creatorList, onChange }) => {
               <div className="search-input-wrapper">
                 <input
                   type="text"
-                  placeholder={selectedOptions.length ? '' : gettext('Search user')}
+                  placeholder={gettext('Search user')}
                   value={searchValue}
                   autoFocus
                   onChange={handleInputChange}
@@ -132,6 +140,15 @@ const FilterByCreator = ({ creatorList, onChange }) => {
                   onFocus={() => setInputFocus(true)}
                   onBlur={() => setInputFocus(false)}
                 />
+                {searchValue && (
+                  <OpIcon
+                    className="search-text-clear"
+                    symbol="close"
+                    title={gettext('Clear')}
+                    onMouseDown={(e) => e.preventDefault()}
+                    op={handleClearInput}
+                  />
+                )}
               </div>
             </div>
             {displayOptions && displayOptions.map((option) => (
@@ -148,6 +165,12 @@ const FilterByCreator = ({ creatorList, onChange }) => {
                 {selectedOptions.map(item => item.email).includes(option.email) && <span className="dropdown-item-tick"><Icon symbol="check" /></span>}
               </DropdownItem>
             ))}
+            {(!displayOptions || displayOptions.length === 0) && (
+              <SearchEmptyTip
+                text={searchValue.trim() ? gettext('No results') : gettext('Enter characters to start searching')}
+                showImage={false}
+              />
+            )}
           </DropdownMenu>
         </ModalPortal>
       </Dropdown>

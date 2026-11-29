@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { gettext, mediaUrl } from '@/utils/constants';
-import IconBtn from '../../icon-btn';
+import OpIcon from '../../op-icon';
 
 const UserItem = ({ user, isCancellable, onCancel }) => {
   return (
@@ -9,11 +9,14 @@ const UserItem = ({ user, isCancellable, onCancel }) => {
       <img src={user.avatar_url || `${mediaUrl}avatars/default.png`} alt={user.name} className="user-avatar" />
       <span className="user-name text-truncate" title={user.name}>{user.name}</span>
       {isCancellable && (
-        <IconBtn
+        <OpIcon
           className="user-remove"
-          onClick={(e) => onCancel(e, user.name)}
+          op={(e) => {
+            e.stopPropagation();
+            onCancel(e, user.name);
+          }}
           symbol="close"
-          aria-label={gettext('Delete')}
+          title={gettext('Delete')}
         />
       )}
     </div>

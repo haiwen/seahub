@@ -2,16 +2,23 @@
   overflow: hidden;
 }
 
-.search-filter-menu.filter-by-creator-menu .dropdown-item:hover {
-  background-color: var(--bs-body-secondary-bg);
+.search-filter-menu.filter-by-creator-menu .dropdown-item {
+  padding: 0 8px;
+  gap: 8px;
+  cursor: pointer;
 }
 
-.search-filter-menu.filter-by-creator-menu .dropdown-item:hover .dropdown-item-tick .seafile-multicolor-icon {
-  color: var(--bs-icon-color);
+.search-filter-menu.filter-by-creator-menu .dropdown-item .dropdown-item-tick {
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 14px;
 }
 
 .search-filter-menu.filter-by-creator-menu .dropdown-item .user-item {
   background-color: transparent;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
 }
 
 .search-filter-menu.filter-by-creator-menu .selected-user-item-container .user-item .user-avatar,
@@ -21,17 +28,44 @@
 
 .search-filter-menu.filter-by-creator-menu .selected-user-item-container {
   width: auto;
-  background-color: var(--bs-body-secondary-bg);
-  min-height: 34px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  background-color: var(--bs-th-bg);
+  min-height: 36px;
   border: none;
   border-bottom: 1px solid var(--bs-border-secondary-color);
   border-radius: 0;
   margin: -8px -8px 0;
-  padding: 5px 10px 3px;
+  padding: 8px;
+}
+
+.search-filter-menu.filter-by-creator-menu .selected-user-item-container .user-item {
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
 }
 
 .search-filter-menu.filter-by-creator-menu .selected-user-item-container .user-item .user-remove {
-  display: flex;
-  align-items: center;
-  color: #666;
+  flex-shrink: 0;
+}
+
+.search-filter-menu.filter-by-creator-menu .input-container {
+  padding: 3px 3px 3px 8px;
+  font-size: 13px;
+}
+
+.search-filter-menu.filter-by-creator-menu .input-container input::placeholder {
+  color: var(--bs-placeholder-input-color);
+}
+
+.search-filter-menu.filter-by-creator-menu .search-text-clear {
+  position: static;
+  border-radius: 4px;
+}
+
+.search-filter-menu.filter-by-creator-menu .search-empty-tip-text-only {
+  height: auto;
+  padding: 40px 8px;
 }
