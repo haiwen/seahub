@@ -432,6 +432,7 @@ function getElement(id) {
 
   // Sidebar interactions are intentionally tiny and local to this template.
   var sidePanel = getElement('wiki-side-panel');
+  var mainPanel = getElement('wiki-main-panel');
   var overlay = getElement('wiki-mobile-overlay');
   var menuBtn = getElement('menu-toggle-btn');
   var closeBtn = getElement('side-panel-close');
@@ -445,16 +446,18 @@ function getElement(id) {
     overlay && overlay.classList.add('visible');
     menuBtn && menuBtn.setAttribute('aria-expanded', 'true');
     closeBtn && closeBtn.focus({ preventScroll: true });
+    if (mainPanel) mainPanel.inert = true;
   }
   function closeSidePanel() {
     var wasOpen = sidePanel && sidePanel.classList.contains('mobile-open');
-    if (wasOpen && menuBtn) {
-      menuBtn.focus({ preventScroll: true });
-    }
+    if (mainPanel) mainPanel.inert = false;
     sidePanel && sidePanel.classList.remove('mobile-open');
-    if (sidePanel) sidePanel.inert = mobileViewport.matches;
     overlay && overlay.classList.remove('visible');
     menuBtn && menuBtn.setAttribute('aria-expanded', 'false');
+    if (wasOpen && mobileViewport.matches && menuBtn) {
+      menuBtn.focus({ preventScroll: true });
+    }
+    if (sidePanel) sidePanel.inert = mobileViewport.matches;
   }
 
   function focusSidePanelPage() {
@@ -478,16 +481,14 @@ function getElement(id) {
     var focusedElement = document.activeElement;
     var focusIsInSidePanel = sidePanel.contains(focusedElement);
     var wasOpen = sidePanel.classList.contains('mobile-open');
-    sidePanel.inert = mobileViewport.matches && !wasOpen;
 
     if (mobileViewport.matches) {
       if (!wasOpen && focusIsInSidePanel && menuBtn) {
         menuBtn.focus({ preventScroll: true });
       }
+      sidePanel.inert = !wasOpen;
     } else {
-      sidePanel.classList.remove('mobile-open');
-      overlay && overlay.classList.remove('visible');
-      menuBtn && menuBtn.setAttribute('aria-expanded', 'false');
+      closeSidePanel();
       if (focusedElement === closeBtn || focusedElement === menuBtn) {
         focusSidePanelPage();
       }
@@ -499,18 +500,35 @@ function getElement(id) {
   [menuBtn, closeBtn].forEach(function (control) {
     if (!control) return;
     control.addEventListener('focusout', function (event) {
-      if (!mobileViewport.matches && !event.relatedTarget) focusSidePanelPage();
+      if (!mobileViewport.matches && !event.relatedTarget) {
+        closeSidePanel();
+        focusSidePanelPage();
+      }
     });
   });
   menuBtn && menuBtn.addEventListener('click', openSidePanel);
   closeBtn && closeBtn.addEventListener('click', closeSidePanel);
   overlay && overlay.addEventListener('click', closeSidePanel);
-  document.addEventListener('keydown', function (e) {
+  document.addEventListener('keydown', function (event) {
+    if (event.defaultPrevented || !mobileViewport.matches || !sidePanel || !sidePanel.classList.contains('mobile-open')) return;
     var searchModal = getElement('wiki-search-modal');
-    if (e.defaultPrevented || (searchModal && !searchModal.classList.contains('hidden'))) return;
-    if (e.key === 'Escape' && sidePanel && sidePanel.classList.contains('mobile-open')) {
-      e.preventDefault();
+    if (searchModal && !searchModal.classList.contains('hidden')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
       closeSidePanel();
+      return;
+    }
+    if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+
+    var controls = Array.prototype.filter.call(sidePanel.querySelectorAll('button, a[href]'), function (element) {
+      return !element.disabled && element.tabIndex >= 0 && !element.closest('[inert]') &&
+        element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden';
+    });
+    var focusTarget = event.shiftKey ? controls[controls.length - 1] : controls[0];
+    var boundary = event.shiftKey ? controls[0] : controls[controls.length - 1];
+    if (focusTarget && (document.activeElement === boundary || !sidePanel.contains(document.activeElement))) {
+      event.preventDefault();
+      focusTarget.focus();
     }
   });
 

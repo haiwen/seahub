@@ -63,6 +63,9 @@ describe('Wiki navigation', () => {
     };
     window.requestAnimationFrame = callback => callback();
     window.HTMLElement.prototype.scrollIntoView = function () {};
+    window.HTMLElement.prototype.getClientRects = function () {
+      return this.closest('.hidden,[hidden]') ? [] : [this.getBoundingClientRect()];
+    };
     if (empty) document.getElementById('wiki-nav-tree').textContent = '';
     window.eval(script);
     const byId = id => document.getElementById(id);
@@ -90,17 +93,27 @@ describe('Wiki navigation', () => {
     }
   });
 
-  test('opening focuses the existing close control without trapping or disabling reading', context => {
-    const { byId, document } = fixture(context, { mobile: true });
+  test('the open mobile drawer disables covered content and wraps keyboard focus', context => {
+    const { byId, document, window } = fixture(context, { mobile: true });
+    function tab(shiftKey = false) {
+      const event = new window.KeyboardEvent('keydown', {
+        key: 'Tab', shiftKey, bubbles: true, cancelable: true,
+      });
+      document.activeElement.dispatchEvent(event);
+      return event.defaultPrevented;
+    }
     byId('menu-toggle-btn').click();
     assert.equal(document.activeElement, byId('side-panel-close'));
     assert.equal(byId('wiki-side-panel').inert, false);
     assert.equal(byId('menu-toggle-btn').getAttribute('aria-expanded'), 'true');
     assert.ok(byId('wiki-mobile-overlay').classList.contains('visible'));
     assert.equal(byId('wiki-mobile-overlay').getAttribute('aria-hidden'), 'true');
-    assert.notEqual(byId('wiki-main-panel').inert, true);
-    byId('reading').focus();
-    assert.equal(document.activeElement, byId('reading'));
+    assert.equal(byId('wiki-main-panel').inert, true);
+    assert.equal(tab(), false);
+    assert.equal(tab(true), true);
+    assert.equal(document.activeElement, byId('branch'));
+    assert.equal(tab(), true);
+    assert.equal(document.activeElement, byId('side-panel-close'));
     assert.ok(byId('wiki-side-panel').classList.contains('mobile-open'));
   });
 
@@ -108,9 +121,14 @@ describe('Wiki navigation', () => {
     for (const action of ['side-panel-close', 'wiki-mobile-overlay', 'Escape']) {
       const { byId, document, escape } = fixture(context, { mobile: true });
       byId('menu-toggle-btn').click();
+      let mainInertAtFocus;
+      byId('menu-toggle-btn').addEventListener('focus', () => {
+        mainInertAtFocus = byId('wiki-main-panel').inert;
+      });
       if (action === 'Escape') assert.equal(escape().defaultPrevented, true);
       else byId(action).click();
       assert.equal(document.activeElement, byId('menu-toggle-btn'));
+      assert.equal(mainInertAtFocus, false);
       assert.equal(byId('wiki-side-panel').inert, true);
       assert.equal(byId('menu-toggle-btn').getAttribute('aria-expanded'), 'false');
       assert.ok(!byId('wiki-side-panel').classList.contains('mobile-open'));
@@ -196,6 +214,7 @@ describe('Wiki navigation', () => {
       if (opened) byId('menu-toggle-btn').click();
       resize(false);
       assert.equal(document.activeElement, byId('home'));
+      assert.equal(byId('wiki-main-panel').inert, false);
       assert.equal(byId('wiki-side-panel').inert, false);
       assert.equal(byId('menu-toggle-btn').getAttribute('aria-expanded'), 'false');
       assert.ok(!byId('wiki-side-panel').classList.contains('mobile-open'));
@@ -463,6 +482,7 @@ describe('Wiki search', () => {
     key('Enter');
     assert.equal(document.activeElement, byId('wiki-search-trigger'));
     assert.ok(byId('wiki-side-panel').classList.contains('mobile-open'));
+    assert.equal(byId('wiki-main-panel').inert, true);
     assert.equal(byId('menu-toggle-btn').getAttribute('aria-expanded'), 'true');
     assert.equal(byId('wiki-navigation-status').textContent, 'Next page');
   });
