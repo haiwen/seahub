@@ -14,7 +14,7 @@ var formValidation = (function() {
 
     function clear(form) {
         var state = states.get(form);
-        if (!state || !state.active) return;
+        if (!state || !state.originalAlert) return;
         state.fields.forEach(previous => {
             if (previous.invalid === null) {
                 previous.field.removeAttribute('aria-invalid');
@@ -24,14 +24,22 @@ var formValidation = (function() {
             if (!previous.described) describe(previous.field, state.error.id, false);
         });
         if (state.formDescriptionAdded) describe(form, state.error.id, false);
+        var originalAlert = state.originalAlert;
+        state.error.innerHTML = originalAlert.html;
+        state.error.classList.toggle('hide', originalAlert.hidden);
+        if (originalAlert.tabIndex === null) {
+            state.error.removeAttribute('tabindex');
+        } else {
+            state.error.setAttribute('tabindex', originalAlert.tabIndex);
+        }
         state.fields = [];
-        state.active = false;
+        state.originalAlert = null;
     }
 
     function setup(form) {
         if (!form) return null;
         if (states.has(form)) return states.get(form);
-        var state = {error: form.querySelector('[data-form-error]'), fields: [], active: false};
+        var state = {error: form.querySelector('[data-form-error]'), fields: [], originalAlert: null};
         states.set(form, state);
         function onEdit(event) {
             if (state.fields.some(previous => previous.field === event.target)) clear(form);
@@ -57,6 +65,11 @@ var formValidation = (function() {
         if (!state || !state.error) return false;
         clear(form);
         if (!state.error.id) state.error.id = form.id + '-error';
+        state.originalAlert = {
+            html: state.error.innerHTML,
+            hidden: state.error.classList.contains('hide'),
+            tabIndex: state.error.getAttribute('tabindex')
+        };
         var names = Array.isArray(fieldNames) ? fieldNames : [fieldNames];
         state.fields = names.map(name => form.elements.namedItem(name)).filter(Boolean).map(field => {
             var previous = {
@@ -72,7 +85,6 @@ var formValidation = (function() {
         if (!state.fields.length) describe(form, state.error.id, true);
         state.error.innerHTML = messageHtml;
         state.error.classList.remove('hide');
-        state.active = true;
         if (state.fields.length) {
             state.fields[0].field.focus();
         } else {

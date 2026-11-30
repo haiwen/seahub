@@ -25,6 +25,7 @@ describe('Form validation', () => {
           add: name => classes.add(name),
           remove: name => classes.delete(name),
           contains: name => classes.has(name),
+          toggle: (name, force) => force ? classes.add(name) : classes.delete(name),
         },
         focus() { active.element = this; },
         innerHTML: '',
@@ -82,18 +83,20 @@ describe('Form validation', () => {
     assert.equal(second.fields.password.getAttribute('aria-invalid'), null);
   });
 
-  test('an unrelated edit keeps the error; related input clears only client state', () => {
+  test('an unrelated edit keeps the error; related input dismisses the alert', () => {
     const {validation, form} = fixture();
     const {container, fields, error} = form();
     validation.showError(container, 'password', 'Existing message');
     container.edit('email');
     assert.equal(fields.password.getAttribute('aria-invalid'), 'true');
+    assert.equal(error.innerHTML, 'Existing message');
+    assert.equal(error.classList.contains('hide'), false);
     fields.password.setAttribute('aria-describedby', fields.password.getAttribute('aria-describedby') + ' additional-help');
     container.edit('password');
     assert.equal(fields.password.getAttribute('aria-invalid'), null);
     assert.equal(fields.password.getAttribute('aria-describedby'), 'requirements additional-help');
-    assert.equal(error.innerHTML, 'Existing message');
-    assert.equal(error.classList.contains('hide'), false);
+    assert.equal(error.innerHTML, '');
+    assert.equal(error.classList.contains('hide'), true);
   });
 
   test('either mismatched password clears both states while confirmation receives focus', () => {
@@ -110,12 +113,15 @@ describe('Form validation', () => {
 
   test('replacing an error removes the previous field association', () => {
     const {validation, form} = fixture();
-    const {container, fields} = form();
+    const {container, fields, error} = form();
     validation.showError(container, 'email', 'Existing email error');
     validation.showError(container, 'password', 'Existing password error');
     assert.equal(fields.email.getAttribute('aria-invalid'), null);
     assert.equal(fields.email.getAttribute('aria-describedby'), null);
     assert.equal(fields.password.getAttribute('aria-invalid'), 'true');
+    container.edit('password', 'change');
+    assert.equal(error.innerHTML, '');
+    assert.equal(error.classList.contains('hide'), true);
   });
 
   test('clearing a client error preserves pre-existing server invalidity and descriptions', () => {
@@ -129,17 +135,22 @@ describe('Form validation', () => {
     assert.equal(fields.password.getAttribute('aria-describedby'), 'requirements server-password-error');
   });
 
-  test('clearing client metadata does not change the visible message or server associations', () => {
+  test('dismissing a client alert restores a shared server message and its associations', () => {
     const {validation, form} = fixture();
     const {container, fields, error} = form();
     error.innerHTML = 'Existing server message';
+    error.textContent = 'Existing server message';
     error.classList.remove('hide');
+    container.summary = error;
     fields.password.setAttribute('aria-invalid', 'true');
     fields.password.setAttribute('aria-describedby', 'requirements account-form-error');
     validation.showError(container, 'password', 'Existing client message');
-    container.edit('password');
     assert.equal(error.innerHTML, 'Existing client message');
+    container.edit('password');
+    assert.equal(error.innerHTML, 'Existing server message');
     assert.equal(error.classList.contains('hide'), false);
+    assert.equal(error.getAttribute('tabindex'), '-1');
+    assert.equal(container.getAttribute('aria-describedby'), 'account-form-error');
     assert.equal(fields.password.getAttribute('aria-invalid'), 'true');
     assert.equal(fields.password.getAttribute('aria-describedby'), 'requirements account-form-error');
   });
@@ -155,6 +166,7 @@ describe('Form validation', () => {
     assert.equal(fields.password.getAttribute('aria-invalid'), null);
     validation.showError(container, 'email', 'Existing field failure');
     assert.equal(container.getAttribute('aria-describedby'), 'form-instructions');
+    assert.equal(error.getAttribute('tabindex'), null);
   });
 
   test('server summaries are focusable, associated once, and do not mark credentials invalid', () => {
