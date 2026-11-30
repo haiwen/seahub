@@ -395,6 +395,35 @@ describe('Wiki search', () => {
     assert.equal(field.getAttribute('aria-activedescendant'), firstId);
   });
 
+  test('editing a query makes old results unavailable during the debounce', async context => {
+    const { window, byId, document, open, input, key, runTimers, requests, respond } = fixture(context);
+    const field = byId('wiki-search-input');
+    const modal = byId('wiki-search-modal');
+    const list = byId('wiki-search-result-list');
+    const initialPath = window.location.pathname;
+    open(); input('old'); runTimers(300); await respond([{ doc_uuid: 'next-doc' }]);
+    assert.equal(byId(field.getAttribute('aria-activedescendant')).dataset.pageId, 'NEXT');
+
+    input('new');
+    key('Enter');
+    assert.equal(window.location.pathname, initialPath);
+    assert.equal(modal.getAttribute('aria-hidden'), 'false');
+    assert.equal(document.activeElement, field);
+    assert.equal(field.getAttribute('aria-expanded'), 'false');
+    assert.equal(field.getAttribute('aria-activedescendant'), null);
+    assert.equal(byId('wiki-search-result-panel').classList.contains('hidden'), true);
+    assert.equal(list.children.length, 0);
+    assert.equal(requests.length, 1);
+
+    runTimers(300);
+    assert.equal(JSON.parse(requests[1].options.body).query, 'new');
+    await respond([{ doc_uuid: 'next-doc' }]);
+    assert.equal(field.getAttribute('aria-expanded'), 'true');
+    key('Enter');
+    assert.equal(modal.getAttribute('aria-hidden'), 'true');
+    assert.equal(window.location.pathname, '/wiki/publish/fixture/NEXT/');
+  });
+
   test('no-result and failure states announce existing messages without dangling options', async context => {
     const { byId, open, input, runTimers, respond } = fixture(context);
     open(); input('none'); runTimers(300); await respond([]);

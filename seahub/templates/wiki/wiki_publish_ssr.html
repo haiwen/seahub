@@ -1200,6 +1200,7 @@ function getElement(id) {
         clearTimeout(searchState.debounceTimer);
         searchState.debounceTimer = null;
       }
+      searchState.isLoading = false;
       searchInput.setAttribute('aria-busy', 'false');
     }
 
@@ -1318,14 +1319,17 @@ function getElement(id) {
       scrollHighlightedResultIntoView();
     }
 
-    function resetSearchResults() {
-      cancelSearchRequest();
+    function clearSearchResults() {
       clearActiveSearchResult();
       searchState.results = [];
       searchState.highlightIndex = -1;
-      searchState.isLoading = false;
       searchResultList.innerHTML = '';
       searchResultPanel.classList.add('hidden');
+    }
+
+    function resetSearchResults() {
+      cancelSearchRequest();
+      clearSearchResults();
       setSearchStatus('', 'default');
     }
 
@@ -1394,15 +1398,11 @@ function getElement(id) {
 
     function searchWiki(query) {
       cancelSearchRequest();
+      clearSearchResults();
       var controller = new AbortController();
       searchState.abortController = controller;
       searchInput.setAttribute('aria-busy', 'true');
-      clearActiveSearchResult();
       searchState.isLoading = true;
-      searchState.results = [];
-      searchState.highlightIndex = -1;
-      searchResultList.innerHTML = '';
-      searchResultPanel.classList.add('hidden');
       setSearchStatus(searchText.searching);
 
       var headers = {
@@ -1521,8 +1521,6 @@ function getElement(id) {
     });
 
     searchInput.addEventListener('input', function () {
-      cancelSearchRequest();
-      clearActiveSearchResult();
       var query = searchInput.value.trim();
       searchClear.classList.toggle('hidden', !query);
 
@@ -1531,6 +1529,8 @@ function getElement(id) {
         return;
       }
 
+      cancelSearchRequest();
+      clearSearchResults();
       searchStatus.classList.add('hidden');
 
       searchState.debounceTimer = setTimeout(function () {
