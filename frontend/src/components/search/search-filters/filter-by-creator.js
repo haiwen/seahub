@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap';
 import classNames from 'classnames';
 import isHotkey from 'is-hotkey';
@@ -10,7 +10,6 @@ import { gettext } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
 import Icon from '../../icon';
 import ModalPortal from '../../modal-portal';
-import OpIcon from '../../op-icon';
 import SearchEmptyTip from '../../search-empty-tip';
 import toaster from '../../toast';
 import UserItem from './user-item';
@@ -22,39 +21,41 @@ const FilterByCreator = ({ creatorList, onChange }) => {
   const [options, setOptions] = useState([]);
   const [selectedOptions, setSelectedOptions] = useState(creatorList || []);
   const [searchValue, setSearchValue] = useState('');
+  const [isSearchLoaded, setIsSearchLoaded] = useState(false);
   const [inputFocus, setInputFocus] = useState(false);
+  const inputRef = useRef(null);
 
   const toggle = useCallback((e) => {
     setIsOpen(!isOpen);
   }, [isOpen]);
 
   const displayOptions = useMemo(() => {
-    if (!searchValue) return null;
+    if (!searchValue.trim()) return null;
     return options.filter((option) => {
       return option.name.toLowerCase().includes(searchValue.toLowerCase());
     });
   }, [options, searchValue]);
 
-  const onChangeOption = useCallback((e) => {
+  const onChangeOption = useCallback((e, option) => {
     e.preventDefault();
     e.stopPropagation();
-    const name = Utils.getEventData(e, 'toggle') ?? e.currentTarget.getAttribute('data-toggle');
     let updated = [...selectedOptions];
-    if (!updated.some((item) => item.name === name)) {
-      const newOption = options.find((option) => option.name === name);
-      updated = [...updated, newOption];
+    if (!updated.some((item) => item.email === option.email)) {
+      updated = [...updated, option];
     } else {
-      updated = updated.filter((option) => option.name !== name);
+      updated = updated.filter((item) => item.email !== option.email);
     }
     setSelectedOptions(updated);
     onChange(SEARCH_FILTERS_KEY.CREATOR_LIST, updated);
     if (displayOptions.length === 1) {
       setSearchValue('');
+      setOptions([]);
+      setIsSearchLoaded(false);
     }
-  }, [selectedOptions, displayOptions, options, onChange]);
+  }, [selectedOptions, displayOptions, onChange]);
 
-  const handleCancel = useCallback((e, name) => {
-    const updated = selectedOptions.filter((option) => option.name !== name);
+  const handleCancel = useCallback((e, name, user) => {
+    const updated = selectedOptions.filter((option) => option.email !== user.email);
     setSelectedOptions(updated);
     onChange(SEARCH_FILTERS_KEY.CREATOR_LIST, updated);
   }, [selectedOptions, onChange]);
@@ -62,15 +63,22 @@ const FilterByCreator = ({ creatorList, onChange }) => {
   const handleInputChange = useCallback((e) => {
     const v = e.target.value;
     setSearchValue(v);
-    if (!v) {
-      setOptions([]);
-    }
+    setOptions([]);
+    setIsSearchLoaded(false);
   }, []);
 
   const handleClearInput = useCallback((e) => {
     e.stopPropagation();
     setSearchValue('');
     setOptions([]);
+    setIsSearchLoaded(false);
+    inputRef.current?.focus();
+  }, []);
+
+  const handleClearKeyDown = useCallback((e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.stopPropagation();
+    }
   }, []);
 
   const handleInputKeyDown = useCallback((e) => {
@@ -78,24 +86,37 @@ const FilterByCreator = ({ creatorList, onChange }) => {
       e.preventDefault();
       e.stopPropagation();
       setSearchValue('');
+      setOptions([]);
+      setIsSearchLoaded(false);
       toggle();
     }
   }, [toggle]);
 
   useEffect(() => {
-    if (!searchValue) return;
+    if (!searchValue.trim()) return;
 
+    let isCancelled = false;
+    setIsSearchLoaded(false);
     const getUsers = async () => {
       try {
         const res = await seafileAPI.searchUsers(searchValue);
+        if (isCancelled) return;
         const userList = res.data.users.filter(user => user.name.toLowerCase().includes(searchValue.toLowerCase()));
         setOptions(userList);
+        setIsSearchLoaded(true);
       } catch (err) {
-        toaster.danger(Utils.getErrorMsg(err));
+        if (!isCancelled) {
+          setOptions([]);
+          setIsSearchLoaded(false);
+          toaster.danger(Utils.getErrorMsg(err));
+        }
       }
     };
 
     getUsers();
+    return () => {
+      isCancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchValue]);
 
@@ -121,7 +142,7 @@ const FilterByCreator = ({ creatorList, onChange }) => {
             <div className="selected-user-item-container">
               {selectedOptions.map((option) => (
                 <UserItem
-                  key={option.name}
+                  key={option.email}
                   user={option}
                   isCancellable={true}
                   onCancel={handleCancel}
@@ -131,6 +152,7 @@ const FilterByCreator = ({ creatorList, onChange }) => {
             <div className={classNames('input-container', { 'focus': inputFocus })}>
               <div className="search-input-wrapper">
                 <input
+                  ref={inputRef}
                   type="text"
                   placeholder={gettext('Search user')}
                   value={searchValue}
@@ -141,33 +163,42 @@ const FilterByCreator = ({ creatorList, onChange }) => {
                   onBlur={() => setInputFocus(false)}
                 />
                 {searchValue && (
-                  <OpIcon
+                  <button
+                    type="button"
                     className="search-text-clear"
-                    symbol="close"
+                    aria-label={gettext('Clear')}
                     title={gettext('Clear')}
                     onMouseDown={(e) => e.preventDefault()}
-                    op={handleClearInput}
-                  />
+                    onKeyDown={handleClearKeyDown}
+                    onClick={handleClearInput}
+                  >
+                    <Icon symbol="close" />
+                  </button>
                 )}
               </div>
             </div>
             {displayOptions && displayOptions.map((option) => (
               <DropdownItem
-                key={option.name}
+                key={option.email}
                 tag="div"
                 tabIndex="-1"
-                data-toggle={option.name}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={onChangeOption}
+                onClick={(e) => onChangeOption(e, option)}
                 toggle={false}
               >
                 {isOpen && <UserItem user={option} />}
                 {selectedOptions.map(item => item.email).includes(option.email) && <span className="dropdown-item-tick"><Icon symbol="check" /></span>}
               </DropdownItem>
             ))}
-            {(!displayOptions || displayOptions.length === 0) && (
+            {!searchValue.trim() && (
               <SearchEmptyTip
-                text={searchValue.trim() ? gettext('No results') : gettext('Enter characters to start searching')}
+                text={gettext('Enter characters to start searching')}
+                showImage={false}
+              />
+            )}
+            {searchValue.trim() && isSearchLoaded && displayOptions && displayOptions.length === 0 && (
+              <SearchEmptyTip
+                text={gettext('No results')}
                 showImage={false}
               />
             )}

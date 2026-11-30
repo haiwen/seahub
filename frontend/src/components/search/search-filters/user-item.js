@@ -11,9 +11,16 @@ const UserItem = ({ user, isCancellable, onCancel }) => {
       {isCancellable && (
         <OpIcon
           className="user-remove"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              e.stopPropagation();
+              onCancel(e, user.name, user);
+            }
+          }}
           op={(e) => {
             e.stopPropagation();
-            onCancel(e, user.name);
+            onCancel(e, user.name, user);
           }}
           symbol="close"
           title={gettext('Delete')}

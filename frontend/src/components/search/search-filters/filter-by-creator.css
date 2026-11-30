@@ -62,7 +62,14 @@
 
 .search-filter-menu.filter-by-creator-menu .search-text-clear {
   position: static;
+  border: 0;
+  padding: 0;
+  background: transparent;
   border-radius: 4px;
+}
+
+.search-filter-menu.filter-by-creator-menu .search-text-clear:hover {
+  background-color: var(--bs-icon-btn-hover-bg-color);
 }
 
 .search-filter-menu.filter-by-creator-menu .search-empty-tip-text-only {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 import OpIcon from '@/components/op-icon';
 import { useCollaborators } from '@/hooks/collaborators';
@@ -8,6 +8,7 @@ import './index.css';
 
 const DeleteCollaborator = ({ value, onDelete, removable = true, showRemoveTooltip = true }) => {
   const { getCollaborator: getCollaboratorFromContext } = useCollaborators();
+  const instanceId = `delete-collaborator-${useId().replace(/:/g, '')}`;
 
   const getCollaborator = (email) => {
     return getCollaboratorFromContext(email);
@@ -27,7 +28,7 @@ const DeleteCollaborator = ({ value, onDelete, removable = true, showRemoveToolt
             <span className="collaborator-name text-truncate" title={name} aria-label={name}>{name}</span>
             {removable && (
               <OpIcon
-                id={showRemoveTooltip ? `delete-collaborator-icon-${idx}` : undefined}
+                id={showRemoveTooltip ? `${instanceId}-icon-${idx}` : undefined}
                 className="collaborator-remove"
                 symbol="close"
                 tooltip={showRemoveTooltip ? gettext('Remove') : undefined}
