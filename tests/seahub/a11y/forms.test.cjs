@@ -201,6 +201,95 @@ describe('Form validation', () => {
   });
 });
 
+describe('Library decrypt form', () => {
+  const assert = require('node:assert/strict');
+  const {readFileSync} = require('node:fs');
+  const {resolve} = require('node:path');
+  const {test} = require('node:test');
+  const root = resolve(__dirname, '../../..');
+  const {JSDOM} = require(require.resolve('jsdom', {paths: [resolve(root, 'frontend')]}));
+  const read = path => readFileSync(resolve(root, path), 'utf8');
+  const template = read('seahub/templates/decrypt_repo_form.html');
+
+  function fixture(context) {
+    const messages = Object.fromEntries([...template.matchAll(/\{% trans "([^"]*)" as (\w+) %\}/g)]
+      .map(([, message, key]) => [key, message]));
+    const html = template.split('{% block main_panel %}')[1].split('{% endblock %}')[0]
+      .replace(/\{% trans (['"])(.*?)\1 %\}/g, (_, quote, text) => text);
+    const script = template.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]
+      .replace(/\{\{ (\w+)\|escapejs \}\}/g, (_, key) => messages[key] || '/next/')
+      .replace(/\{% url .*? %\}/g, '/fixture/password/');
+    const dom = new JSDOM(html, {runScripts: 'outside-only'});
+    context.after(() => dom.window.close());
+    const {window} = dom;
+    const {document} = window;
+    window.eval(read('static/scripts/lib/jquery.min.js'));
+    window.eval(read('seahub/templates/snippets/form_validation_js.html'));
+    window.prepareCSRFToken = () => {};
+    window.prepareAjaxErrorMsg = xhr => JSON.parse(xhr.responseText).error;
+    const requests = [];
+    window.$.ajax = options => requests.push(options);
+    window.eval(script);
+    const byId = id => document.getElementById(id);
+    const form = byId('repo-decrypt-form');
+    const field = byId('password');
+    function submit() {
+      const event = new window.Event('submit', {bubbles: true, cancelable: true});
+      form.dispatchEvent(event);
+      assert.equal(event.defaultPrevented, true);
+    }
+    function edit(value) {
+      field.value = value;
+      field.dispatchEvent(new window.Event('input', {bubbles: true}));
+    }
+    return {byId, document, form, field, submit, edit, requests};
+  }
+
+  test('blank submission identifies and focuses the password until edited', context => {
+    const {byId, document, field, submit, edit, requests} = fixture(context);
+    const error = byId('repo-decrypt-error');
+    submit();
+    assert.equal(requests.length, 0);
+    assert.equal(document.activeElement, field);
+    assert.equal(field.getAttribute('aria-invalid'), 'true');
+    assert.equal(field.getAttribute('aria-describedby'), 'repo-decrypt-tip repo-decrypt-error');
+    assert.equal(error.textContent, 'Please enter the password.');
+    edit('fixture password');
+    assert.equal(field.getAttribute('aria-invalid'), null);
+    assert.equal(field.getAttribute('aria-describedby'), 'repo-decrypt-tip');
+    assert.ok(error.classList.contains('hide'));
+  });
+
+  test('pending submission preserves focus and request failures allow a retry', context => {
+    const {byId, document, form, field, submit, edit, requests} = fixture(context);
+    const button = form.querySelector('button[type="submit"]');
+    const error = byId('repo-decrypt-error');
+    edit('fixture password');
+    button.focus();
+    submit();
+    submit();
+    assert.equal(requests.length, 1);
+    assert.equal(document.activeElement, button);
+    assert.equal(button.disabled, false);
+    assert.equal(button.getAttribute('aria-disabled'), 'true');
+    assert.equal(form.getAttribute('aria-busy'), 'true');
+    requests[0].error({responseText: '{"error":"Fixture request failed"}'});
+    assert.equal(document.activeElement, error);
+    assert.equal(error.textContent, 'Fixture request failed');
+    assert.equal(field.getAttribute('aria-invalid'), null);
+    assert.equal(button.getAttribute('aria-disabled'), null);
+    assert.equal(form.getAttribute('aria-busy'), null);
+    edit('fixture retry');
+    assert.ok(error.classList.contains('hide'));
+    assert.equal(form.getAttribute('aria-describedby'), null);
+    submit();
+    assert.equal(requests.length, 2);
+    requests[1].error({responseText: 'not JSON'});
+    assert.equal(error.textContent, 'Failed. Please check the network.');
+    assert.equal(form.getAttribute('aria-busy'), null);
+  });
+});
+
 describe('Two-factor setup', () => {
   const assert = require('node:assert/strict');
   const { readFileSync } = require('node:fs');

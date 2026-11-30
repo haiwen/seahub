@@ -374,6 +374,19 @@ class FormValidationTemplateTest(SimpleTestCase):
                     self.assertTrue(any('data-form-error' in attrs
                                         for tag, attrs in page.elements))
 
+    def test_decrypt_form_names_the_task_and_describes_the_required_password(self):
+        page = self.render('decrypt_repo_form.html')
+        form = page.attrs_by_id('repo-decrypt-form')
+        self.assertEqual(form['aria-labelledby'], 'repo-decrypt-title')
+        self.assertIn(('h1', page.attrs_by_id('repo-decrypt-title')), page.elements)
+        field = page.input_by_name('password')
+        self.assertIn('required', field)
+        self.assertNotIn('autofocus', field)
+        self.assertEqual(field['aria-describedby'], 'repo-decrypt-tip')
+        page.attrs_by_id('repo-decrypt-tip')
+        self.assertTrue(any(tag == 'label' and attrs.get('for') == field['id']
+                            for tag, attrs in page.elements))
+
     def test_captcha_errors_keep_their_existing_markup(self):
         class ChallengeForm(forms.Form):
             captcha = forms.CharField()
@@ -508,11 +521,11 @@ class InputPurposeTemplateTest(SimpleTestCase):
                 page.attrs_by_id(error_id)
 
     def test_non_account_secrets_and_backup_codes_are_not_reclassified(self):
-        for template_name in ('share_access_validation.html',
-                              'decrypt_repo_form.html'):
+        for template_name, autocomplete in (('share_access_validation.html', None),
+                                            ('decrypt_repo_form.html', 'off')):
             with self.subTest(template_name=template_name):
                 field = self.render(template_name).input_by_name('password')
-                self.assertNotIn('autocomplete', field)
+                self.assertEqual(field.get('autocomplete'), autocomplete)
                 self.assertEqual(field['type'], 'password')
         html = self.engine.get_template('two_factor/core/login.html').render(
             validation_context(wizard={'steps': {'current': 'backup'}}))

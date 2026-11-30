@@ -1,35 +1,91 @@
 {% extends "base_for_small_panel.html" %}
 {% load i18n %}
 
+{% block sub_title %}{% trans "This library is password protected" %} - {% endblock %}
+
+{% block extra_style %}
+{{ block.super }}
+<style type="text/css">
+.lib-decrypt-form .lock-icon {
+  display: block;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 24px;
+}
+
+.lib-decrypt-form .intro {
+  margin: 0 0 8px;
+  color: var(--bs-body-color);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.lib-decrypt-form .tip {
+  margin: 0 0 24px;
+  color: var(--bs-body-secondary-color);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.lib-decrypt-form .password-input {
+  width: 100%;
+  height: 38px;
+  margin: 0;
+}
+
+.lib-decrypt-form .error {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.lib-decrypt-form .submit {
+  width: 100%;
+  margin: 16px 0 0;
+}
+</style>
+{% endblock %}
+
 {% block main_panel %}
 <div class="mt-9 mb-4 mx-auto small-panel">
-  <h2 class="text-center ellipsis" title="{{repo.name}}">{{repo.name}}</h2>
-  <p class="intro">{% trans "This library is encrypted. Please input the password if you want to browse it online. And the password will be kept on the server for only 1 hour." %}</p>
-  <form action="" method="post" id="repo-decrypt-form" class="mt-4">
-    <div class="form-group">
-      <label for="password">{% trans "Password" %}</label>
-      <input type="password" name="password" id="password" class="form-control" autofocus />
-    </div>
-    <button type="submit" class="btn btn-primary sf-btn-submit">{% trans "Submit" %}</button>
-    <p class="error hide" role="alert" id="repo-decrypt-error" data-form-error></p>
+  <form action="" method="post" id="repo-decrypt-form" class="lib-decrypt-form text-center" aria-labelledby="repo-decrypt-title" novalidate>
+    <img class="lock-icon" src="{{MEDIA_URL}}img/lock.png" alt="" aria-hidden="true" />
+    <h1 id="repo-decrypt-title" class="intro">{% trans "This library is password protected" %}</h1>
+    <p id="repo-decrypt-tip" class="tip">{% trans "The password will be kept in the server for only 1 hour." %}</p>
+    <label class="visually-hidden" for="password">{% trans "Password" %}</label>
+    <input type="password" name="password" id="password" class="form-control password-input" placeholder="{% trans 'Password' %}" aria-describedby="repo-decrypt-tip" autocomplete="off" required />
+    <p id="repo-decrypt-error" class="error text-start hide" role="alert" data-form-error></p>
+    <button type="submit" class="btn btn-primary sf-btn-submit submit">{% trans "Submit" %}</button>
   </form>
 </div>
 {% endblock %}
 {% block extra_script %}
+{% trans "Please enter the password." as password_required %}
+{% trans "Failed. Please check the network." as decrypt_failure %}
 <script type="text/javascript">
   $(function() {
     formValidation.setup(document.getElementById('repo-decrypt-form'));
   });
-  $('#repo-decrypt-form').on('submit', function() {
-    var $form = $(this),
-        password = $('[name="password"]', $form).val().trim();
+  $('#password').on('input change', function() {
+    formValidation.clear(this.form);
+  });
 
+  $('#repo-decrypt-form').on('submit', function() {
+    var $form = $(this);
+    if ($form.attr('aria-busy') === 'true') return false;
+
+    var password = $('[name="password"]', $form).val().trim();
     if (!password) {
-        return formValidation.showError(this, 'password', "{% trans "Please enter the password." %}");
+        return formValidation.showError(this, 'password', "{{ password_required|escapejs }}");
     }
 
+    formValidation.clear(this);
     var $submitBtn = $('[type="submit"]', $form);
-    disable($submitBtn);
+    $form.attr('aria-busy', 'true');
+    $submitBtn.attr('aria-disabled', 'true').addClass('btn-disabled');
     $.ajax({
         url: "{% url 'api-v2.1-repo-set-password' repo.id %}",
         type: "POST",
@@ -43,9 +99,17 @@
             location.href = "{{ next|escapejs }}";
         },
         error: function(xhr) {
-            var error_msg = prepareAjaxErrorMsg(xhr);
-            enable($submitBtn);
-            formValidation.showError($form[0], [], error_msg);
+            $form.removeAttr('aria-busy');
+            $submitBtn.removeAttr('aria-disabled').removeClass('btn-disabled');
+
+            var fallback = "{{ decrypt_failure|escapejs }}";
+            var message;
+            try {
+                message = prepareAjaxErrorMsg(xhr);
+            } catch (error) {
+                message = fallback;
+            }
+            formValidation.showError($form[0], [], message || fallback);
         }
     });
 
