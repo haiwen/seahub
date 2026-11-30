@@ -185,8 +185,16 @@ class ChallengeTemplateTests(SimpleTestCase):
         self.assertEqual(answer['aria-invalid'], 'true')
         page.by_id('id_captcha_error')
         self.assertIn('Invalid CAPTCHA', self.fixtures['login-captcha-error'])
-        self.assertFalse(any('data-form-error' in attrs
-                             for tag, attrs in page.elements))
+
+    def test_invalid_captcha_keeps_a_separate_client_validation_alert(self):
+        page = Markup(self.fixtures['login-captcha-error'])
+        alerts = [attrs for tag, attrs in page.elements if 'data-form-error' in attrs]
+        self.assertEqual(len(alerts), 1)
+        alert = alerts[0]
+        self.assertEqual(alert['id'], 'login-error')
+        self.assertEqual(alert['role'], 'alert')
+        self.assertIn('hide', alert['class'].split())
+        self.assertNotIn('data-server-error', alert)
 
     def test_provider_markup_is_conditional_and_errors_remain_nonfield(self):
         for name in ('signup', 'reset'):

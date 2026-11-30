@@ -66,6 +66,7 @@ html, body, #wrapper { height:100%; }
         {% if form.errors %}
         {% if form.captcha.errors %}
         {{ form.captcha.errors}}
+        <p class="error mt-2 hide" role="alert" id="login-error" data-form-error></p>
         {% elif form.errors.freeze_account %}
         <p class="error mt-2" role="alert" id="login-error" data-form-error data-server-error>{{ form.errors.freeze_account }}</p>
         {% elif form.errors.inactive %}
