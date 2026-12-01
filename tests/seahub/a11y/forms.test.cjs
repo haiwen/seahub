@@ -216,7 +216,7 @@ describe('Library decrypt form', () => {
       .map(([, message, key]) => [key, message]));
     const html = template.split('{% block main_panel %}')[1].split('{% endblock %}')[0]
       .replace(/\{% trans (['"])(.*?)\1 %\}/g, (_, quote, text) => text);
-    const script = template.match(/<script[^>]*>([\s\S]*?)<\/script>/i)[1]
+    const script = template.match(/<script[^>]*>([\s\S]*?)<\/script\s*>/i)[1]
       .replace(/\{\{ (\w+)\|escapejs \}\}/g, (_, key) => messages[key] || '/next/')
       .replace(/\{% url .*? %\}/g, '/fixture/password/');
     const dom = new JSDOM(html, {runScripts: 'outside-only'});
