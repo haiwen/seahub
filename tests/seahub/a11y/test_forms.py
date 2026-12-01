@@ -198,6 +198,17 @@ class FormAccessibilityTemplateTest(SimpleTestCase):
         self.assertEqual(len(bars), 4)
         self.assertTrue(all(bar.get('aria-hidden') == 'true' for bar in bars))
 
+    def test_password_change_tip_matches_configured_strength(self):
+        template = self.engine.get_template('registration/password_change_form.html')
+        for required, error in (
+            (False, 'Password is too weak.'),
+            (True, 'Password strength should be strong or very strong'),
+        ):
+            with self.subTest(strong_password_required=required):
+                html = template.render(page_context(strong_pwd_required=required))
+                self.assertIn(f'var passwd_tip = "{error}";', html)
+                self.assertIn(f'checkPasswordStrength(pwd1, {str(required).lower()})', html)
+
     def test_all_password_pages_still_include_the_shared_helper(self):
         class SignupForm(forms.Form):
             email = forms.EmailField()
