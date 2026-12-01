@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: seahub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-17 21:05+0800\n"
+"POT-Creation-Date: 2026-12-01 15:29+0800\n"
 "PO-Revision-Date: 2013-10-25 07:03+0000\n"
 "Last-Translator: Seafile Info <info@seafile.com>, 2026\n"
 "Language-Team: Latvian (Latvia) (http://app.transifex.com/haiwen/seahub/language/lv_LV/)\n"
@@ -39,8 +39,8 @@ msgid ""
 msgstr "Pieteikšanās neizdevās: nederīga atbilde no ADFS/SAML pakalpojuma. Lūdzu, ziņojiet par to savas organizācijas (uzņēmuma) administratoram."
 
 #: seahub/adfs_auth/views.py:123 seahub/adfs_auth/views.py:139
-#: seahub/api2/endpoints/admin/users.py:784
-#: seahub/api2/endpoints/admin/users.py:1290 seahub/base/accounts.py:1242
+#: seahub/api2/endpoints/admin/users.py:788
+#: seahub/api2/endpoints/admin/users.py:1294 seahub/base/accounts.py:1246
 #: seahub/forms.py:30 seahub/institutions/api_views.py:202
 msgid "The number of users exceeds the limit."
 msgstr "Lietotāju skaits pārsniedz limitu."
@@ -98,12 +98,12 @@ msgid ""
 msgstr "Tā kā jums šai bibliotēkai ir tikai lasīšanas tiesības, dokumentu nevar augšupielādēt šajā bibliotēkā."
 
 #: seahub/api2/endpoints/admin/account.py:205
-#: seahub/api2/endpoints/user.py:101 seahub/api2/views.py:374
+#: seahub/api2/endpoints/user.py:101 seahub/api2/views.py:375
 msgid "Name is too long (maximum is 64 characters)"
 msgstr "Nosaukums ir pārāk garš (maksimums 64 rakstzīmes)"
 
 #: seahub/api2/endpoints/admin/account.py:209
-#: seahub/api2/endpoints/user.py:105 seahub/api2/views.py:378
+#: seahub/api2/endpoints/user.py:105 seahub/api2/views.py:379
 #: seahub/forms.py:44 seahub/profile/forms.py:27
 msgid "Name should not include '/'."
 msgstr "Nosaukumā nedrīkst būt '/'."
@@ -113,8 +113,8 @@ msgid "Login id can't be empty"
 msgstr "Pieteikšanās ID nevar būt tukšs"
 
 #: seahub/api2/endpoints/admin/account.py:228
-#: seahub/api2/endpoints/admin/users.py:869
-#: seahub/api2/endpoints/admin/users.py:1318
+#: seahub/api2/endpoints/admin/users.py:873
+#: seahub/api2/endpoints/admin/users.py:1322
 #, python-format
 msgid "Login id %s already exists."
 msgstr "Pieteikšanās ID %s jau pastāv."
@@ -128,17 +128,17 @@ msgid "Space quota can't be empty"
 msgstr "Krātuves kvota nevar būt tukša."
 
 #: seahub/api2/endpoints/admin/account.py:257
-#: seahub/api2/endpoints/admin/users.py:1366
 #: seahub/api2/endpoints/admin/users.py:1370
-#: seahub/api2/endpoints/admin/users.py:1383
+#: seahub/api2/endpoints/admin/users.py:1374
 #: seahub/api2/endpoints/admin/users.py:1387
+#: seahub/api2/endpoints/admin/users.py:1391
 #: seahub/institutions/api_views.py:174
 msgid "Must be an integer that is greater than or equal to 0."
 msgstr "Jābūt veselam skaitlim, kas nav mazāks par 0."
 
 #: seahub/api2/endpoints/admin/account.py:316
-#: seahub/api2/endpoints/admin/users.py:1398
-#: seahub/api2/endpoints/admin/users.py:1514 seahub/auth/forms.py:166
+#: seahub/api2/endpoints/admin/users.py:1402
+#: seahub/api2/endpoints/admin/users.py:1531 seahub/auth/forms.py:166
 #: seahub/organizations/api/admin/user_set_password.py:55
 #: seahub/views/sysadmin.py:581
 msgid "Unable to reset password."
@@ -148,7 +148,7 @@ msgstr "Nevar atiestatīt paroli."
 #: seahub/api2/endpoints/admin/groups.py:135
 #: seahub/api2/endpoints/admin/groups.py:275
 #: seahub/api2/endpoints/groups.py:237 seahub/api2/endpoints/groups.py:310
-#: seahub/api2/views.py:4644 seahub/group/forms.py:36
+#: seahub/api2/views.py:4652 seahub/group/forms.py:36
 msgid ""
 "Name can only contain letters, numbers, spaces, hyphen, dot, single quote, "
 "brackets or underscore."
@@ -180,8 +180,8 @@ msgstr "Mana bibliotēka"
 #: seahub/api2/endpoints/admin/libraries.py:224
 #: seahub/api2/endpoints/group_libraries.py:211
 #: seahub/api2/endpoints/group_owned_libraries.py:141
-#: seahub/api2/views.py:1148 seahub/api2/views.py:1391
-#: seahub/api2/views.py:4820
+#: seahub/api2/views.py:1146 seahub/api2/views.py:1389
+#: seahub/api2/views.py:4828
 #| msgid "User %s already exists."
 msgid "Library name already exists."
 msgstr "Šāds bibliotēkas nosaukums jau pastāv."
@@ -209,16 +209,16 @@ msgstr "Neizdevās pievienot lietotāju %s iestādei: lietotājs jau pieder šai
 msgid "System library can not be deleted."
 msgstr "Sistēmas bibliotēku nevar dzēst."
 
-#: seahub/api2/endpoints/admin/libraries.py:418 seahub/api2/views.py:1905
+#: seahub/api2/endpoints/admin/libraries.py:418 seahub/api2/views.py:1912
 #, python-format
 msgid "Transfer failed: role of %s is %s, can not add library."
 msgstr "Nodošana neizdevās: lietotāja %s loma ir %s, tāpēc bibliotēku nevar pievienot."
 
-#: seahub/api2/endpoints/admin/libraries.py:444 seahub/api2/views.py:1910
+#: seahub/api2/endpoints/admin/libraries.py:444 seahub/api2/views.py:1917
 msgid "Library can not be transferred to owner."
 msgstr "Bibliotēku nevar nodot īpašniekam."
 
-#: seahub/api2/endpoints/admin/organizations.py:494
+#: seahub/api2/endpoints/admin/organizations.py:498
 #, python-brace-format
 #| msgid "This account is inactive."
 msgid "Your team {org.org_name} has been deactivated"
@@ -226,8 +226,8 @@ msgstr "Jūsu komanda {org.org_name} ir deaktivizēta"
 
 #: seahub/api2/endpoints/admin/share_links.py:225
 #: seahub/api2/endpoints/repo_share_links.py:155
-#: seahub/api2/endpoints/share_links.py:602
-#: seahub/api2/endpoints/share_links.py:826
+#: seahub/api2/endpoints/share_links.py:603
+#: seahub/api2/endpoints/share_links.py:831
 msgid "There is an associated published library."
 msgstr "Pastāv saistīta publicēta bibliotēka."
 
@@ -364,91 +364,91 @@ msgstr "Krātuves izmantojums"
 msgid "Space Quota"
 msgstr "Krātuves kvota"
 
-#: seahub/api2/endpoints/admin/users.py:645
-#: seahub/api2/endpoints/admin/users.py:682
-#: seahub/organizations/api/admin/users.py:155
+#: seahub/api2/endpoints/admin/users.py:649
+#: seahub/api2/endpoints/admin/users.py:686
+#: seahub/organizations/api/admin/users.py:158
 msgid "There are more than 500 users, and sort is not offered."
 msgstr "Ir vairāk nekā 500 lietotāju, un kārtošana nav pieejama."
 
-#: seahub/api2/endpoints/admin/users.py:883
+#: seahub/api2/endpoints/admin/users.py:887
 #, python-format
 msgid "Successfully added user %(user)s."
 msgstr "Lietotājs %(user)s ir veiksmīgi pievienots."
 
-#: seahub/api2/endpoints/admin/users.py:887
+#: seahub/api2/endpoints/admin/users.py:891
 #: seahub/api2/endpoints/admin/users_batch.py:392 seahub/views/sysadmin.py:632
 #, python-format
 msgid "You are invited to join %s"
 msgstr "Jūs esat uzaicināts pievienoties %s"
 
-#: seahub/api2/endpoints/admin/users.py:891
+#: seahub/api2/endpoints/admin/users.py:895
 #, python-format
 msgid "Successfully added user %(user)s. An email notification has been sent."
 msgstr "Lietotājs %(user)s ir veiksmīgi pievienots. E-pasta paziņojums ir nosūtīts."
 
-#: seahub/api2/endpoints/admin/users.py:894
+#: seahub/api2/endpoints/admin/users.py:898
 #, python-format
 msgid ""
 "Successfully added user %(user)s. But email notification can not be sent, "
 "because Email service is not properly configured."
 msgstr "Lietotājs %(user)s ir veiksmīgi pievienots. Taču e-pasta paziņojumu nevar nosūtīt, jo e-pasta pakalpojums nav pareizi konfigurēts."
 
-#: seahub/api2/endpoints/admin/users.py:1429
+#: seahub/api2/endpoints/admin/users.py:1446
 msgid "Edit succeeded"
 msgstr "Rediģēšana izdevās"
 
-#: seahub/api2/endpoints/admin/users.py:1435 seahub/views/sysadmin.py:529
+#: seahub/api2/endpoints/admin/users.py:1452 seahub/views/sysadmin.py:529
 #, python-format
 msgid "Your account on %s is activated"
 msgstr "Jūsu konts vietnē %s ir aktivizēts"
 
-#: seahub/api2/endpoints/admin/users.py:1442
+#: seahub/api2/endpoints/admin/users.py:1459
 msgid "Edit succeeded, an email has been sent."
 msgstr "Rediģēšana izdevās, e-pasts ir nosūtīts."
 
-#: seahub/api2/endpoints/admin/users.py:1446
+#: seahub/api2/endpoints/admin/users.py:1463
 msgid ""
 "Edit succeeded, but failed to send email, please check your email "
 "configuration."
 msgstr "Rediģēšana izdevās, taču neizdevās nosūtīt e-pastu, lūdzu, pārbaudiet savu e-pasta konfigurāciju."
 
-#: seahub/api2/endpoints/admin/users.py:1532 seahub/auth/forms.py:194
+#: seahub/api2/endpoints/admin/users.py:1549 seahub/auth/forms.py:194
 #: seahub/organizations/api/admin/user_set_password.py:80
 #, python-format
 msgid "Reset Password on %s"
 msgstr "Paroles atiestatīšana vietnē %s"
 
-#: seahub/api2/endpoints/admin/users.py:1536
+#: seahub/api2/endpoints/admin/users.py:1553
 #: seahub/organizations/api/admin/user_set_password.py:84
 #, python-brace-format
 msgid "A password reset link has been sent to {contact_email}."
 msgstr "Paroles atiestatīšanas saite ir nosūtīta uz {contact_email}."
 
-#: seahub/api2/endpoints/admin/users.py:1554 seahub/views/sysadmin.py:570
+#: seahub/api2/endpoints/admin/users.py:1571 seahub/views/sysadmin.py:570
 #, python-format
 msgid "Password has been reset on %s"
 msgstr "Parole vietnē %s ir atiestatīta"
 
-#: seahub/api2/endpoints/admin/users.py:1556
+#: seahub/api2/endpoints/admin/users.py:1573
 #, python-format
 msgid "Successfully reset password, an email has been sent to %(user)s."
 msgstr "Parole ir veiksmīgi atiestatīta, e-pasts ir nosūtīts lietotājam %(user)s."
 
-#: seahub/api2/endpoints/admin/users.py:1560 seahub/views/sysadmin.py:604
+#: seahub/api2/endpoints/admin/users.py:1577 seahub/views/sysadmin.py:604
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s, but failed to send email to "
 "%(user)s, please check your email configuration."
 msgstr "Parole ir veiksmīgi atiestatīta uz %(passwd)s, taču neizdevās nosūtīt e-pastu lietotājam %(user)s, lūdzu, pārbaudiet savu e-pasta konfigurāciju."
 
-#: seahub/api2/endpoints/admin/users.py:1563
+#: seahub/api2/endpoints/admin/users.py:1580
 #: seahub/organizations/api/admin/user_set_password.py:94
 #: seahub/views/sysadmin.py:608
 #, python-format
 msgid "Successfully reset password to %(passwd)s for user %(user)s."
 msgstr "Lietotājam %(user)s ir veiksmīgi atiestatīta parole uz %(passwd)s."
 
-#: seahub/api2/endpoints/admin/users.py:1566 seahub/views/sysadmin.py:611
+#: seahub/api2/endpoints/admin/users.py:1583 seahub/views/sysadmin.py:611
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s for user %(user)s. But email "
@@ -474,13 +474,13 @@ msgstr "Vīrusa datne nav atrasta."
 #: seahub/api2/endpoints/repo_share_invitations.py:213
 #: seahub/api2/endpoints/send_upload_link_email.py:126
 #: seahub/api2/endpoints/send_upload_link_email.py:145
-#: seahub/api2/endpoints/share_links.py:615
+#: seahub/api2/endpoints/share_links.py:616
 #: seahub/api2/endpoints/subscription.py:52
 #: seahub/api2/endpoints/subscription.py:92
 #: seahub/api2/endpoints/subscription.py:129
 #: seahub/api2/endpoints/upload_links.py:335
-#: seahub/api2/endpoints/wiki2.py:523 seahub/api2/endpoints/wiki2.py:551
-#: seahub/api2/endpoints/wiki_pages.py:135 seahub/api2/views.py:4147
+#: seahub/api2/endpoints/wiki2.py:519 seahub/api2/endpoints/wiki2.py:547
+#: seahub/api2/endpoints/wiki_pages.py:143 seahub/api2/views.py:4155
 #: seahub/notifications/models.py:628 seahub/notifications/models.py:669
 #: seahub/notifications/models.py:711 seahub/notifications/models.py:762
 #: seahub/notifications/models.py:818 seahub/notifications/models.py:845
@@ -489,11 +489,10 @@ msgstr "Vīrusa datne nav atrasta."
 #: seahub/notifications/models.py:958 seahub/notifications/models.py:984
 #: seahub/notifications/models.py:1008 seahub/notifications/models.py:1025
 #: seahub/notifications/models.py:1042 seahub/notifications/models.py:1071
-#: seahub/seadoc/apis.py:2886 seahub/share/views.py:230
+#: seahub/seadoc/apis.py:2969 seahub/share/views.py:186
 #: seahub/subscription/views.py:90 seahub/utils/__init__.py:176
 #: seahub/views/__init__.py:843 seahub/views/ajax.py:398
 #: seahub/views/ajax.py:402 seahub/views/sysadmin.py:187
-#: seahub/wiki/views.py:210 seahub/wiki/views.py:217 seahub/wiki/views.py:226
 msgid "Internal Server Error"
 msgstr "Iekšēja servera kļūda"
 
@@ -512,13 +511,13 @@ msgstr "Nederīgs mērķa ceļš"
 #: seahub/api2/endpoints/copy_move_task.py:148
 #: seahub/api2/endpoints/move_folder_merge.py:176
 #: seahub/api2/endpoints/repos_batch.py:505
-#: seahub/api2/endpoints/wiki2.py:2027 seahub/api2/views.py:1998
-#: seahub/api2/views.py:2038 seahub/api2/views.py:2100
-#: seahub/api2/views.py:2144 seahub/api2/views.py:2190
-#: seahub/api2/views.py:2239 seahub/api2/views.py:2706
-#: seahub/api2/views.py:2814 seahub/seadoc/apis.py:471
-#: seahub/seadoc/apis.py:598 seahub/seadoc/apis.py:692
-#: seahub/seadoc/apis.py:3249
+#: seahub/api2/endpoints/wiki2.py:2024 seahub/api2/endpoints/wiki2.py:2071
+#: seahub/api2/views.py:2005 seahub/api2/views.py:2045
+#: seahub/api2/views.py:2107 seahub/api2/views.py:2151
+#: seahub/api2/views.py:2197 seahub/api2/views.py:2246
+#: seahub/api2/views.py:2713 seahub/api2/views.py:2821
+#: seahub/seadoc/apis.py:477 seahub/seadoc/apis.py:619
+#: seahub/seadoc/apis.py:720 seahub/seadoc/apis.py:3332
 msgid "Out of quota."
 msgstr "Kvota ir izsmelta."
 
@@ -530,11 +529,11 @@ msgstr "Nevar pārvietot mapi %(src)s uz tās apakšmapi %(des)s"
 #: seahub/api2/endpoints/copy_move_task.py:180
 #: seahub/api2/endpoints/file.py:322 seahub/api2/endpoints/file.py:402
 #: seahub/api2/endpoints/file.py:517 seahub/api2/endpoints/file.py:593
-#: seahub/api2/endpoints/file.py:746 seahub/api2/endpoints/file.py:859
-#: seahub/api2/endpoints/file.py:972
+#: seahub/api2/endpoints/file.py:738 seahub/api2/endpoints/file.py:851
+#: seahub/api2/endpoints/file.py:964
 #: seahub/api2/endpoints/via_repo_token.py:1126
 #: seahub/api2/endpoints/via_repo_token.py:1266
-#: seahub/api2/endpoints/wiki2.py:864
+#: seahub/api2/endpoints/wiki2.py:865
 msgid "File is locked"
 msgstr "Datne ir bloķēta"
 
@@ -559,32 +558,31 @@ msgstr "Lietotājs %s nav atrasts."
 msgid "Library can not be shared with owner"
 msgstr "Bibliotēku nevar koplietot ar īpašnieku"
 
-#: seahub/api2/endpoints/file.py:204 seahub/api2/endpoints/upload_links.py:540
+#: seahub/api2/endpoints/file.py:204 seahub/api2/endpoints/upload_links.py:547
 #: seahub/api2/endpoints/via_repo_token.py:966
-#: seahub/api2/endpoints/wiki2.py:661 seahub/api2/endpoints/wikis.py:128
-#: seahub/api2/views.py:2046 seahub/seadoc/apis.py:3256
+#: seahub/api2/endpoints/wiki2.py:657 seahub/api2/views.py:2053
+#: seahub/seadoc/apis.py:3339
 msgid "The number of files in library exceeds the limit"
 msgstr "Datņu skaits bibliotēkā pārsniedz limitu"
 
 #: seahub/api2/endpoints/file.py:310
 #: seahub/api2/endpoints/file_participants.py:113
 #: seahub/api2/endpoints/file_tag.py:203 seahub/api2/endpoints/file_tag.py:216
-#: seahub/api2/endpoints/share_links.py:595
+#: seahub/api2/endpoints/share_links.py:596
 #: seahub/api2/endpoints/subscription.py:36
 #: seahub/api2/endpoints/subscription.py:72
 #: seahub/api2/endpoints/subscription.py:112
 #: seahub/api2/endpoints/upload_links.py:322
-#: seahub/api2/endpoints/wiki2.py:1713 seahub/api2/endpoints/wikis.py:108
-#: seahub/api2/endpoints/wikis.py:203 seahub/profile/forms.py:24
-#: seahub/profile/views.py:289 seahub/seadoc/apis.py:2870
-#: seahub/seadoc/views.py:37 seahub/seadoc/views.py:91
-#: seahub/seadoc/views.py:174 seahub/seadoc/views.py:220
-#: seahub/subscription/views.py:27 seahub/subscription/views.py:43
-#: seahub/thumbnail/views.py:54 seahub/thumbnail/views.py:124
-#: seahub/views/__init__.py:646 seahub/views/ajax.py:83
-#: seahub/views/ajax.py:113 seahub/views/ajax.py:119 seahub/views/sso.py:259
-#: seahub/views/sysadmin.py:138 seahub/views/sysadmin.py:154
-#: seahub/views/sysadmin.py:183
+#: seahub/api2/endpoints/wiki2.py:1719 seahub/api2/endpoints/wikis.py:132
+#: seahub/profile/forms.py:24 seahub/profile/views.py:289
+#: seahub/seadoc/apis.py:2953 seahub/seadoc/views.py:37
+#: seahub/seadoc/views.py:91 seahub/seadoc/views.py:174
+#: seahub/seadoc/views.py:223 seahub/subscription/views.py:27
+#: seahub/subscription/views.py:43 seahub/thumbnail/views.py:54
+#: seahub/thumbnail/views.py:124 seahub/views/__init__.py:646
+#: seahub/views/ajax.py:83 seahub/views/ajax.py:113 seahub/views/ajax.py:119
+#: seahub/views/sso.py:259 seahub/views/sysadmin.py:138
+#: seahub/views/sysadmin.py:154 seahub/views/sysadmin.py:183
 msgid "Permission denied."
 msgstr "Pieeja liegta."
 
@@ -592,17 +590,23 @@ msgstr "Pieeja liegta."
 msgid "File extension is not in the whitelist"
 msgstr "Datnes paplašinājums nav atļauto paplašinājumu sarakstā"
 
-#: seahub/api2/endpoints/file.py:764 seahub/api2/endpoints/file.py:784
-#: seahub/api2/endpoints/file.py:1059
+#: seahub/api2/endpoints/file.py:636 seahub/api2/endpoints/seahub_io.py:47
+msgid ""
+"The Word document contains too much uncompressed content to convert. Please "
+"split it into smaller documents and try again."
+msgstr ""
+
+#: seahub/api2/endpoints/file.py:756 seahub/api2/endpoints/file.py:776
+#: seahub/api2/endpoints/file.py:1051
 #: seahub/api2/endpoints/via_repo_token.py:1283
 msgid "File is not locked."
 msgstr "Datne nav bloķēta."
 
-#: seahub/api2/endpoints/file.py:811 seahub/api2/endpoints/share_links.py:908
+#: seahub/api2/endpoints/file.py:803 seahub/api2/endpoints/share_links.py:913
 msgid "You can not refresh this file's lock."
 msgstr "Jūs nevarat atjaunināt šīs datnes bloķējumu."
 
-#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2877
+#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2960
 msgid "The participant already exists."
 msgstr "Dalībnieks jau pastāv."
 
@@ -622,10 +626,11 @@ msgstr "Lietotājs %s jau ir grupas dalībnieks."
 
 #: seahub/api2/endpoints/group_members.py:116
 #: seahub/api2/endpoints/group_members.py:367
-#: seahub/api2/endpoints/group_members.py:526 seahub/api2/views.py:1900
+#: seahub/api2/endpoints/group_members.py:526 seahub/api2/views.py:1907
 #: seahub/organizations/api/admin/user_repos.py:50
 #: seahub/organizations/api/admin/user_repos.py:103
-#: seahub/organizations/api/admin/users.py:337
+#: seahub/organizations/api/admin/user_two_factor_auth.py:47
+#: seahub/organizations/api/admin/users.py:340
 #, python-format
 msgid "User %s not found in organization."
 msgstr "Lietotājs %s nav atrasts organizācijā."
@@ -638,7 +643,7 @@ msgid "User %s is an organization user."
 msgstr "Lietotājs %s ir organizācijas lietotājs."
 
 #: seahub/api2/endpoints/group_members.py:438 seahub/group/error_msg.py:17
-#: seahub/group/error_msg.py:23 seahub/views/file.py:571
+#: seahub/group/error_msg.py:23 seahub/views/file.py:581
 msgid "Group does not exist"
 msgstr "Grupa nepastāv"
 
@@ -678,8 +683,8 @@ msgstr "%s jau ir uzaicināts."
 #: seahub/api2/endpoints/invitations.py:68
 #: seahub/api2/endpoints/invitations.py:144
 #: seahub/api2/endpoints/repo_share_invitations.py:178
-#: seahub/api2/endpoints/share_link_auth.py:138 seahub/base/accounts.py:1253
-#: seahub/organizations/api/admin/users.py:268
+#: seahub/api2/endpoints/share_link_auth.py:138 seahub/base/accounts.py:1257
+#: seahub/organizations/api/admin/users.py:271
 #, python-format
 msgid "User %s already exists."
 msgstr "Lietotājs %s jau pastāv."
@@ -696,35 +701,35 @@ msgstr "Šai e-pasta adresei jau pastāv parasts konts (neaktīvs), tāpēc vies
 #: seahub/api2/endpoints/repo_share_invitations.py:227
 #: seahub/api2/endpoints/send_share_link_email.py:34
 #: seahub/api2/endpoints/send_upload_link_email.py:34 seahub/auth/forms.py:153
-#: seahub/organizations/api/admin/users.py:791
+#: seahub/organizations/api/admin/users.py:798
 msgid ""
 "Failed to send email, email service is not properly configured, please "
 "contact administrator."
 msgstr "Neizdevās nosūtīt e-pastu, jo e-pasta pakalpojums nav pareizi konfigurēts. Lūdzu, sazinieties ar administratoru."
 
-#: seahub/api2/endpoints/multi_share_links.py:108
-#: seahub/api2/endpoints/multi_share_links.py:367
-#: seahub/api2/endpoints/share_links.py:357
+#: seahub/api2/endpoints/multi_share_links.py:121
+#: seahub/api2/endpoints/multi_share_links.py:380
+#: seahub/api2/endpoints/share_links.py:358
 #: seahub/api2/endpoints/upload_links.py:171
 msgid "Password is required."
 msgstr "Parole ir nepieciešama."
 
-#: seahub/api2/endpoints/multi_share_links.py:113
-#: seahub/api2/endpoints/share_links.py:363
+#: seahub/api2/endpoints/multi_share_links.py:126
+#: seahub/api2/endpoints/share_links.py:364
 #: seahub/api2/endpoints/upload_links.py:177
 #: seahub/api2/endpoints/webdav_secret.py:60
 msgid "Password is too short."
 msgstr "Parole ir pārāk īsa."
 
-#: seahub/api2/endpoints/multi_share_links.py:117
-#: seahub/api2/endpoints/share_links.py:367
+#: seahub/api2/endpoints/multi_share_links.py:130
+#: seahub/api2/endpoints/share_links.py:368
 #: seahub/api2/endpoints/upload_links.py:181
 #: seahub/api2/endpoints/webdav_secret.py:64
 msgid "Password is too weak."
 msgstr "Parole ir pārāk vāja."
 
-#: seahub/api2/endpoints/multi_share_links.py:121
-#: seahub/api2/endpoints/share_links.py:371
+#: seahub/api2/endpoints/multi_share_links.py:134
+#: seahub/api2/endpoints/share_links.py:372
 #: seahub/api2/endpoints/upload_links.py:185
 #: seahub/api2/endpoints/webdav_secret.py:52
 msgid ""
@@ -732,48 +737,48 @@ msgid ""
 "symbols."
 msgstr "Parole drīkst saturēt tikai ciparus, lielos burtus, mazos burtus un citus simbolus."
 
-#: seahub/api2/endpoints/multi_share_links.py:144
-#: seahub/api2/endpoints/multi_share_links.py:390
-#: seahub/api2/endpoints/share_links.py:394
-#: seahub/api2/endpoints/share_links.py:739
+#: seahub/api2/endpoints/multi_share_links.py:157
+#: seahub/api2/endpoints/multi_share_links.py:403
+#: seahub/api2/endpoints/share_links.py:395
+#: seahub/api2/endpoints/share_links.py:744
 #: seahub/api2/endpoints/upload_links.py:208
-#: seahub/api2/endpoints/upload_links.py:397 seahub/api2/views.py:3707
+#: seahub/api2/endpoints/upload_links.py:404 seahub/api2/views.py:3715
 #, python-format
 msgid "Expire days should be greater or equal to %s"
 msgstr "Derīguma dienu skaitam jābūt lielākam vai vienādam ar %s"
 
-#: seahub/api2/endpoints/multi_share_links.py:149
-#: seahub/api2/endpoints/multi_share_links.py:396
-#: seahub/api2/endpoints/share_links.py:400
-#: seahub/api2/endpoints/share_links.py:745
+#: seahub/api2/endpoints/multi_share_links.py:162
+#: seahub/api2/endpoints/multi_share_links.py:409
+#: seahub/api2/endpoints/share_links.py:401
+#: seahub/api2/endpoints/share_links.py:750
 #: seahub/api2/endpoints/upload_links.py:214
-#: seahub/api2/endpoints/upload_links.py:403 seahub/api2/views.py:3713
+#: seahub/api2/endpoints/upload_links.py:410 seahub/api2/views.py:3721
 #, python-format
 msgid "Expire days should be less than or equal to %s"
 msgstr "Derīguma dienu skaitam jābūt mazākam vai vienādam ar %s"
 
-#: seahub/api2/endpoints/multi_share_links.py:169
-#: seahub/api2/endpoints/multi_share_links.py:418
-#: seahub/api2/endpoints/share_links.py:422
-#: seahub/api2/endpoints/share_links.py:769
+#: seahub/api2/endpoints/multi_share_links.py:182
+#: seahub/api2/endpoints/multi_share_links.py:431
+#: seahub/api2/endpoints/share_links.py:423
+#: seahub/api2/endpoints/share_links.py:774
 #: seahub/api2/endpoints/upload_links.py:236
-#: seahub/api2/endpoints/upload_links.py:427
+#: seahub/api2/endpoints/upload_links.py:434
 #, python-format
 msgid "Expiration time should be later than %s."
 msgstr "Derīguma termiņam jābūt vēlākam par %s."
 
-#: seahub/api2/endpoints/multi_share_links.py:178
-#: seahub/api2/endpoints/multi_share_links.py:427
-#: seahub/api2/endpoints/share_links.py:431
-#: seahub/api2/endpoints/share_links.py:778
+#: seahub/api2/endpoints/multi_share_links.py:191
+#: seahub/api2/endpoints/multi_share_links.py:440
+#: seahub/api2/endpoints/share_links.py:432
+#: seahub/api2/endpoints/share_links.py:783
 #: seahub/api2/endpoints/upload_links.py:245
-#: seahub/api2/endpoints/upload_links.py:436
+#: seahub/api2/endpoints/upload_links.py:443
 #, python-format
 msgid "Expiration time should be earlier than %s."
 msgstr "Derīguma termiņam jābūt agrākam par %s."
 
 #: seahub/api2/endpoints/query_copy_move_progress.py:47
-#: seahub/seadoc/apis.py:745
+#: seahub/seadoc/apis.py:773
 #: seahub/templates/remote_user/create_unknown_user_false.html:4
 #: seahub/templates/remote_user/error.html:4
 msgid "Error"
@@ -786,7 +791,7 @@ msgstr "Šī bibliotēka vēl nav atšifrēta."
 #: seahub/api2/endpoints/repo_send_new_password.py:45
 #: seahub/api2/endpoints/user.py:90 seahub/api2/endpoints/user.py:97
 #: seahub/api2/endpoints/user.py:113 seahub/group/views.py:187
-#: seahub/organizations/api/admin/users.py:787
+#: seahub/organizations/api/admin/users.py:794
 msgid "Feature disabled."
 msgstr "Funkcija ir atslēgta."
 
@@ -800,11 +805,11 @@ msgstr "Nevar atiestatīt šīs bibliotēkas paroli."
 msgid "New password of library %s"
 msgstr "Bibliotēkas %s jaunā parole"
 
-#: seahub/api2/endpoints/repo_set_password.py:69 seahub/api2/views.py:4144
+#: seahub/api2/endpoints/repo_set_password.py:69 seahub/api2/views.py:4152
 msgid "Wrong password"
 msgstr "Nepareiza parole"
 
-#: seahub/api2/endpoints/repo_set_password.py:75 seahub/api2/views.py:4150
+#: seahub/api2/endpoints/repo_set_password.py:75 seahub/api2/views.py:4158
 msgid "Decrypt library error"
 msgstr "Bibliotēkas atšifrēšanas kļūda"
 
@@ -812,21 +817,21 @@ msgstr "Bibliotēkas atšifrēšanas kļūda"
 msgid "Wrong old password"
 msgstr "Nepareiza vecā parole"
 
-#: seahub/api2/endpoints/repos_batch.py:1308
-#: seahub/api2/endpoints/repos_batch.py:1567
-#: seahub/api2/endpoints/repos_batch.py:1659
-#: seahub/api2/endpoints/repos_batch.py:1740
+#: seahub/api2/endpoints/repos_batch.py:1312
+#: seahub/api2/endpoints/repos_batch.py:1575
+#: seahub/api2/endpoints/repos_batch.py:1667
+#: seahub/api2/endpoints/repos_batch.py:1748
 #, python-format
 msgid "File %s is locked."
 msgstr "Datne %s ir bloķēta."
 
-#: seahub/api2/endpoints/repos_batch.py:1318
-#: seahub/api2/endpoints/repos_batch.py:1577
+#: seahub/api2/endpoints/repos_batch.py:1322
+#: seahub/api2/endpoints/repos_batch.py:1585
 #, python-format
 msgid "Can't move folder %s, please check its permission."
 msgstr "Nevar pārvietot mapi %s, lūdzu, pārbaudiet tās tiesības."
 
-#: seahub/api2/endpoints/repos_batch.py:1667
+#: seahub/api2/endpoints/repos_batch.py:1675
 #, python-format
 msgid "Can't delete folder %s, please check its permission."
 msgstr "Nevar dzēst mapi %s, lūdzu, pārbaudiet tās tiesības."
@@ -890,16 +895,16 @@ msgstr "E-pasts %s jau pastāv."
 msgid "Email %s is invalid."
 msgstr "E-pasts %s nav derīgs."
 
-#: seahub/api2/endpoints/share_links.py:500
-#: seahub/api2/endpoints/share_links.py:509
+#: seahub/api2/endpoints/share_links.py:501
+#: seahub/api2/endpoints/share_links.py:510
 #, python-format
 msgid "Share link %s already exists."
 msgstr "Koplietošanas saite %s jau pastāv."
 
 #: seahub/api2/endpoints/subscription.py:32
 #: seahub/api2/endpoints/subscription.py:68
-#: seahub/api2/endpoints/subscription.py:108 seahub/oauth/views.py:379
-#: seahub/oauth/views.py:391 seahub/organizations/api/admin/info.py:139
+#: seahub/api2/endpoints/subscription.py:108 seahub/oauth/views.py:383
+#: seahub/oauth/views.py:395 seahub/organizations/api/admin/info.py:143
 #: seahub/organizations/api/admin/logo.py:33
 #: seahub/organizations/api/admin/logo.py:42 seahub/subscription/views.py:24
 #: seahub/subscription/views.py:40 seahub/weixin/views.py:41
@@ -948,41 +953,41 @@ msgstr "Jūsu avatāru skaits jau ir %(nb_avatars)d, un maksimālais atļautais 
 msgid "Length of WebDAV password should be less than 30."
 msgstr "WebDAV paroles garumam jābūt mazākam par 30."
 
-#: seahub/api2/endpoints/wiki2.py:264 seahub/api2/endpoints/wiki2.py:1728
-#: seahub/api2/endpoints/wikis.py:212
+#: seahub/api2/endpoints/wiki2.py:260 seahub/api2/endpoints/wiki2.py:1734
+#: seahub/api2/endpoints/wikis.py:141
 msgid "Name can only contain letters, numbers, blank, hyphen or underscore."
 msgstr "Nosaukums drīkst saturēt tikai burtus, ciparus, atstarpes, defisi un pasvītru."
 
-#: seahub/api2/endpoints/wiki2.py:1463
+#: seahub/api2/endpoints/wiki2.py:1469
 msgid "URL is invalid"
 msgstr "URL nav derīgs"
 
-#: seahub/api2/endpoints/wiki2.py:1467
+#: seahub/api2/endpoints/wiki2.py:1473
 msgid "The custom part of URL should have 5-30 characters."
 msgstr "URL pielāgotajai daļai jāsatur 5-30 rakstzīmes."
 
-#: seahub/api2/endpoints/wiki2.py:1494
+#: seahub/api2/endpoints/wiki2.py:1500
 msgid "This custom domain is already in use and cannot be used for your wiki"
 msgstr "Šis pielāgotais domēns jau tiek izmantots, un to nevar izmantot jūsu viki"
 
-#: seahub/api2/endpoints/wikis.py:115 seahub/api2/endpoints/wikis.py:219
-#, python-format
-msgid "%s is taken by others, please try another name."
-msgstr "%s jau ir aizņemts, lūdzu, izmēģiniet citu nosaukumu."
-
-#: seahub/api2/endpoints/wikis.py:199
+#: seahub/api2/endpoints/wikis.py:128
 msgid "Wiki not found."
 msgstr "Viki nav atrasts."
 
-#: seahub/api2/endpoints/wikis.py:208
+#: seahub/api2/endpoints/wikis.py:137
 msgid "Name is required."
 msgstr "Nosaukums ir obligāts."
+
+#: seahub/api2/endpoints/wikis.py:148
+#, python-format
+msgid "%s is taken by others, please try another name."
+msgstr "%s jau ir aizņemts, lūdzu, izmēģiniet citu nosaukumu."
 
 #: seahub/api2/utils.py:340
 msgid "A share link for you"
 msgstr "Jums izveidota koplietošanas saite"
 
-#: seahub/api2/views.py:1896
+#: seahub/api2/views.py:1903
 #| msgid "Permission error: only group staff can add member"
 msgid "Permission error: you are not the admin of the department"
 msgstr "Tiesību kļūda: jūs neesat šīs nodaļas administrators"
@@ -997,10 +1002,11 @@ msgid "Email or Username"
 msgstr "E-pasts vai lietotājvārds"
 
 #: seahub/auth/forms.py:33 seahub/auth/forms.py:267
-#: seahub/base/accounts.py:1230
+#: seahub/base/accounts.py:1234
 #: seahub/invitations/templates/invitations/token_view.html:15
 #: seahub/organizations/templates/organizations/org_register.html:49
-#: seahub/share/views.py:224 seahub/templates/decrypt_repo_form.html:10
+#: seahub/share/views.py:180 seahub/templates/decrypt_repo_form.html:56
+#: seahub/templates/decrypt_repo_form.html:57
 #: seahub/templates/registration/login.html:52
 #: seahub/templates/registration/password_set_form.html:18
 #: seahub/templates/registration/registration_form.html:34
@@ -1051,7 +1057,7 @@ msgid "New password confirmation"
 msgstr "Jaunās paroles apstiprinājums"
 
 #: seahub/auth/forms.py:232 seahub/auth/forms.py:279
-#: seahub/base/accounts.py:1285 seahub/organizations/forms.py:71
+#: seahub/base/accounts.py:1289 seahub/organizations/forms.py:73
 msgid "The two password fields didn't match."
 msgstr "Abi paroles lauki nesakrīt."
 
@@ -1063,12 +1069,13 @@ msgstr "Vecā parole"
 msgid "Your old password was entered incorrectly. Please enter it again."
 msgstr "Vecā parole ir ievadīta nepareizi. Lūdzu, ievadiet to vēlreiz."
 
-#: seahub/auth/forms.py:268 seahub/base/accounts.py:1232
+#: seahub/auth/forms.py:268 seahub/base/accounts.py:1236
 msgid "Password (again)"
 msgstr "Parole (vēlreiz)"
 
 #: seahub/auth/forms.py:299 seahub/forms.py:35 seahub/invitations/views.py:39
-#: seahub/invitations/views.py:54 seahub/organizations/forms.py:49
+#: seahub/invitations/views.py:54 seahub/organizations/forms.py:44
+#: seahub/organizations/forms.py:51 seahub/organizations/views.py:265
 #: seahub/profile/forms.py:46
 msgid "A user with this email already exists."
 msgstr "Lietotājs ar šo e-pasta adresi jau pastāv."
@@ -1081,7 +1088,7 @@ msgstr "Šis konts ir iesaldēts pārāk daudzu neveiksmīgu pieteikšanās mē�
 msgid "Logged out"
 msgstr "Esat izrakstījies."
 
-#: seahub/auth/views.py:388 seahub/organizations/views.py:241
+#: seahub/auth/views.py:388 seahub/organizations/views.py:242
 msgid "Cloudflare Turnstile check failed. Please refresh and try again."
 msgstr "Cloudflare Turnstile pārbaude neizdevās. Lūdzu, atsvaidziniet lapu un mēģiniet vēlreiz."
 
@@ -1115,44 +1122,44 @@ msgstr "Jūsu avatārs ir veiksmīgi atjaunināts."
 msgid "Successfully deleted the requested avatars."
 msgstr "Pieprasītie avatāri ir veiksmīgi dzēsti."
 
-#: seahub/base/accounts.py:705 seahub/base/accounts.py:736
+#: seahub/base/accounts.py:709 seahub/base/accounts.py:740
 #, python-format
 msgid "Account %(account)s froze on %(site)s."
 msgstr "Konts %(account)s tika iesaldēts vietnē %(site)s."
 
-#: seahub/base/accounts.py:1220
+#: seahub/base/accounts.py:1224
 msgid "Email address"
 msgstr "E-pasta adrese"
 
-#: seahub/base/accounts.py:1226
+#: seahub/base/accounts.py:1230
 msgid "Username"
 msgstr "Lietotājvārds"
 
-#: seahub/base/accounts.py:1227
+#: seahub/base/accounts.py:1231
 msgid "This value must be of length 40"
 msgstr "Šai vērtībai jābūt 40 rakstzīmju garai."
 
-#: seahub/base/accounts.py:1246
+#: seahub/base/accounts.py:1250
 msgid "Enter a valid email address."
 msgstr "Ievadiet derīgu e-pasta adresi."
 
-#: seahub/base/accounts.py:1257
+#: seahub/base/accounts.py:1261
 msgid "Invalid user id."
 msgstr "Nederīgs lietotāja ID."
 
-#: seahub/base/accounts.py:1307
+#: seahub/base/accounts.py:1311
 msgid "name"
 msgstr "Vārds"
 
-#: seahub/base/accounts.py:1310
+#: seahub/base/accounts.py:1314
 msgid "department"
 msgstr "Nodaļa"
 
-#: seahub/base/accounts.py:1313
+#: seahub/base/accounts.py:1317
 msgid "telephone"
 msgstr "Tālrunis"
 
-#: seahub/base/accounts.py:1316
+#: seahub/base/accounts.py:1320
 msgid "note"
 msgstr "Piezīme"
 
@@ -1453,11 +1460,11 @@ msgstr "Nepieciešams e-pasts."
 #: seahub/dingtalk/views.py:224 seahub/dingtalk/views.py:261
 #: seahub/dingtalk/views.py:304 seahub/dingtalk/views.py:351
 #: seahub/dingtalk/views.py:371 seahub/dingtalk/views.py:444
-#: seahub/dingtalk/views.py:491 seahub/oauth/views.py:118
-#: seahub/oauth/views.py:141 seahub/oauth/views.py:162
-#: seahub/oauth/views.py:194 seahub/oauth/views.py:206
-#: seahub/oauth/views.py:212 seahub/oauth/views.py:257
-#: seahub/oauth/views.py:349 seahub/templates/remote_user/error.html:8
+#: seahub/dingtalk/views.py:491 seahub/oauth/views.py:119
+#: seahub/oauth/views.py:142 seahub/oauth/views.py:163
+#: seahub/oauth/views.py:195 seahub/oauth/views.py:207
+#: seahub/oauth/views.py:213 seahub/oauth/views.py:258
+#: seahub/oauth/views.py:353 seahub/templates/remote_user/error.html:8
 #: seahub/weixin/views.py:70 seahub/weixin/views.py:87
 #: seahub/weixin/views.py:108 seahub/weixin/views.py:194
 #: seahub/weixin/views.py:212 seahub/work_weixin/views.py:69
@@ -1499,7 +1506,7 @@ msgstr "Apraksts ir pārāk garš (maksimāli 100 rakstzīmes)"
 msgid "Name %s is not valid"
 msgstr "Nosaukums %s nav derīgs"
 
-#: seahub/forms.py:97 seahub/share/views.py:200 seahub/views/ajax.py:305
+#: seahub/forms.py:97 seahub/share/views.py:156 seahub/views/ajax.py:305
 #: seahub/views/ajax.py:309 seahub/views/ajax.py:313 seahub/views/ajax.py:324
 #: seahub/views/ajax.py:444
 msgid "Argument missing"
@@ -1623,14 +1630,13 @@ msgstr "Paldies, ka izmantojat mūsu vietni!"
 msgid "The %(site_name)s team"
 msgstr "%(site_name)s komanda"
 
-#: seahub/group/views.py:110 seahub/share/views.py:137
-#: seahub/views/__init__.py:471 seahub/views/ajax.py:378
-#: seahub/views/ajax.py:424 seahub/views/file.py:1311
-#: seahub/views/file.py:1339 seahub/views/file.py:1625
-#: seahub/views/file.py:1665 seahub/views/file.py:2112
-#: seahub/views/file.py:2118 seahub/views/repo.py:115 seahub/views/repo.py:172
-#: seahub/views/repo.py:230 seahub/views/repo.py:258 seahub/views/repo.py:287
-#: seahub/views/repo.py:384
+#: seahub/group/views.py:110 seahub/views/__init__.py:471
+#: seahub/views/ajax.py:378 seahub/views/ajax.py:424 seahub/views/file.py:1321
+#: seahub/views/file.py:1349 seahub/views/file.py:1639
+#: seahub/views/file.py:1679 seahub/views/file.py:2120
+#: seahub/views/file.py:2138 seahub/views/file.py:2144
+#: seahub/views/repo.py:115 seahub/views/repo.py:172 seahub/views/repo.py:230
+#: seahub/views/repo.py:258 seahub/views/repo.py:287 seahub/views/repo.py:384
 msgid "Permission denied"
 msgstr "Pieeja liegta"
 
@@ -1731,6 +1737,36 @@ msgstr "Izveidot kontu"
 msgid "Set your password"
 msgstr "Iestatiet savu paroli"
 
+#: seahub/invitations/templates/invitations/token_view.html:18
+#: seahub/invitations/templates/invitations/token_view.html:25
+#: seahub/templates/registration/login.html:53
+#: seahub/templates/registration/password_change_form.html:16
+#: seahub/templates/registration/password_change_form.html:24
+#: seahub/templates/registration/password_change_form.html:32
+#: seahub/templates/registration/password_reset_confirm.html:17
+#: seahub/templates/registration/password_reset_confirm.html:25
+#: seahub/templates/registration/password_set_form.html:21
+#: seahub/templates/registration/password_set_form.html:29
+#: seahub/templates/sysadmin/sudo_mode.html:44
+#| msgid "New password"
+msgid "Show password"
+msgstr "Rādīt paroli"
+
+#: seahub/invitations/templates/invitations/token_view.html:18
+#: seahub/invitations/templates/invitations/token_view.html:25
+#: seahub/templates/registration/login.html:53
+#: seahub/templates/registration/password_change_form.html:16
+#: seahub/templates/registration/password_change_form.html:24
+#: seahub/templates/registration/password_change_form.html:32
+#: seahub/templates/registration/password_reset_confirm.html:17
+#: seahub/templates/registration/password_reset_confirm.html:25
+#: seahub/templates/registration/password_set_form.html:21
+#: seahub/templates/registration/password_set_form.html:29
+#: seahub/templates/sysadmin/sudo_mode.html:44
+#| msgid "New password"
+msgid "Hide password"
+msgstr "Paslēpt paroli"
+
 #: seahub/invitations/templates/invitations/token_view.html:22
 #: seahub/organizations/templates/organizations/org_register.html:53
 #: seahub/templates/registration/password_change_form.html:29
@@ -1746,23 +1782,23 @@ msgstr "Apstipriniet paroli"
 #: seahub/options/templates/options/set_user_options.html:14
 #: seahub/organizations/templates/organizations/org_register.html:65
 #: seahub/share/templates/share/share_link_email_audit.html:54
-#: seahub/templates/decrypt_repo_form.html:13
+#: seahub/templates/decrypt_repo_form.html:59
 #: seahub/templates/registration/password_change_form.html:38
 #: seahub/templates/registration/password_reset_confirm.html:31
-#: seahub/templates/registration/password_reset_form.html:63
+#: seahub/templates/registration/password_reset_form.html:64
 #: seahub/templates/registration/password_set_form.html:35
-#: seahub/templates/share_access_validation.html:29
+#: seahub/templates/share_access_validation.html:27
 msgid "Submit"
 msgstr "Iesniegt"
 
 #: seahub/invitations/templates/invitations/token_view.html:52
 #: seahub/organizations/templates/organizations/org_register.html:100
-#: seahub/templates/registration/login.html:208
+#: seahub/templates/registration/login.html:210
 #: seahub/templates/registration/password_change_form.html:65
 #: seahub/templates/registration/password_reset_confirm.html:61
 #: seahub/templates/registration/password_set_form.html:58
 #: seahub/templates/registration/registration_form.html:102
-#: seahub/templates/sysadmin/sudo_mode.html:85
+#: seahub/templates/sysadmin/sudo_mode.html:87
 msgid "Password cannot be blank"
 msgstr "Parole nevar būt tukša"
 
@@ -2255,42 +2291,42 @@ msgid ""
 "document %(sdoc_name)s\n"
 msgstr "%(author)s ir atzīmējis komentāru \"%(resolve_comment)s\" kā atrisinātu dokumentā %(sdoc_name)s\n"
 
-#: seahub/oauth/views.py:218
+#: seahub/oauth/views.py:219
 #| msgid "Failed to bind SAML, please login first."
 msgid "Failed to connect OAuth, please login first."
 msgstr "Neizdevās savienot OAuth, lūdzu, vispirms piesakieties."
 
-#: seahub/oauth/views.py:222
+#: seahub/oauth/views.py:223
 msgid "The OAuth account has already been connected to another account."
 msgstr "OAuth konts jau ir saistīts ar citu kontu."
 
-#: seahub/oauth/views.py:228
+#: seahub/oauth/views.py:229
 msgid "The OAuth account has already been connected to another LDAP account."
 msgstr "OAuth konts jau ir saistīts ar citu LDAP kontu."
 
-#: seahub/oauth/views.py:233
+#: seahub/oauth/views.py:234
 #| msgid "Failed to send email, please contact administrator."
 msgid "Failed to connect OAuth, please contact administrator."
 msgstr "Neizdevās savienot OAuth. Lūdzu, sazinieties ar administratoru."
 
-#: seahub/oauth/views.py:260
+#: seahub/oauth/views.py:261
 #: seahub/templates/remote_user/create_unknown_user_false.html:8
 #: seahub/work_weixin/views.py:111
 msgid ""
 "Error, new user registration is not allowed, please contact administrator."
 msgstr "Kļūda! Jaunu lietotāju reģistrēšanās nav atļauta. Lūdzu, sazinieties ar administratoru."
 
-#: seahub/oauth/views.py:363
+#: seahub/oauth/views.py:367
 #| msgid "Failed to unbind SAML, please set a password first."
 msgid "Failed to unbind OAuth, please set a password first."
 msgstr "Neizdevās atsaistīt OAuth. Lūdzu, vispirms iestatiet paroli."
 
-#: seahub/oauth/views.py:366
+#: seahub/oauth/views.py:370
 #| msgid "Failed to bind SAML, please login first."
 msgid "Failed to unbind OAuth, the user is forced login by SSO."
 msgstr "Neizdevās atsaistīt OAuth, jo lietotājam ir jāpieteicas ar SSO."
 
-#: seahub/oauth/views.py:369
+#: seahub/oauth/views.py:373
 #| msgid "Failed to unbind SAML, please set a contact email first."
 msgid "Failed to unbind OAuth, please set a contact email or login ID first."
 msgstr "Neizdevās atsaistīt OAuth. Lūdzu, vispirms iestatiet kontakta e-pastu vai pieteikšanās ID."
@@ -2321,18 +2357,18 @@ msgid ""
 "browsers. We advise you to use the latest version of Chrome or Firefox."
 msgstr "Padoms: otrais veids ir drošāks, taču ne visas pārlūkprogrammas to labi atbalsta. Iesakām izmantot jaunāko Chrome vai Firefox versiju."
 
-#: seahub/organizations/api/admin/users.py:812
-#: seahub/organizations/api/admin/users.py:816
+#: seahub/organizations/api/admin/users.py:819
+#: seahub/organizations/api/admin/users.py:823
 msgid "The number of users exceeds the limit"
 msgstr "Lietotāju skaits pārsniedz limitu"
 
-#: seahub/organizations/api/admin/users.py:834
+#: seahub/organizations/api/admin/users.py:841
 #, python-brace-format
 msgid "User {email} already exists."
 msgstr "Lietotājs {email} jau pastāv."
 
-#: seahub/organizations/forms.py:41 seahub/share/views.py:354
-#: seahub/share/views.py:367
+#: seahub/organizations/forms.py:41 seahub/share/views.py:310
+#: seahub/share/views.py:323
 msgid "Email address is not valid"
 msgstr "E-pasta adrese nav derīga"
 
@@ -2408,12 +2444,12 @@ msgstr "Nākamais"
 msgid "Per page: "
 msgstr "Lapā: "
 
-#: seahub/organizations/views.py:363 seahub/organizations/views.py:392
+#: seahub/organizations/views.py:368 seahub/organizations/views.py:397
 #: seahub/thumbnail/views.py:112
 msgid "Invalid token."
 msgstr "Nederīgs marķieris."
 
-#: seahub/organizations/views.py:395
+#: seahub/organizations/views.py:400
 #| msgid "Expiration"
 msgid "Expired token."
 msgstr "Marķiera derīguma termiņš ir beidzies."
@@ -2478,14 +2514,14 @@ msgid ""
 msgstr "Metadatu funkcija netiek atbalstīta bibliotēkās, kurās ir vairāk nekā %s datņu"
 
 #: seahub/seadoc/views.py:32 seahub/seadoc/views.py:86
-#: seahub/seadoc/views.py:164 seahub/seadoc/views.py:210
-#: seahub/seadoc/views.py:247 seahub/views/__init__.py:462
+#: seahub/seadoc/views.py:164 seahub/seadoc/views.py:213
+#: seahub/seadoc/views.py:253 seahub/views/__init__.py:462
 #: seahub/views/__init__.py:505 seahub/views/__init__.py:641
 #: seahub/views/__init__.py:807 seahub/views/ajax.py:373
 msgid "Library does not exist"
 msgstr "Bibliotēka neeksistē"
 
-#: seahub/seadoc/views.py:158 seahub/seadoc/views.py:204
+#: seahub/seadoc/views.py:158 seahub/seadoc/views.py:207
 msgid "File path invalid."
 msgstr "Nederīgs datnes ceļš."
 
@@ -2505,11 +2541,11 @@ msgstr "Saites derīguma termiņš ir beidzies."
 msgid "The number of share link exceeds the limit."
 msgstr "Koplietošanas saišu skaits pārsniedz limitu."
 
-#: seahub/share/models.py:127
+#: seahub/share/models.py:137
 msgid "Password can't be empty"
 msgstr "Parole nevar būt tukša"
 
-#: seahub/share/models.py:134
+#: seahub/share/models.py:144
 msgid "Please enter a correct password."
 msgstr "Lūdzu, ievadiet pareizu paroli."
 
@@ -2561,77 +2597,69 @@ msgstr "Nosūtīt vēlreiz"
 msgid "A verification code has been sent to the email address."
 msgstr "Uz e-pasta adresi ir nosūtīts verifikācijas kods."
 
-#: seahub/share/views.py:133
-msgid "Please choose a folder."
-msgstr "Lūdzu, izvēlieties mapi."
-
-#: seahub/share/views.py:157
-msgid "Successfully saved."
-msgstr "Veiksmīgi saglabāts."
-
-#: seahub/share/views.py:187
+#: seahub/share/views.py:143
 msgid "Preview and download"
 msgstr "Priekšskatīt un lejupielādēt"
 
-#: seahub/share/views.py:188
+#: seahub/share/views.py:144
 msgid "Preview only"
 msgstr "Tikai priekšskatīt"
 
-#: seahub/share/views.py:189
+#: seahub/share/views.py:145
 msgid "Download and upload"
 msgstr "Lejupielādēt un augšupielādēt"
 
-#: seahub/share/views.py:190
+#: seahub/share/views.py:146
 msgid "Edit on cloud and download"
 msgstr "Rediģēt mākonī un lejupielādēt"
 
-#: seahub/share/views.py:191
+#: seahub/share/views.py:147
 msgid "Edit on cloud only"
 msgstr "Rediģēt tikai mākonī"
 
-#: seahub/share/views.py:223
+#: seahub/share/views.py:179
 msgid "Share Link"
 msgstr "Koplietošanas saite"
 
-#: seahub/share/views.py:223 seahub/views/sysadmin.py:736
+#: seahub/share/views.py:179 seahub/views/sysadmin.py:736
 msgid "Creator"
 msgstr "Izveidotājs"
 
-#: seahub/share/views.py:224
+#: seahub/share/views.py:180
 msgid "Permission"
 msgstr "Tiesības"
 
-#: seahub/share/views.py:224
+#: seahub/share/views.py:180
 msgid "Expiration"
 msgstr "Derīguma termiņš"
 
-#: seahub/share/views.py:254 seahub/thumbnail/views.py:43
+#: seahub/share/views.py:210 seahub/thumbnail/views.py:43
 #: seahub/thumbnail/views.py:119 seahub/views/ajax.py:140
 #: seahub/views/ajax.py:415
 msgid "Library does not exist."
 msgstr "Bibliotēka nepastāv."
 
-#: seahub/share/views.py:258 seahub/views/ajax.py:383
+#: seahub/share/views.py:214 seahub/views/ajax.py:383
 msgid "Folder does not exist."
 msgstr "Mape nepastāv."
 
-#: seahub/share/views.py:306
+#: seahub/share/views.py:262
 msgid "Only the owner of the library has permission to share it."
 msgstr "Tikai bibliotēkas īpašniekam ir tiesības to koplietot."
 
-#: seahub/share/views.py:344
+#: seahub/share/views.py:300
 msgid "Please check the email(s) you entered"
 msgstr "Lūdzu, pārbaudiet ievadīto e-pasta adresi(-es)"
 
-#: seahub/share/views.py:360
+#: seahub/share/views.py:316
 msgid "Share link is not found"
 msgstr "Koplietošanas saite nav atrasta"
 
-#: seahub/share/views.py:375
+#: seahub/share/views.py:331
 msgid "Verification code"
 msgstr "Verifikācijas kods"
 
-#: seahub/share/views.py:386
+#: seahub/share/views.py:342
 msgid "Failed to send a verification code, please try again later."
 msgstr "Neizdevās nosūtīt verifikācijas kodu. Lūdzu, mēģiniet vēlreiz vēlāk."
 
@@ -2644,14 +2672,10 @@ msgstr "Atvainojiet, bet pieprasīto lapu nevarēja atrast."
 msgid "File, Collaboration, Team, Organization"
 msgstr "Datne, sadarbība, komanda, organizācija"
 
-#: seahub/templates/base.html:34
+#: seahub/templates/base.html:30
 #: seahub/templates/wiki/wiki_publish_ssr.html:52
 msgid "Close"
 msgstr "Aizvērt"
-
-#: seahub/templates/base.html:51
-msgid "Language"
-msgstr "Valoda"
 
 #: seahub/templates/choose_register.html:9
 msgid "Create a personal account"
@@ -2673,14 +2697,18 @@ msgstr "Klienta pieteikšanās apstiprināšana"
 msgid "Do you want to login to your client?"
 msgstr "Vai vēlaties pieteikties savā klientā?"
 
-#: seahub/templates/decrypt_repo_form.html:7
-msgid ""
-"This library is encrypted. Please input the password if you want to browse "
-"it online. And the password will be kept on the server for only 1 hour."
-msgstr "Šī bibliotēka ir šifrēta. Lūdzu, ievadiet paroli, ja vēlaties to pārlūkot tiešsaistē. Parole serverī tiks glabāta tikai 1 stundu."
+#: seahub/templates/decrypt_repo_form.html:54
+#| msgid "This library has not been decrypted."
+msgid "This library is password protected"
+msgstr "Šī bibliotēka ir aizsargāta ar paroli"
 
-#: seahub/templates/decrypt_repo_form.html:26
-#: seahub/templates/share_access_validation.html:40
+#: seahub/templates/decrypt_repo_form.html:55
+#| msgid "es will be decrypted in the server before being sent to you."
+msgid "The password will be kept in the server for only 1 hour."
+msgstr "Parole serverī tiks glabāta tikai 1 stundu."
+
+#: seahub/templates/decrypt_repo_form.html:75
+#: seahub/templates/share_access_validation.html:38
 msgid "Please enter the password."
 msgstr "Lūdzu, ievadiet paroli."
 
@@ -2731,9 +2759,9 @@ msgstr "Koplietotās bibliotēkas"
 #: seahub/templates/onlyoffice_file_view_react.html:213
 #: seahub/templates/sdoc_file_view_react.html:68
 #: seahub/templates/sdoc_file_view_react.html:91
-#: seahub/templates/view_file_onlyoffice.html:99
-#: seahub/templates/view_file_onlyoffice.html:200
-#: seahub/templates/view_file_onlyoffice.html:223
+#: seahub/templates/view_file_onlyoffice.html:95
+#: seahub/templates/view_file_onlyoffice.html:196
+#: seahub/templates/view_file_onlyoffice.html:219
 msgid "Failed. Please check the network."
 msgstr "Neizdevās. Lūdzu, pārbaudiet tīkla savienojumu."
 
@@ -2812,11 +2840,11 @@ msgstr "Pieteikties ar"
 msgid "Forgot password?"
 msgstr "Aizmirsāt paroli?"
 
-#: seahub/templates/registration/login.html:196
+#: seahub/templates/registration/login.html:198
 msgid "Failed to refresh the CAPTCHA, please try again later."
 msgstr "Neizdevās atjaunināt CAPTCHA. Lūdzu, mēģiniet vēlreiz vēlāk."
 
-#: seahub/templates/registration/login.html:204
+#: seahub/templates/registration/login.html:206
 #: seahub/templates/registration/multi_adfs_sso.html:104
 msgid "Email or username cannot be blank"
 msgstr "E-pasta adrese vai lietotājvārds nedrīkst būt tukšs"
@@ -2901,6 +2929,7 @@ msgid "We will send you an email to set new password"
 msgstr "Mēs jums nosūtīsim e-pasta ziņojumu, lai iestatītu jaunu paroli"
 
 #: seahub/templates/registration/password_reset_form.html:57
+#: seahub/templates/registration/password_reset_form.html:58
 msgid "Your email used in login"
 msgstr "Jūsu pieteikšanās e-pasta adrese"
 
@@ -3249,6 +3278,15 @@ msgstr "Viki lapas"
 msgid "Last modified by"
 msgstr "Pēdējoreiz modificēja"
 
+#: seahub/templates/wiki/wiki_deprecated.html:8
+msgid "Old Wiki is no longer supported"
+msgstr ""
+
+#: seahub/templates/wiki/wiki_deprecated.html:9
+msgid ""
+"This is an old version of Wiki. Content rendering is no longer supported."
+msgstr ""
+
 #: seahub/templates/wiki/wiki_publish_ssr.html:45
 #| msgid "Wiki not found."
 msgid "Wiki navigation"
@@ -3492,10 +3530,10 @@ msgstr "Nepareizs repozitorija ID"
 msgid "Bad upload link token."
 msgstr "Nederīgs augšupielādes saites marķieris."
 
-#: seahub/views/ajax.py:335 seahub/views/file.py:565 seahub/views/file.py:597
-#: seahub/views/file.py:1331 seahub/views/file.py:1659
-#: seahub/views/file.py:2262 seahub/views/file.py:2267
-#: seahub/views/file.py:2274
+#: seahub/views/ajax.py:335 seahub/views/file.py:575 seahub/views/file.py:607
+#: seahub/views/file.py:1341 seahub/views/file.py:1673
+#: seahub/views/file.py:2282 seahub/views/file.py:2287
+#: seahub/views/file.py:2294
 msgid "File does not exist"
 msgstr "Datne nepastāv"
 
@@ -3507,79 +3545,80 @@ msgstr "Nederīgs repozitorija ID augšupielādes saitē."
 msgid "No conflict in the merge."
 msgstr "Sapludināšanā nav konfliktu."
 
-#: seahub/views/file.py:238
+#: seahub/views/file.py:241
 msgid "HTTPError: failed to open file online"
 msgstr "HTTPError: neizdevās atvērt datni tiešsaistē"
 
-#: seahub/views/file.py:242
+#: seahub/views/file.py:245
 msgid "URLError: failed to open file online"
 msgstr "URLError: neizdevās atvērt datni tiešsaistē"
 
-#: seahub/views/file.py:249
+#: seahub/views/file.py:252
 msgid "The encoding you chose is not proper."
 msgstr "Jūsu izvēlētais kodējums nav piemērots."
 
-#: seahub/views/file.py:266 seahub/views/file.py:269
+#: seahub/views/file.py:269 seahub/views/file.py:272
 msgid "Unknown file encoding"
 msgstr "Nezināms datnes kodējums"
 
-#: seahub/views/file.py:397 seahub/views/file.py:415 seahub/views/file.py:841
+#: seahub/views/file.py:400 seahub/views/file.py:418 seahub/views/file.py:851
 msgid "The library is encrypted, can not open file online."
 msgstr "Bibliotēka ir šifrēta, datni nevar atvērt tiešsaistē."
 
-#: seahub/views/file.py:399 seahub/views/file.py:845 seahub/views/file.py:973
-#: seahub/views/file.py:1018
+#: seahub/views/file.py:402 seahub/views/file.py:855 seahub/views/file.py:983
+#: seahub/views/file.py:1028
 #, python-format
 msgid "File size surpasses %s, can not be opened online."
 msgstr "Datnes izmērs pārsniedz %s, datni nevar atvērt tiešsaistē."
 
-#: seahub/views/file.py:552 seahub/views/file.py:574 seahub/views/file.py:579
-#: seahub/views/file.py:633 seahub/views/file.py:1182
-#: seahub/views/file.py:1208 seahub/views/file.py:1238
-#: seahub/views/file.py:1387 seahub/views/file.py:1701
-#: seahub/views/file.py:2226
+#: seahub/views/file.py:500 seahub/views/file.py:505 seahub/views/file.py:519
+#: seahub/views/file.py:562 seahub/views/file.py:584 seahub/views/file.py:589
+#: seahub/views/file.py:643 seahub/views/file.py:1192
+#: seahub/views/file.py:1218 seahub/views/file.py:1248
+#: seahub/views/file.py:1397 seahub/views/file.py:1715
+#: seahub/views/file.py:2246
 msgid "Unable to view file"
 msgstr "Nevar apskatīt datni"
 
-#: seahub/views/file.py:873 seahub/views/file.py:1130
-#: seahub/views/file.py:1498 seahub/views/file.py:1766
+#: seahub/views/file.py:883 seahub/views/file.py:1140
+#: seahub/views/file.py:1514 seahub/views/file.py:1784
 msgid "Error when prepare Office Online file preview page."
 msgstr "Kļūda, gatavojot Office Online datnes priekšskatījuma lapu."
 
-#: seahub/views/file.py:908 seahub/views/file.py:1146
-#: seahub/views/file.py:1519 seahub/views/file.py:1783
+#: seahub/views/file.py:918 seahub/views/file.py:1156
+#: seahub/views/file.py:1535 seahub/views/file.py:1801
 msgid "Error when prepare OnlyOffice file preview page."
 msgstr "Kļūda, gatavojot OnlyOffice datnes priekšskatījuma lapu."
 
-#: seahub/views/file.py:1274
+#: seahub/views/file.py:1284
 msgid "Unable to download file, invalid file path"
 msgstr "Nevar lejupielādēt datni, nederīgs datnes ceļš"
 
-#: seahub/views/file.py:1283
+#: seahub/views/file.py:1293
 msgid "Unable to download file, wrong file path"
 msgstr "Nevar lejupielādēt datni, nepareizs datnes ceļš"
 
-#: seahub/views/file.py:1290
+#: seahub/views/file.py:1300
 msgid "Unable to download file."
 msgstr "Nevar lejupielādēt datni."
 
-#: seahub/views/file.py:1466 seahub/views/file.py:1548
-#: seahub/views/file.py:1744 seahub/views/file.py:1837
+#: seahub/views/file.py:1482 seahub/views/file.py:1563
+#: seahub/views/file.py:1762 seahub/views/file.py:1855
 #: seahub/views/repo.py:325
 #, python-format
 msgid "Share link for %s."
 msgstr "Koplietošanas saite uz %s."
 
-#: seahub/views/file.py:1986 seahub/views/file.py:1991
+#: seahub/views/file.py:2004 seahub/views/file.py:2009
 msgid "Unable to download file"
 msgstr "Nevar lejupielādēt datni"
 
-#: seahub/views/file.py:2248
+#: seahub/views/file.py:2268
 #| msgid "Wiki not found."
 msgid "revision not found"
 msgstr "Revīzija nav atrasta"
 
-#: seahub/views/file.py:2255
+#: seahub/views/file.py:2275
 msgid "The original file does not exist"
 msgstr "Sākotnējā datne nepastāv"
 
@@ -3718,9 +3757,27 @@ msgstr "Neizdevās iecelt %s par administratoru: lietotājs nepastāv."
 msgid "Optional"
 msgstr "Pēc izvēles"
 
-#: seahub/wiki/views.py:159
+#: seahub/views/sysadmin.py:974
+#| msgid "Invalid date."
+msgid "Invalid license data."
+msgstr ""
+
+#: seahub/wiki/views.py:22
 msgid "Unable to view Wiki"
 msgstr "Nevar apskatīt viki"
+
+#~ msgid "Please choose a folder."
+#~ msgstr "Please choose a folder."
+
+#~ msgid "Successfully saved."
+#~ msgstr "Successfully saved."
+
+#~ msgid ""
+#~ "This library is encrypted. Please input the password if you want to browse "
+#~ "it online. And the password will be kept on the server for only 1 hour."
+#~ msgstr ""
+#~ "This library is encrypted. Please input the password if you want to browse "
+#~ "it online. And the password will be kept on the server for only 1 hour."
 
 #~ msgid "Can not reset password, please contact LDAP admin."
 #~ msgstr "Can not reset password, please contact LDAP admin."
@@ -3786,9 +3843,6 @@ msgstr "Nevar apskatīt viki"
 
 #~ msgid "Invalid argument."
 #~ msgstr "Invalid argument."
-
-#~ msgid "Invalid date."
-#~ msgstr "Invalid date."
 
 #~ msgid "Invalid file size."
 #~ msgstr "Invalid file size."
