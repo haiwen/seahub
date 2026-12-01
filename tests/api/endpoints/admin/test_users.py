@@ -84,6 +84,40 @@ class AdminUsersTest(BaseTestCase):
 
         self.remove_user(ccnet_email.email)
 
+    @patch('seahub.api2.permissions.IsProVersion.has_permission')
+    def test_create_user_logs_user_id_and_contact_email(self, mock_has_permission):
+        mock_has_permission.return_value = True
+        self.login_as(self.admin)
+
+        data = {
+            "email": self.tmp_email,
+            "password": 'password',
+        }
+
+        resp = self.client.post(self.url, json.dumps(data),
+                'application/json')
+        self.assertEqual(200, resp.status_code)
+        created_user_id = json.loads(resp.content)['email']
+
+        try:
+            log_url = reverse('api-v2.1-admin-admin-operation-logs')
+            log_resp = self.client.get(log_url)
+            self.assertEqual(200, log_resp.status_code)
+            json_resp = json.loads(log_resp.content)
+            assert json_resp['total_count'] == 1
+            log = json_resp['data'][0]
+            assert log['operation'] == 'user_add'
+            assert log['detail']['email'] == created_user_id
+            assert log['detail']['contact_email'] == self.tmp_email
+
+            # Clicking the logged user id resolves to the user detail endpoint.
+            user_url = reverse('api-v2.1-admin-user', args=[log['detail']['email']])
+            user_resp = self.client.get(user_url)
+            self.assertEqual(200, user_resp.status_code)
+            assert json.loads(user_resp.content)['email'] == created_user_id
+        finally:
+            self.remove_user(created_user_id)
+
     def test_create_with_invalid_user_permission(self):
         self.login_as(self.user)
 
@@ -132,6 +166,38 @@ class AdminImportUsersTest(BaseTestCase):
         json_resp = json.loads(resp.content)
         self.assertEqual([], json_resp['failed'])
         self.assertEqual(1, len(json_resp['success']))
+
+    @patch('seahub.api2.permissions.IsProVersion.has_permission')
+    def test_import_users_logs_user_id_and_contact_email(self, mock_has_permission):
+        mock_has_permission.return_value = True
+        self.login_as(self.admin)
+
+        wb = Workbook()
+        ws = wb.active
+        ws.append(['Email', 'Password'])
+        ws.append([self.tmp_email, 'secret'])
+
+        content = BytesIO()
+        wb.save(content)
+        xlsx_file = SimpleUploadedFile(
+            'users.xlsx',
+            content.getvalue(),
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+
+        resp = self.client.post(self.url, {'file': xlsx_file})
+        self.assertEqual(200, resp.status_code)
+        imported_user_id = json.loads(resp.content)['success'][0]['email']
+
+        log_url = reverse('api-v2.1-admin-admin-operation-logs')
+        log_resp = self.client.get(log_url)
+        self.assertEqual(200, log_resp.status_code)
+        json_resp = json.loads(log_resp.content)
+        assert json_resp['total_count'] == 1
+        log = json_resp['data'][0]
+        assert log['operation'] == 'user_add'
+        assert log['detail']['email'] == imported_user_id
+        assert log['detail']['contact_email'] == self.tmp_email.lower()
 
 
 class AdminUserTest(BaseTestCase):
@@ -303,13 +369,80 @@ class AdminUserTest(BaseTestCase):
         url = reverse('api-v2.1-admin-admin-operation-logs')
         resp = self.client.get(url)
         json_resp = json.loads(resp.content)
-        assert json_resp['total_count'] == 1
+        assert json_resp['total_count'] == 2
         log = json_resp['data'][0]
         assert log['operation'] == 'user_activate'
         assert log['detail']['email'] == self.tmp_email
         assert log['detail']['contact_email'] == contact_email
         # the activation logs expose the operator's contact email
         assert 'contact_email' in log
+
+    @patch('seahub.api2.permissions.IsProVersion.has_permission')
+    def test_update_contact_email_logs_admin_operation(self, mock_has_permission):
+        mock_has_permission.return_value = True
+        self.login_as(self.admin)
+
+        log_url = reverse('api-v2.1-admin-admin-operation-logs')
+
+        # set contact email from empty
+        first_email = 'first-%s@example.com' % randstring(10)
+        resp = self.client.put(self.url, json.dumps({"contact_email": first_email}),
+                'application/json')
+        self.assertEqual(200, resp.status_code)
+
+        resp = self.client.get(log_url)
+        json_resp = json.loads(resp.content)
+        assert json_resp['total_count'] == 1
+        log = json_resp['data'][0]
+        assert log['operation'] == 'user_update_contact_email'
+        assert log['email'] == self.admin.username
+        assert log['detail']['email'] == self.tmp_email
+        assert log['detail']['old_contact_email'] == ''
+        assert log['detail']['new_contact_email'] == first_email
+
+        # setting the same contact email again should not write a duplicate log
+        resp = self.client.put(self.url, json.dumps({"contact_email": first_email}),
+                'application/json')
+        self.assertEqual(200, resp.status_code)
+
+        resp = self.client.get(log_url)
+        assert json.loads(resp.content)['total_count'] == 1
+
+        # change contact email to a new value
+        second_email = 'second-%s@example.com' % randstring(10)
+        resp = self.client.put(self.url, json.dumps({"contact_email": second_email}),
+                'application/json')
+        self.assertEqual(200, resp.status_code)
+
+        resp = self.client.get(log_url + '?operation=user_update_contact_email')
+        json_resp = json.loads(resp.content)
+        assert json_resp['total_count'] == 2
+        log = json_resp['data'][0]
+        assert log['detail']['email'] == self.tmp_email
+        assert log['detail']['old_contact_email'] == first_email
+        assert log['detail']['new_contact_email'] == second_email
+
+        # clear contact email
+        resp = self.client.put(self.url, json.dumps({"contact_email": ''}),
+                'application/json')
+        self.assertEqual(200, resp.status_code)
+
+        resp = self.client.get(log_url)
+        json_resp = json.loads(resp.content)
+        assert json_resp['total_count'] == 3
+        log = json_resp['data'][0]
+        assert log['detail']['old_contact_email'] == second_email
+        assert log['detail']['new_contact_email'] == ''
+
+        # a failed save must not write a log
+        third_email = 'third-%s@example.com' % randstring(10)
+        with patch('seahub.base.accounts.User.save', return_value=-1):
+            resp = self.client.put(self.url, json.dumps({"contact_email": third_email}),
+                    'application/json')
+        self.assertEqual(500, resp.status_code)
+
+        resp = self.client.get(log_url)
+        assert json.loads(resp.content)['total_count'] == 3
 
     @patch('seahub.api2.permissions.IsProVersion.has_permission')
     def test_update_is_active_save_failed_no_log(self, mock_has_permission):
