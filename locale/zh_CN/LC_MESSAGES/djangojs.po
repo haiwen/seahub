@@ -1645,11 +1645,11 @@ msgstr "你确定要断开连接吗？"
 #: frontend/src/pages/org-admin/libraries/org-trash-repos.js:270
 #: frontend/src/pages/sys-admin/repos/trash-repos.js:270
 msgid "Restore Library"
-msgstr "还原资料库"
+msgstr "恢复资料库"
 
 #: frontend/src/components/dialog/confirm-restore-repo.js:34
 msgid "Are you sure you want to restore this library?"
-msgstr "确定要还原该资料库？"
+msgstr "确定要恢复该资料库？"
 
 #: frontend/src/components/dialog/confirm-restore-repo.js:38
 #: frontend/src/features/library-view/toolbar/trash-toolbar.js:50
@@ -1669,7 +1669,7 @@ msgstr "确定要还原该资料库？"
 #: frontend/src/repo-snapshot.js:318 frontend/src/repo-snapshot.js:342
 #: frontend/src/repo-snapshot.js:343
 msgid "Restore"
-msgstr "还原"
+msgstr "恢复"
 
 #: frontend/src/components/dialog/confirm-unlink-device.js:40
 #: frontend/src/components/dialog/sysadmin-dialog/sysadmin-unlink-device-dialog.js:37
@@ -6788,12 +6788,11 @@ msgstr "已恢复1个项目"
 
 #: frontend/src/features/library-view/dir-trash-view/index.js:367
 msgid "Restore items"
-msgstr "已还原的文件"
+msgstr "恢复项目"
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
-#| msgid "You do not have permission"
-msgid "You do not have permission to access Trash."
-msgstr "你没有权限访问回收站。"
+msgid "You do not have permission to access trash."
+msgstr "你没有访问回收站的权限。"
 
 #: frontend/src/features/library-view/dir-trash-view/utils.js:14
 #: frontend/src/features/library-view/dir-trash-view/utils.js:15
@@ -6868,7 +6867,6 @@ msgstr "路径已复制到剪贴板"
 
 #: frontend/src/features/library-view/toolbar/dir-operation-toolbar.js:200
 #: frontend/src/translate.js:47
-#| msgid "Copy"
 msgid "Copy path"
 msgstr "复制路径"
 
@@ -8431,7 +8429,7 @@ msgstr "导出标签失败"
 #: frontend/src/features/tag/store/server-operator.js:159
 #| msgid "Failed to restore {name}"
 msgid "Failed to restore tags"
-msgstr "还原标签失败"
+msgstr "恢复标签失败"
 
 #: frontend/src/features/tag/views/all-tags/tags-table/all-tags-sort-setter.js:16
 #| msgid "By name ascending"
@@ -11979,7 +11977,7 @@ msgstr "页面"
 
 #: frontend/src/translate.js:57
 msgid "Restore item"
-msgstr "恢复文件"
+msgstr "恢复项目"
 
 #: frontend/src/utils/permission-denied-tip.js:6
 msgid ""

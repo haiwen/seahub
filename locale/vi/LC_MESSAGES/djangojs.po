@@ -6772,8 +6772,7 @@ msgid "Restore items"
 msgstr ""
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
-#| msgid "You do not have permission"
-msgid "You do not have permission to access Trash."
+msgid "You do not have permission to access trash."
 msgstr ""
 
 #: frontend/src/features/library-view/dir-trash-view/utils.js:14
@@ -6849,7 +6848,6 @@ msgstr "Đường dẫn đã được sao chép vào bộ nhớ tạm"
 
 #: frontend/src/features/library-view/toolbar/dir-operation-toolbar.js:200
 #: frontend/src/translate.js:47
-#| msgid "Copy"
 msgid "Copy path"
 msgstr "Sao chép đường dẫn"
 
@@ -11960,7 +11958,7 @@ msgstr "Trang"
 
 #: frontend/src/translate.js:57
 msgid "Restore item"
-msgstr "Đã khôi phục tệp"
+msgstr ""
 
 #: frontend/src/utils/permission-denied-tip.js:6
 msgid ""

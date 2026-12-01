@@ -6776,9 +6776,8 @@ msgid "Restore items"
 msgstr ""
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
-#| msgid "You do not have permission"
-msgid "You do not have permission to access Trash."
-msgstr "No tiene permiso para acceder a la Papelera."
+msgid "You do not have permission to access trash."
+msgstr ""
 
 #: frontend/src/features/library-view/dir-trash-view/utils.js:14
 #: frontend/src/features/library-view/dir-trash-view/utils.js:15
@@ -6853,7 +6852,6 @@ msgstr "La ruta ha sido copiada al portapapeles"
 
 #: frontend/src/features/library-view/toolbar/dir-operation-toolbar.js:200
 #: frontend/src/translate.js:47
-#| msgid "Copy"
 msgid "Copy path"
 msgstr "Copiar ruta"
 
@@ -11964,7 +11962,7 @@ msgstr "Páginas"
 
 #: frontend/src/translate.js:57
 msgid "Restore item"
-msgstr "Archivo restaurado"
+msgstr ""
 
 #: frontend/src/utils/permission-denied-tip.js:6
 msgid ""

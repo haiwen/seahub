@@ -6772,9 +6772,8 @@ msgid "Restore items"
 msgstr ""
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
-#| msgid "You do not have permission"
-msgid "You do not have permission to access Trash."
-msgstr "Nemate dozvolu za pristup smeću."
+msgid "You do not have permission to access trash."
+msgstr ""
 
 #: frontend/src/features/library-view/dir-trash-view/utils.js:14
 #: frontend/src/features/library-view/dir-trash-view/utils.js:15
@@ -6849,7 +6848,6 @@ msgstr "Putanja je kopirana u međuspremnik"
 
 #: frontend/src/features/library-view/toolbar/dir-operation-toolbar.js:200
 #: frontend/src/translate.js:47
-#| msgid "Copy"
 msgid "Copy path"
 msgstr "Kopiraj putanju"
 
@@ -11960,7 +11958,7 @@ msgstr "Stranice"
 
 #: frontend/src/translate.js:57
 msgid "Restore item"
-msgstr "Datoteka je vraćena"
+msgstr ""
 
 #: frontend/src/utils/permission-denied-tip.js:6
 msgid ""

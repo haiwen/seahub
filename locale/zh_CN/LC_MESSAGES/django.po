@@ -3120,7 +3120,7 @@ msgstr "目录"
 #: seahub/templates/snippets/repo_dir_trash_tr.html:11
 #: seahub/templates/snippets/repo_dir_trash_tr.html:26
 msgid "Restore"
-msgstr "还原"
+msgstr "恢复"
 
 #: seahub/templates/snippets/reset_repo_password.html:10
 #, python-format
@@ -3500,7 +3500,7 @@ msgstr "请指定历史记录ID"
 
 #: seahub/views/__init__.py:500
 msgid "Successfully restored the library."
-msgstr "资料库还原成功。"
+msgstr "资料库恢复成功。"
 
 #: seahub/views/__init__.py:507
 msgid "History you specified does not exist"

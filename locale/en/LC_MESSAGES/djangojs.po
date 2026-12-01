@@ -7123,13 +7123,11 @@ msgstr "Restored file"
 
 #: frontend/src/features/library-view/dir-trash-view/index.js:367
 msgid "Restore items"
-msgstr "Restored files"
+msgstr "Restore items"
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
-#, fuzzy
-#| msgid "You do not have permission"
-msgid "You do not have permission to access Trash."
-msgstr "You do not have permission"
+msgid "You do not have permission to access trash."
+msgstr "You do not have permission to access trash."
 
 #: frontend/src/features/library-view/dir-trash-view/utils.js:14
 #: frontend/src/features/library-view/dir-trash-view/utils.js:15
@@ -7209,10 +7207,8 @@ msgstr "Link has been copied to clipboard"
 
 #: frontend/src/features/library-view/toolbar/dir-operation-toolbar.js:200
 #: frontend/src/translate.js:47
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy path"
-msgstr "Copy"
+msgstr "Copy path"
 
 #: frontend/src/features/metadata/components/cell-editors/collaborator-editor/index.js:220
 #: frontend/src/pages/app/main-panel/files-activities/user-selector.js:108
@@ -12740,7 +12736,7 @@ msgstr "Pages"
 
 #: frontend/src/translate.js:57
 msgid "Restore item"
-msgstr "Restored file"
+msgstr "Restore item"
 
 #: frontend/src/utils/permission-denied-tip.js:6
 msgid ""
