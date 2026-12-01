@@ -69,7 +69,7 @@
   $(function() {
     formValidation.setup(document.getElementById('repo-decrypt-form'));
   });
-  $('#password').on('input change', function() {
+  $('#password').on('input', function() {
     formValidation.clear(this.form);
   });
 
