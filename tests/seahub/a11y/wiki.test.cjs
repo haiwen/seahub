@@ -329,6 +329,12 @@ describe('Wiki search', () => {
     window.HTMLElement.prototype.getClientRects = function () {
       return this.closest('.hidden,[hidden]') ? [] : [this.getBoundingClientRect()];
     };
+    if (!('inert' in window.HTMLElement.prototype)) {
+      Object.defineProperty(window.HTMLElement.prototype, 'inert', {
+        get() { return this.hasAttribute('inert'); },
+        set(value) { this.toggleAttribute('inert', Boolean(value)); },
+      });
+    }
     window.wiki = { config: { wikiId: 'fixture', repoName: 'Synthetic wiki', pageMeta: {
       HOME: { docUuid: 'home-doc', name: 'Home' },
       NEXT: { docUuid: 'next-doc', name: 'Next page' },
@@ -354,7 +360,7 @@ describe('Wiki search', () => {
       }
     }
     function open(opener = 'wiki-search-trigger') {
-      byId(opener).focus();
+      if (opener) byId(opener).focus();
       if (opener === 'wiki-search-trigger') byId(opener).click();
       else document.dispatchEvent(new window.KeyboardEvent('keydown', {
         key: 'k', ctrlKey: true, bubbles: true, cancelable: true,
@@ -405,6 +411,25 @@ describe('Wiki search', () => {
     assert.equal(document.activeElement, byId('wiki-search-input'));
     key('Escape');
     assert.equal(document.activeElement, byId('reading'));
+  });
+
+  test('Ctrl+K without a focused opener restores focus to the visible trigger', context => {
+    for (const mobile of [false, true]) {
+      const { byId, document, open, key } = fixture(context, { mobile });
+      assert.equal(document.activeElement, document.body);
+      open(null);
+      assert.equal(document.activeElement, byId('wiki-search-input'));
+      key('Escape');
+      assert.equal(document.activeElement, byId(mobile ? 'menu-toggle-btn' : 'wiki-search-trigger'));
+    }
+  });
+
+  test('Ctrl+K falls back when the original opener no longer accepts focus', context => {
+    const { byId, document, open, key } = fixture(context);
+    open('reading');
+    byId('reading').removeAttribute('href');
+    key('Escape');
+    assert.equal(document.activeElement, byId('wiki-search-trigger'));
   });
 
   test('results expose stable active descendants without moving input focus', async context => {

@@ -1361,9 +1361,10 @@ function getElement(id) {
       var candidates = [searchState.opener, searchTrigger, getElement('menu-toggle-btn'), getElement('wiki-page-title')];
       for (var index = 0; index < candidates.length; index++) {
         var candidate = candidates[index];
-        if (candidate && candidate.isConnected && !candidate.closest('[inert]') && candidate.getClientRects().length) {
+        if (candidate && candidate !== document.body && candidate.isConnected &&
+            !candidate.closest('[inert]') && candidate.getClientRects().length) {
           candidate.focus({ preventScroll: true });
-          return;
+          if (document.activeElement === candidate) return;
         }
       }
     }
