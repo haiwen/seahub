@@ -211,12 +211,13 @@ describe('Library decrypt form', () => {
   const read = path => readFileSync(resolve(root, path), 'utf8');
   const template = read('seahub/templates/decrypt_repo_form.html');
 
-  function fixture(context) {
-    const messages = Object.fromEntries([...template.matchAll(/\{% trans "([^"]*)" as (\w+) %\}/g)]
+  function fixture(context, source = template) {
+    const messages = Object.fromEntries([...source.matchAll(/\{% trans "([^"]*)" as (\w+) %\}/g)]
       .map(([, message, key]) => [key, message]));
-    const html = template.split('{% block main_panel %}')[1].split('{% endblock %}')[0]
+    const html = source.split('{% block main_panel %}')[1].split('{% endblock %}')[0]
       .replace(/\{% trans (['"])(.*?)\1 %\}/g, (_, quote, text) => text);
-    const script = template.match(/<script[^>]*>([\s\S]*?)<\/script\s*>/i)[1]
+    const extraScript = source.split('{% block extra_script %}')[1].split('{% endblock %}')[0];
+    const script = JSDOM.fragment(extraScript).querySelector('script').textContent
       .replace(/\{\{ (\w+)\|escapejs \}\}/g, (_, key) => messages[key] || '/next/')
       .replace(/\{% url .*? %\}/g, '/fixture/password/');
     const dom = new JSDOM(html, {runScripts: 'outside-only'});
@@ -244,6 +245,14 @@ describe('Library decrypt form', () => {
     }
     return {byId, document, form, field, submit, edit, requests};
   }
+
+  test('the fixture handles whitespace and extra text in the script closing tag', context => {
+    const source = template.replace('</script>', '</SCRIPT\t\n bar>');
+    const {byId, document, field, submit} = fixture(context, source);
+    submit();
+    assert.equal(document.activeElement, field);
+    assert.equal(byId('repo-decrypt-error').textContent, 'Please enter the password.');
+  });
 
   test('blank submission identifies and focuses the password until edited', context => {
     const {byId, document, field, submit, edit, requests} = fixture(context);
