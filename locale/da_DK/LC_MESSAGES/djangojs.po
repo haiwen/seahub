@@ -6769,7 +6769,7 @@ msgstr "Gendannede 1 element"
 
 #: frontend/src/features/library-view/dir-trash-view/index.js:367
 msgid "Restore items"
-msgstr ""
+msgstr "Gendan elementer"
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
 msgid "You do not have permission to access trash."

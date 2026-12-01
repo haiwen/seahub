@@ -6784,7 +6784,7 @@ msgstr "1 élément a été restauré."
 
 #: frontend/src/features/library-view/dir-trash-view/index.js:367
 msgid "Restore items"
-msgstr ""
+msgstr "Restaurer les éléments"
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
 msgid "You do not have permission to access trash."

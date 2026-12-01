@@ -6769,12 +6769,11 @@ msgstr "Atjaunots 1 vienums"
 
 #: frontend/src/features/library-view/dir-trash-view/index.js:367
 msgid "Restore items"
-msgstr ""
+msgstr "Atjaunot vienumus"
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
-#| msgid "You do not have permission"
-msgid "You do not have permission to access Trash."
-msgstr "Jums nav tiesību piekļūt atkritnei."
+msgid "You do not have permission to access trash."
+msgstr ""
 
 #: frontend/src/features/library-view/dir-trash-view/utils.js:14
 #: frontend/src/features/library-view/dir-trash-view/utils.js:15
@@ -6849,7 +6848,6 @@ msgstr "Ceļš ir nokopēts starpliktuvē"
 
 #: frontend/src/features/library-view/toolbar/dir-operation-toolbar.js:200
 #: frontend/src/translate.js:47
-#| msgid "Copy"
 msgid "Copy path"
 msgstr "Kopēt ceļu"
 
@@ -11960,7 +11958,7 @@ msgstr "Lapas"
 
 #: frontend/src/translate.js:57
 msgid "Restore item"
-msgstr "Atjaunota datne"
+msgstr ""
 
 #: frontend/src/utils/permission-denied-tip.js:6
 msgid ""

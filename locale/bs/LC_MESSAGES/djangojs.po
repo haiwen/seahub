@@ -6769,7 +6769,7 @@ msgstr "Vraćena 1 stavka"
 
 #: frontend/src/features/library-view/dir-trash-view/index.js:367
 msgid "Restore items"
-msgstr ""
+msgstr "Vrati stavke"
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
 msgid "You do not have permission to access trash."

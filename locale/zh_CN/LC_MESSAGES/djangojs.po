@@ -2785,7 +2785,7 @@ msgstr "查找群组"
 #: frontend/src/features/metadata/views/card/card-items/index.js:155
 #| msgid "items"
 msgid "No items"
-msgstr "没有项目"
+msgstr "没有条目"
 
 #: frontend/src/components/dialog/lib-sub-folder-set-user-permission-dialog.js:328
 #: frontend/src/components/dialog/sysadmin-dialog/sysadmin-add-depart-member-v2-dialog.js:62
@@ -3347,7 +3347,7 @@ msgstr "成功删除了 {number_placeholder} 个共享链接"
 #: frontend/src/pages/app/main-panel/share-admin/upload-links.js:75
 #| msgid "Select all"
 msgid "Unselect items"
-msgstr "取消选择项目"
+msgstr "取消选择条目"
 
 #: frontend/src/components/dialog/repo-share-admin/share-links.js:260
 #: frontend/src/components/share-link-panel/link-list.js:91
@@ -3355,7 +3355,7 @@ msgstr "取消选择项目"
 #: frontend/src/pages/app/main-panel/share-admin/upload-links.js:75
 #| msgid "Select all"
 msgid "Select items"
-msgstr "选择项目"
+msgstr "选择条目"
 
 #: frontend/src/components/dialog/repo-share-admin/share-links.js:266
 #: frontend/src/components/dialog/share-admin-link.js:30
@@ -4670,12 +4670,12 @@ msgstr "已成功解锁 {name}。"
 #: frontend/src/components/dirent-operation-menu/dirent-operations.js:114
 #| msgid "Successfully deleted {name} and {n} other items"
 msgid "Successfully locked {name} and {n} other item(s)."
-msgstr "已成功锁定 {name} 和 {n} 个其他项目。"
+msgstr "已成功锁定 {name} 和 {n} 个其他条目。"
 
 #: frontend/src/components/dirent-operation-menu/dirent-operations.js:115
 #| msgid "Successfully deleted {name} and {n} other items"
 msgid "Successfully unlocked {name} and {n} other item(s)."
-msgstr "已成功解锁 {name} 和 {n} 个其他项目。"
+msgstr "已成功解锁 {name} 和 {n} 个其他条目。"
 
 #: frontend/src/components/dirent-operation-menu/dirent-operations.js:166
 #| msgid "Successfully unstarred {library_name_placeholder}."
@@ -6784,11 +6784,11 @@ msgstr "已恢复 {n} 项"
 #: frontend/src/repo-folder-trash.js:344 frontend/src/repo-snapshot.js:280
 #| msgid "Restored file"
 msgid "Restored 1 item"
-msgstr "已恢复1个项目"
+msgstr "已恢复1个条目"
 
 #: frontend/src/features/library-view/dir-trash-view/index.js:367
 msgid "Restore items"
-msgstr "恢复项目"
+msgstr "恢复条目"
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
 msgid "You do not have permission to access trash."
@@ -6803,7 +6803,7 @@ msgstr "文件名"
 #: frontend/src/features/library-view/dirent-detail/multi-selection-details/index.js:205
 #| msgid "xxx cells selected"
 msgid "{xxx} items have been selected"
-msgstr "{xxx} 个项目已经被选中"
+msgstr "{xxx} 个条目已经被选中"
 
 #: frontend/src/features/library-view/dirent-detail/multi-selection-details/index.js:209
 #| msgid "Loading"
@@ -7486,7 +7486,7 @@ msgstr "选择协作人"
 msgid ""
 "If there are multiple items in the cell, a random one will be chosen and be "
 "compared with the filter value."
-msgstr "如果单元格中有多个项目，将选择一个随机项目并将其与筛选值进行比较。"
+msgstr "如果单元格中有多个条目，将选择一个随机条目并将其与筛选值进行比较。"
 
 #: frontend/src/features/metadata/components/popover/filter-popover/advanced-filters/filter-item/index.js:561
 #: frontend/src/features/metadata/components/popover/filter-popover/basic-filters/tags-filter.js:67
@@ -8000,7 +8000,7 @@ msgstr "人脸检测失败"
 #: frontend/src/features/metadata/hooks/metadata-view.js:242
 #: frontend/src/features/metadata/views/face-recognition/person-photos/index.js:100
 msgid "Successfully deleted {name} and {n} other items"
-msgstr "已成功删除 {name}  和 {n} 个其他项目"
+msgstr "已成功删除 {name}  和 {n} 个其他条目"
 
 #: frontend/src/features/metadata/hooks/metadata-view.js:243
 #: frontend/src/features/metadata/views/face-recognition/person-photos/index.js:101
@@ -8071,7 +8071,7 @@ msgstr "移动文件失败"
 #: frontend/src/features/metadata/store/server-operator.js:109
 #| msgid "Failed to modify filter"
 msgid "Failed to move {n} items"
-msgstr "移动 {n} 个项目失败"
+msgstr "移动 {n} 个条目失败"
 
 #: frontend/src/features/metadata/store/server-operator.js:123
 #| msgid "Failed to duplicate page"
@@ -8086,7 +8086,7 @@ msgstr "复制文件失败"
 #: frontend/src/features/metadata/store/server-operator.js:135
 #| msgid "Failed to copy %(name)s"
 msgid "Failed to copy {n} items"
-msgstr "复制 {n} 个项目失败"
+msgstr "复制 {n} 个条目失败"
 
 #: frontend/src/features/metadata/store/server-operator.js:136
 #| msgid "Failed to modify filter"
@@ -8290,7 +8290,7 @@ msgstr "人像识别中..."
 
 #: frontend/src/features/metadata/views/face-recognition/peoples/people/index.js:101
 msgid "items"
-msgstr "个项目"
+msgstr "个条目"
 
 #: frontend/src/features/metadata/views/face-recognition/person-photos/index.js:153
 #| msgid "Convert to sdoc"
@@ -8556,12 +8556,12 @@ msgstr "清空回收站"
 #: frontend/src/pages/app/main-panel/files-activities/activity-item.js:79
 #| msgid "Removed all items from trash."
 msgid "Removed all items from trash"
-msgstr "已从回收站中删除所有项目"
+msgstr "已从回收站中删除所有条目"
 
 #: frontend/src/pages/app/main-panel/files-activities/activity-item.js:81
 #| msgid "Removed items older than {n} days from trash."
 msgid "Removed items older than {n} days from trash"
-msgstr "已从回收站中删除超过 {n} 天的项目"
+msgstr "已从回收站中删除超过 {n} 天的条目"
 
 #: frontend/src/pages/app/main-panel/files-activities/activity-item.js:101
 #| msgid "{file} and {n} other files"
@@ -8844,7 +8844,7 @@ msgstr "删除 {name} 失败"
 #: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1858
 #| msgid "Successfully deleted {name} and {n} other items"
 msgid "Successfully moved {name} and {n} other items"
-msgstr "成功移动了 {name} 和 {n} 个其他项目"
+msgstr "成功移动了 {name} 和 {n} 个其他条目"
 
 #: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1862
 msgid "Successfully moved {name}."
@@ -8857,7 +8857,7 @@ msgstr "移动 {name} 失败。"
 #: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1948
 #| msgid "Successfully deleted {name} and {n} other items"
 msgid "Successfully copied {name} and {n} other items"
-msgstr "成功复制了 {name} 和 {n} 个其他项目"
+msgstr "成功复制了 {name} 和 {n} 个其他条目"
 
 #: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1952
 #: frontend/src/pages/sdoc-file-history/side-panel.js:137
@@ -11786,7 +11786,7 @@ msgstr "你还没有任何上传外链"
 
 #: frontend/src/translate.js:6
 msgid "You don't have any favorite items yet"
-msgstr "你还没有任何星标项目"
+msgstr "你还没有任何星标条目"
 
 #: frontend/src/translate.js:8
 msgid "Import Users"
@@ -11977,7 +11977,7 @@ msgstr "页面"
 
 #: frontend/src/translate.js:57
 msgid "Restore item"
-msgstr "恢复项目"
+msgstr "恢复条目"
 
 #: frontend/src/utils/permission-denied-tip.js:6
 msgid ""

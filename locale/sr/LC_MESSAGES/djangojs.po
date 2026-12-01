@@ -6770,7 +6770,7 @@ msgstr "Враћена 1 ставка"
 
 #: frontend/src/features/library-view/dir-trash-view/index.js:367
 msgid "Restore items"
-msgstr ""
+msgstr "Врати ставке"
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
 msgid "You do not have permission to access trash."
