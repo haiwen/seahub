@@ -448,14 +448,15 @@ function getElement(id) {
     closeBtn && closeBtn.focus({ preventScroll: true });
     if (mainPanel) mainPanel.inert = true;
   }
-  function closeSidePanel() {
+  function closeSidePanel(options) {
     var wasOpen = sidePanel && sidePanel.classList.contains('mobile-open');
     if (mainPanel) mainPanel.inert = false;
     sidePanel && sidePanel.classList.remove('mobile-open');
     overlay && overlay.classList.remove('visible');
     menuBtn && menuBtn.setAttribute('aria-expanded', 'false');
-    if (wasOpen && mobileViewport.matches && menuBtn) {
-      menuBtn.focus({ preventScroll: true });
+    var focusTarget = (options && options.focusTarget) || menuBtn;
+    if (wasOpen && mobileViewport.matches && focusTarget) {
+      focusTarget.focus({ preventScroll: true });
     }
     if (sidePanel) sidePanel.inert = mobileViewport.matches;
   }
@@ -509,6 +510,11 @@ function getElement(id) {
   menuBtn && menuBtn.addEventListener('click', openSidePanel);
   closeBtn && closeBtn.addEventListener('click', closeSidePanel);
   overlay && overlay.addEventListener('click', closeSidePanel);
+  window.addEventListener('wiki:navigate', function () {
+    if (mobileViewport.matches && sidePanel && sidePanel.classList.contains('mobile-open')) {
+      closeSidePanel({ focusTarget: getElement('wiki-page-title') });
+    }
+  });
   document.addEventListener('keydown', function (event) {
     if (event.defaultPrevented || !mobileViewport.matches || !sidePanel || !sidePanel.classList.contains('mobile-open')) return;
     var searchModal = getElement('wiki-search-modal');
@@ -1406,11 +1412,8 @@ function getElement(id) {
 
       closeSearchModal({ restoreFocus: false });
       var navigated = navigateToWikiPage(item.pageId, buildPageUrl(item.pageId, { includeHash: false }));
-      var sidePanel = getElement('wiki-side-panel');
-      var titleIsCovered = window.matchMedia('(max-width: 767px)').matches &&
-        sidePanel && sidePanel.classList.contains('mobile-open');
       var pageTitle = getElement('wiki-page-title');
-      if (navigated && pageTitle && !titleIsCovered) pageTitle.focus({ preventScroll: true });
+      if (navigated && pageTitle) pageTitle.focus({ preventScroll: true });
       else restoreSearchFocus();
     }
 

@@ -47,7 +47,7 @@ describe('Wiki navigation', () => {
       <main id="wiki-main-panel">
         <button id="menu-toggle-btn" aria-expanded="false" aria-controls="wiki-side-panel">Open navigation</button>
         <nav id="wiki-breadcrumb"></nav>
-        <h1 id="wiki-page-title">Home</h1><a id="reading" href="#reading">Reading</a>
+        <h1 id="wiki-page-title" tabindex="-1">Home</h1><a id="reading" href="#reading">Reading</a>
       </main>
       <div id="wiki-mobile-overlay" aria-hidden="true"></div>
       <div id="wiki-search-modal" class="hidden"><input id="search-input"></div>
@@ -143,6 +143,21 @@ describe('Wiki navigation', () => {
     assert.equal(escape().defaultPrevented, false);
     assert.equal(document.activeElement, byId('reading'));
     assert.equal(byId('wiki-side-panel').inert, false);
+  });
+
+  test('mobile page link navigation closes the drawer and focuses the new heading', context => {
+    const { window, byId, document } = fixture(context, { mobile: true });
+    byId('menu-toggle-btn').click();
+    byId('branch').focus();
+    byId('branch').click();
+    assert.equal(window.location.pathname, '/wiki/publish/fixture/BRCH/');
+    assert.equal(byId('wiki-page-title').textContent, 'Branch');
+    assert.ok(!byId('wiki-side-panel').classList.contains('mobile-open'));
+    assert.ok(!byId('wiki-mobile-overlay').classList.contains('visible'));
+    assert.equal(byId('wiki-side-panel').inert, true);
+    assert.equal(byId('wiki-main-panel').inert, false);
+    assert.equal(byId('menu-toggle-btn').getAttribute('aria-expanded'), 'false');
+    assert.equal(document.activeElement, byId('wiki-page-title'));
   });
 
   test('search and already-handled Escape take precedence over closing navigation', context => {
@@ -476,15 +491,29 @@ describe('Wiki search', () => {
     assert.equal(byId('wiki-ssr-root').inert, false);
   });
 
-  test('mobile selection preserves the existing open drawer and returns to its visible search trigger', async context => {
-    const { byId, document, open, input, key, runTimers, respond } = fixture(context, { mobile: true, drawerOpen: true });
+  test('mobile search selection closes both layers and focuses the new heading', async context => {
+    const { window, byId, document, open, input, key, runTimers, respond } = fixture(context, { mobile: true, drawerOpen: true });
     open(); input('next'); runTimers(300); await respond([{ doc_uuid: 'next-doc' }]);
     key('Enter');
-    assert.equal(document.activeElement, byId('wiki-search-trigger'));
+    assert.equal(window.location.pathname, '/wiki/publish/fixture/NEXT/');
+    assert.equal(byId('wiki-search-modal').getAttribute('aria-hidden'), 'true');
+    assert.equal(byId('wiki-ssr-root').inert, false);
+    assert.ok(!byId('wiki-side-panel').classList.contains('mobile-open'));
+    assert.equal(byId('wiki-side-panel').inert, true);
+    assert.equal(byId('wiki-main-panel').inert, false);
+    assert.equal(byId('menu-toggle-btn').getAttribute('aria-expanded'), 'false');
+    assert.equal(document.activeElement, byId('wiki-page-title'));
+    assert.equal(byId('wiki-navigation-status').textContent, 'Next page');
+  });
+
+  test('cancelling mobile search leaves the drawer open and returns focus to search', context => {
+    const { byId, document, open, key } = fixture(context, { mobile: true, drawerOpen: true });
+    open();
+    key('Escape');
+    assert.equal(byId('wiki-search-modal').getAttribute('aria-hidden'), 'true');
     assert.ok(byId('wiki-side-panel').classList.contains('mobile-open'));
     assert.equal(byId('wiki-main-panel').inert, true);
-    assert.equal(byId('menu-toggle-btn').getAttribute('aria-expanded'), 'true');
-    assert.equal(byId('wiki-navigation-status').textContent, 'Next page');
+    assert.equal(document.activeElement, byId('wiki-search-trigger'));
   });
 
   test('cancelled/older responses cannot reopen results or overwrite a later query', async context => {
