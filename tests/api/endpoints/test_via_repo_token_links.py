@@ -71,43 +71,36 @@ class ViaRepoTokenLinksTest(TestCase):
     def test_upload_link_lifecycle(self):
         password = 'Initial-Supplier-2026!'
         new_password = 'Updated-Supplier-2026!'
-        with self.assertLogs('seahub.repo_api_tokens.utils', level='INFO') as logs:
-            response = self.client.post(self.upload_url,
-                                        {'path': self.folder, 'password': password, 'expire_days': 2},
-                                        **self.headers)
-            self.assertEqual(200, response.status_code)
-            info = response.json()
-            token = info['token']
-            self.assertIn('/u/d/', info['link'])
-            self.assertTrue(info['has_password'])
-            self.assertNotIn('password', info)
+        response = self.client.post(self.upload_url,
+                                    {'path': self.folder, 'password': password, 'expire_days': 2},
+                                    **self.headers)
+        self.assertEqual(200, response.status_code)
+        info = response.json()
+        token = info['token']
+        self.assertIn('/u/d/', info['link'])
+        self.assertTrue(info['has_password'])
+        self.assertNotIn('password', info)
 
-            response = self.client.get(self.upload_url, {'path': self.folder}, **self.headers)
-            self.assertEqual([token], [link['token'] for link in response.json()])
+        response = self.client.get(self.upload_url, {'path': self.folder}, **self.headers)
+        self.assertEqual([token], [link['token'] for link in response.json()])
 
-            visitor = SimpleNamespace(session={}, method='POST', POST={'password': password})
-            old_link = UploadLinkShare.objects.get(token=token)
-            self.assertTrue(check_share_link_common(visitor, old_link, is_upload_link=True)[0])
-            self.assertTrue(check_share_link_access(visitor, token, is_upload_link=True))
-            url = reverse('via-repo-token-upload-link', args=[token])
-            response = self.update_link(url, {'password': new_password, 'expire_days': 4})
-            self.assertEqual(200, response.status_code)
-            self.assertEqual(info['link'], response.json()['link'])
-            self.assertGreater(response.json()['expire_date'], info['expire_date'])
-            self.assertFalse(check_share_link_access(visitor, token, is_upload_link=True))
-            check_share_link_common(visitor, old_link, is_upload_link=True)
-            self.assertFalse(check_share_link_access(visitor, token, is_upload_link=True))
-            self.assertEqual(new_password, UploadLinkShare.objects.get(token=token).get_password())
+        visitor = SimpleNamespace(session={}, method='POST', POST={'password': password})
+        old_link = UploadLinkShare.objects.get(token=token)
+        self.assertTrue(check_share_link_common(visitor, old_link, is_upload_link=True)[0])
+        self.assertTrue(check_share_link_access(visitor, token, is_upload_link=True))
+        url = reverse('via-repo-token-upload-link', args=[token])
+        response = self.update_link(url, {'password': new_password, 'expire_days': 4})
+        self.assertEqual(200, response.status_code)
+        self.assertEqual(info['link'], response.json()['link'])
+        self.assertGreater(response.json()['expire_date'], info['expire_date'])
+        self.assertFalse(check_share_link_access(visitor, token, is_upload_link=True))
+        check_share_link_common(visitor, old_link, is_upload_link=True)
+        self.assertFalse(check_share_link_access(visitor, token, is_upload_link=True))
+        self.assertEqual(new_password, UploadLinkShare.objects.get(token=token).get_password())
 
-            response = self.client.delete(url, **self.headers)
-            self.assertEqual(200, response.status_code)
-            self.assertFalse(UploadLinkShare.objects.filter(token=token).exists())
-
-        self.assertEqual(3, len(logs.output))
-        for entry in logs.output:
-            self.assertIn("app_name='supplier-intake'", entry)
-            self.assertNotIn(token, entry)
-            self.assertNotIn(new_password, entry)
+        response = self.client.delete(url, **self.headers)
+        self.assertEqual(200, response.status_code)
+        self.assertFalse(UploadLinkShare.objects.filter(token=token).exists())
 
     @override_config(SHARE_LINK_FORCE_USE_PASSWORD=True)
     def test_upload_link_post_reuses_only_matching_options(self):
@@ -354,24 +347,32 @@ class ViaRepoTokenLinksTest(TestCase):
         self.assertEqual('all_users', link.user_scope)
         self.assertEqual('Original description', link.description)
 
-    def test_link_management_is_limited_to_the_library(self):
+    def test_link_management_is_limited_to_the_library_and_token_creator(self):
         other_repo_id = str(uuid4())
-        creator = 'member@example.com'
+        creator = self.user.username
+        other_creator = 'member@example.com'
         for kind, create_link, path in (
                 ('share', FileShare.objects.create_file_link, self.file),
                 ('upload', UploadLinkShare.objects.create_upload_link_share, self.folder)):
             with self.subTest(kind=kind):
                 local_link = create_link(creator, self.repo_id, path)
-                other_link = create_link(creator, other_repo_id, path)
+                other_repo_link = create_link(creator, other_repo_id, path)
+                other_creator_link = create_link(other_creator, self.repo_id, path)
                 url = reverse('via-repo-token-%s-links' % kind)
-                response = self.client.get(url, {'repo_id': other_repo_id}, **self.headers)
+                response = self.client.get(url, {'repo_id': other_repo_id, 'path': path}, **self.headers)
+                self.assertEqual(200, response.status_code)
                 self.assertEqual([local_link.token], [link['token'] for link in response.json()])
                 url_name = 'via-repo-token-%s-link' % kind
-                other_url = reverse(url_name, args=[other_link.token])
-                self.assertEqual(404, self.update_link(other_url, {'expire_days': 3}).status_code)
-                self.assertEqual(404, self.client.delete(other_url, **self.headers).status_code)
+                for link in (other_repo_link, other_creator_link):
+                    other_url = reverse(url_name, args=[link.token])
+                    self.assertEqual(404, self.update_link(other_url, {'description': 'Updated'}).status_code)
+                    self.assertEqual(404, self.client.delete(other_url, **self.headers).status_code)
+                    link.refresh_from_db()
+                    self.assertEqual('', link.description)
                 local_url = reverse(url_name, args=[local_link.token])
-                self.assertEqual(200, self.update_link(local_url, {'expire_days': 3}).status_code)
+                self.assertEqual(200, self.update_link(local_url, {'description': 'Updated'}).status_code)
+                local_link.refresh_from_db()
+                self.assertEqual('Updated', local_link.description)
                 self.assertEqual(200, self.client.delete(local_url, **self.headers).status_code)
 
     def test_read_only_token_cannot_manage_links(self):

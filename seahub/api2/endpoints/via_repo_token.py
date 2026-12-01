@@ -21,7 +21,7 @@ from seahub.base.accounts import User, UserPermissions
 from seahub.base.models import FileComment, FileTrash
 from seahub.base.templatetags.seahub_tags import email2nickname
 from seahub.repo_api_tokens.utils import get_dir_file_info_list, get_repo_for_link, check_upload_link_target, \
-    check_share_link_target, can_generate_share_link, log_repo_link_change
+    check_share_link_target
 from seahub.api2.throttling import UserRateThrottle
 from seahub.api2.utils import api_error, to_python_boolean, send_share_link_emails
 from seahub.repo_metadata.constants import METADATA_RECORD_UPDATE_LIMIT
@@ -2967,7 +2967,8 @@ class ViaRepoShareLinks(APIView):
         if page < 1 or per_page < 1:
             return api_error(status.HTTP_400_BAD_REQUEST, 'page or per_page invalid.')
 
-        links = FileShare.objects.filter(repo_id=repo.id).order_by('-id')
+        username = request.repo_api_token_obj.generated_by
+        links = FileShare.objects.filter(repo_id=repo.id, username=username).order_by('-id')
         path = request.GET.get('path')
         if path:
             links = links.filter(path__in=(normalize_dir_path(path), normalize_file_path(path) or '/'))
@@ -3052,7 +3053,6 @@ class ViaRepoShareLinks(APIView):
                 transaction.on_commit(lambda: send_share_link_emails(emails, link, email2nickname(username)),
                                       robust=True)
 
-        log_repo_link_change(request, 'Created', 'share', link)
         return Response(get_share_link_info(link))
 
 
@@ -3066,7 +3066,8 @@ class ViaRepoShareLink(APIView):
             return error
 
         # resource check
-        link = FileShare.objects.filter(repo_id=repo.id, token=token).first()
+        username = request.repo_api_token_obj.generated_by
+        link = FileShare.objects.filter(repo_id=repo.id, username=username, token=token).first()
         if not link:
             error_msg = 'Link not found.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
@@ -3079,14 +3080,9 @@ class ViaRepoShareLink(APIView):
                 return api_error(status.HTTP_400_BAD_REQUEST, 'permissions invalid.')
 
         # permission check
-        username = request.repo_api_token_obj.generated_by
         _, error = check_share_link_target(repo, link.path, username, perm)
         if error is not None:
             return error
-        if perm != link.permission and link.username != username and not can_generate_share_link(
-                repo.id, link.path, link.username, perm):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         fields = []
         try:
@@ -3146,7 +3142,6 @@ class ViaRepoShareLink(APIView):
 
         if fields:
             link.save(update_fields=fields)
-            log_repo_link_change(request, 'Updated', 'share', link)
         link_info = get_share_link_info(link, include_password=False)
         link_info['has_password'] = link.is_encrypted()
         return Response(link_info)
@@ -3156,7 +3151,8 @@ class ViaRepoShareLink(APIView):
         if error is not None:
             return error
 
-        links = FileShare.objects.filter(repo_id=repo.id, token=token)
+        username = request.repo_api_token_obj.generated_by
+        links = FileShare.objects.filter(repo_id=repo.id, username=username, token=token)
         link = links.first()
         if not link:
             error_msg = 'Link not found.'
@@ -3165,9 +3161,7 @@ class ViaRepoShareLink(APIView):
             error_msg = _('There is an associated published library.')
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-        deleted, _detail = links.delete()
-        if deleted:
-            log_repo_link_change(request, 'Deleted', 'share', link)
+        links.delete()
         return Response({'success': True})
 
 
@@ -3188,7 +3182,8 @@ class ViaRepoUploadLinks(APIView):
         if page < 1 or per_page < 1:
             return api_error(status.HTTP_400_BAD_REQUEST, 'page or per_page invalid.')
 
-        links = UploadLinkShare.objects.filter(repo_id=repo.id).order_by('-id')
+        username = request.repo_api_token_obj.generated_by
+        links = UploadLinkShare.objects.filter(repo_id=repo.id, username=username).order_by('-id')
         path = request.GET.get('path')
         if path:
             links = links.filter(path__in=(normalize_dir_path(path), normalize_file_path(path) or '/'))
@@ -3252,7 +3247,6 @@ class ViaRepoUploadLinks(APIView):
                 if description:
                     link.description = description
                     link.save(update_fields=['description'])
-            log_repo_link_change(request, 'Created', 'upload', link)
         link_info = get_upload_link_info(link, include_password=False)
         link_info['has_password'] = link.is_encrypted()
         return Response(link_info)
@@ -3268,13 +3262,13 @@ class ViaRepoUploadLink(APIView):
             return error
 
         # resource check
-        link = UploadLinkShare.objects.filter(repo_id=repo.id, token=token).first()
+        username = request.repo_api_token_obj.generated_by
+        link = UploadLinkShare.objects.filter(repo_id=repo.id, username=username, token=token).first()
         if not link:
             error_msg = 'Link not found.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         # permission check
-        username = request.repo_api_token_obj.generated_by
         error = check_upload_link_target(repo, link.path, username)
         if error is not None:
             return error
@@ -3301,7 +3295,6 @@ class ViaRepoUploadLink(APIView):
 
         if fields:
             link.save(update_fields=fields)
-            log_repo_link_change(request, 'Updated', 'upload', link)
         link_info = get_upload_link_info(link, include_password=False)
         link_info['has_password'] = link.is_encrypted()
         return Response(link_info)
@@ -3311,13 +3304,12 @@ class ViaRepoUploadLink(APIView):
         if error is not None:
             return error
 
-        links = UploadLinkShare.objects.filter(repo_id=repo.id, token=token)
+        username = request.repo_api_token_obj.generated_by
+        links = UploadLinkShare.objects.filter(repo_id=repo.id, username=username, token=token)
         link = links.first()
         if not link:
             error_msg = 'Link not found.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        deleted, _detail = links.delete()
-        if deleted:
-            log_repo_link_change(request, 'Deleted', 'upload', link)
+        links.delete()
         return Response({'success': True})

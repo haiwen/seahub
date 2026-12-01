@@ -328,10 +328,3 @@ def get_repo_for_link(request, can_generate_link):
         return None, api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
     return repo, None
-
-
-def log_repo_link_change(request, operation, link_type, link):
-    repo_token = request.repo_api_token_obj
-    logger.info('%s %s link: app_name=%r user=%s repo_id=%s path=%r link_id=%s',
-                operation, link_type, repo_token.app_name, repo_token.generated_by,
-                repo_token.repo_id, link.path, link.pk)
