@@ -60,7 +60,7 @@ var formValidation = (function() {
         return state;
     }
 
-    function showError(form, fieldNames, messageHtml) {
+    function showError(form, fieldNames, messageHtml, options) {
         var state = setup(form);
         if (!state || !state.error) return false;
         clear(form);
@@ -85,6 +85,7 @@ var formValidation = (function() {
         if (!state.fields.length) describe(form, state.error.id, true);
         state.error.innerHTML = messageHtml;
         state.error.classList.remove('hide');
+        if (options && options.focus === false) return false;
         if (state.fields.length) {
             state.fields[0].field.focus();
         } else {

@@ -295,7 +295,6 @@ describe('Library decrypt form', () => {
     edit('submitted password');
     field.focus();
     submit();
-    edit('edited while pending');
     let changeOnBlur = false;
     field.addEventListener('blur', () => {
       changeOnBlur = true;
@@ -303,13 +302,39 @@ describe('Library decrypt form', () => {
     }, {once: true});
 
     requests[0].error({responseText: '{"error":"Wrong password"}'});
+    assert.equal(document.activeElement, field);
+    assert.equal(changeOnBlur, false);
+    const button = form.querySelector('button[type="submit"]');
+    button.focus();
     assert.equal(changeOnBlur, true);
     assert.equal(error.textContent, 'Wrong password');
     assert.equal(error.classList.contains('hide'), false);
-    assert.equal(document.activeElement, error);
+    assert.equal(document.activeElement, button);
     assert.equal(form.getAttribute('aria-describedby'), error.id);
 
     field.focus();
+    edit('retry password');
+    assert.equal(error.classList.contains('hide'), true);
+    assert.equal(form.getAttribute('aria-describedby'), null);
+  });
+
+  test('a request error does not interrupt edits to the focused password', context => {
+    const {byId, document, form, field, submit, edit, requests} = fixture(context);
+    const error = byId('repo-decrypt-error');
+    edit('submitted password');
+    field.focus();
+    submit();
+    edit('edited while pending');
+    field.setSelectionRange(3, 3);
+
+    requests[0].error({responseText: '{"error":"Wrong password"}'});
+    assert.equal(error.textContent, 'Wrong password');
+    assert.equal(error.classList.contains('hide'), false);
+    assert.equal(form.getAttribute('aria-describedby'), error.id);
+    assert.equal(document.activeElement, field);
+    assert.equal(field.selectionStart, 3);
+    assert.equal(field.getAttribute('aria-invalid'), null);
+
     edit('retry password');
     assert.equal(error.classList.contains('hide'), true);
     assert.equal(form.getAttribute('aria-describedby'), null);

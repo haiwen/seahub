@@ -1,7 +1,7 @@
 {% extends "base_for_small_panel.html" %}
 {% load i18n %}
 
-{% block sub_title %}{% trans "This library is password protected" %} - {% endblock %}
+{% block sub_title %}{{repo.name}} - {% endblock %}
 
 {% block extra_style %}
 {{ block.super }}
@@ -77,7 +77,8 @@
     var $form = $(this);
     if ($form.attr('aria-busy') === 'true') return false;
 
-    var password = $('[name="password"]', $form).val().trim();
+    var passwordField = this.elements.namedItem('password');
+    var password = passwordField.value.trim();
     if (!password) {
         return formValidation.showError(this, 'password', "{{ password_required|escapejs }}");
     }
@@ -109,7 +110,8 @@
             } catch (error) {
                 message = fallback;
             }
-            formValidation.showError($form[0], [], message || fallback);
+            var keepPasswordFocus = document.activeElement === passwordField;
+            formValidation.showError($form[0], [], message || fallback, { focus: !keepPasswordFocus });
         }
     });
 
