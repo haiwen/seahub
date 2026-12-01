@@ -20,7 +20,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: seahub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-11 09:59+0800\n"
+"POT-Creation-Date: 2026-12-01 15:29+0800\n"
 "PO-Revision-Date: 2013-10-25 07:03+0000\n"
 "Last-Translator: Seafile Info <info@seafile.com>, 2025-2026\n"
 "Language-Team: Chinese (Taiwan) (http://app.transifex.com/haiwen/seahub/language/zh_TW/)\n"
@@ -50,8 +50,8 @@ msgid ""
 msgstr "登錄失敗：ADFS/SAML 服務返回了錯誤的響應。請向您的組織（公司）管理員報告。"
 
 #: seahub/adfs_auth/views.py:123 seahub/adfs_auth/views.py:139
-#: seahub/api2/endpoints/admin/users.py:784
-#: seahub/api2/endpoints/admin/users.py:1290 seahub/base/accounts.py:1246
+#: seahub/api2/endpoints/admin/users.py:788
+#: seahub/api2/endpoints/admin/users.py:1294 seahub/base/accounts.py:1246
 #: seahub/forms.py:30 seahub/institutions/api_views.py:202
 msgid "The number of users exceeds the limit."
 msgstr "用戶數量超過限制。"
@@ -124,8 +124,8 @@ msgid "Login id can't be empty"
 msgstr "登入ID不能為空"
 
 #: seahub/api2/endpoints/admin/account.py:228
-#: seahub/api2/endpoints/admin/users.py:869
-#: seahub/api2/endpoints/admin/users.py:1318
+#: seahub/api2/endpoints/admin/users.py:873
+#: seahub/api2/endpoints/admin/users.py:1322
 #, python-format
 msgid "Login id %s already exists."
 msgstr "登入ID%s已存在"
@@ -139,17 +139,17 @@ msgid "Space quota can't be empty"
 msgstr "儲存空間配額不能為空"
 
 #: seahub/api2/endpoints/admin/account.py:257
-#: seahub/api2/endpoints/admin/users.py:1366
 #: seahub/api2/endpoints/admin/users.py:1370
-#: seahub/api2/endpoints/admin/users.py:1383
+#: seahub/api2/endpoints/admin/users.py:1374
 #: seahub/api2/endpoints/admin/users.py:1387
+#: seahub/api2/endpoints/admin/users.py:1391
 #: seahub/institutions/api_views.py:174
 msgid "Must be an integer that is greater than or equal to 0."
 msgstr "必須是大于或等于 0 的整數。"
 
 #: seahub/api2/endpoints/admin/account.py:316
-#: seahub/api2/endpoints/admin/users.py:1398
-#: seahub/api2/endpoints/admin/users.py:1514 seahub/auth/forms.py:166
+#: seahub/api2/endpoints/admin/users.py:1402
+#: seahub/api2/endpoints/admin/users.py:1531 seahub/auth/forms.py:166
 #: seahub/organizations/api/admin/user_set_password.py:55
 #: seahub/views/sysadmin.py:581
 msgid "Unable to reset password."
@@ -237,8 +237,8 @@ msgstr "您的團隊 {org.org_name} 已停用"
 
 #: seahub/api2/endpoints/admin/share_links.py:225
 #: seahub/api2/endpoints/repo_share_links.py:155
-#: seahub/api2/endpoints/share_links.py:602
-#: seahub/api2/endpoints/share_links.py:826
+#: seahub/api2/endpoints/share_links.py:603
+#: seahub/api2/endpoints/share_links.py:831
 msgid "There is an associated published library."
 msgstr "此資料庫已被分享。"
 
@@ -375,91 +375,91 @@ msgstr "已用空間"
 msgid "Space Quota"
 msgstr "容量"
 
-#: seahub/api2/endpoints/admin/users.py:645
-#: seahub/api2/endpoints/admin/users.py:682
+#: seahub/api2/endpoints/admin/users.py:649
+#: seahub/api2/endpoints/admin/users.py:686
 #: seahub/organizations/api/admin/users.py:158
 msgid "There are more than 500 users, and sort is not offered."
 msgstr "有超過 500 個用戶，且排序未提供。"
 
-#: seahub/api2/endpoints/admin/users.py:883
+#: seahub/api2/endpoints/admin/users.py:887
 #, python-format
 msgid "Successfully added user %(user)s."
 msgstr "成功添加用戶 %(user)s。"
 
-#: seahub/api2/endpoints/admin/users.py:887
+#: seahub/api2/endpoints/admin/users.py:891
 #: seahub/api2/endpoints/admin/users_batch.py:392 seahub/views/sysadmin.py:632
 #, python-format
 msgid "You are invited to join %s"
 msgstr "你被邀請加入 %s"
 
-#: seahub/api2/endpoints/admin/users.py:891
+#: seahub/api2/endpoints/admin/users.py:895
 #, python-format
 msgid "Successfully added user %(user)s. An email notification has been sent."
 msgstr "成功添加用戶 %(user)s。一封郵件通知已發送。"
 
-#: seahub/api2/endpoints/admin/users.py:894
+#: seahub/api2/endpoints/admin/users.py:898
 #, python-format
 msgid ""
 "Successfully added user %(user)s. But email notification can not be sent, "
 "because Email service is not properly configured."
 msgstr "成功添加用戶 %(user)s。但郵件通知無法發送，因為郵件服務未正確配置。"
 
-#: seahub/api2/endpoints/admin/users.py:1429
+#: seahub/api2/endpoints/admin/users.py:1446
 msgid "Edit succeeded"
 msgstr "權限修改成功"
 
-#: seahub/api2/endpoints/admin/users.py:1435 seahub/views/sysadmin.py:529
+#: seahub/api2/endpoints/admin/users.py:1452 seahub/views/sysadmin.py:529
 #, python-format
 msgid "Your account on %s is activated"
 msgstr "你的 %s 帳戶已開通。"
 
-#: seahub/api2/endpoints/admin/users.py:1442
+#: seahub/api2/endpoints/admin/users.py:1459
 msgid "Edit succeeded, an email has been sent."
 msgstr "編輯成功，一封郵件已發送。"
 
-#: seahub/api2/endpoints/admin/users.py:1446
+#: seahub/api2/endpoints/admin/users.py:1463
 msgid ""
 "Edit succeeded, but failed to send email, please check your email "
 "configuration."
 msgstr "編輯成功, 但發送郵件失敗，請檢查你的郵件配置。"
 
-#: seahub/api2/endpoints/admin/users.py:1532 seahub/auth/forms.py:194
+#: seahub/api2/endpoints/admin/users.py:1549 seahub/auth/forms.py:194
 #: seahub/organizations/api/admin/user_set_password.py:80
 #, python-format
 msgid "Reset Password on %s"
 msgstr "%s 密碼重置"
 
-#: seahub/api2/endpoints/admin/users.py:1536
+#: seahub/api2/endpoints/admin/users.py:1553
 #: seahub/organizations/api/admin/user_set_password.py:84
 #, python-brace-format
 msgid "A password reset link has been sent to {contact_email}."
 msgstr "已將密碼重置鏈接發送到 {contact_email}。"
 
-#: seahub/api2/endpoints/admin/users.py:1554 seahub/views/sysadmin.py:570
+#: seahub/api2/endpoints/admin/users.py:1571 seahub/views/sysadmin.py:570
 #, python-format
 msgid "Password has been reset on %s"
 msgstr "密碼已重置為: %s"
 
-#: seahub/api2/endpoints/admin/users.py:1556
+#: seahub/api2/endpoints/admin/users.py:1573
 #, python-format
 msgid "Successfully reset password, an email has been sent to %(user)s."
 msgstr "已成功重置密碼，已向發送電子郵件%(user)s。"
 
-#: seahub/api2/endpoints/admin/users.py:1560 seahub/views/sysadmin.py:604
+#: seahub/api2/endpoints/admin/users.py:1577 seahub/views/sysadmin.py:604
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s, but failed to send email to "
 "%(user)s, please check your email configuration."
 msgstr "成功將用戶密碼重置為 %(passwd)s, 但發送通知郵件到 %(user)s 失敗，請檢查你的郵件配置。"
 
-#: seahub/api2/endpoints/admin/users.py:1563
+#: seahub/api2/endpoints/admin/users.py:1580
 #: seahub/organizations/api/admin/user_set_password.py:94
 #: seahub/views/sysadmin.py:608
 #, python-format
 msgid "Successfully reset password to %(passwd)s for user %(user)s."
 msgstr "成功將用戶 %(user)s 的密碼重置為 %(passwd)s。"
 
-#: seahub/api2/endpoints/admin/users.py:1566 seahub/views/sysadmin.py:611
+#: seahub/api2/endpoints/admin/users.py:1583 seahub/views/sysadmin.py:611
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s for user %(user)s. But email "
@@ -485,13 +485,13 @@ msgstr "病毒文件未找到。"
 #: seahub/api2/endpoints/repo_share_invitations.py:213
 #: seahub/api2/endpoints/send_upload_link_email.py:126
 #: seahub/api2/endpoints/send_upload_link_email.py:145
-#: seahub/api2/endpoints/share_links.py:615
+#: seahub/api2/endpoints/share_links.py:616
 #: seahub/api2/endpoints/subscription.py:52
 #: seahub/api2/endpoints/subscription.py:92
 #: seahub/api2/endpoints/subscription.py:129
 #: seahub/api2/endpoints/upload_links.py:335
 #: seahub/api2/endpoints/wiki2.py:519 seahub/api2/endpoints/wiki2.py:547
-#: seahub/api2/endpoints/wiki_pages.py:142 seahub/api2/views.py:4155
+#: seahub/api2/endpoints/wiki_pages.py:143 seahub/api2/views.py:4155
 #: seahub/notifications/models.py:628 seahub/notifications/models.py:669
 #: seahub/notifications/models.py:711 seahub/notifications/models.py:762
 #: seahub/notifications/models.py:818 seahub/notifications/models.py:845
@@ -500,11 +500,10 @@ msgstr "病毒文件未找到。"
 #: seahub/notifications/models.py:958 seahub/notifications/models.py:984
 #: seahub/notifications/models.py:1008 seahub/notifications/models.py:1025
 #: seahub/notifications/models.py:1042 seahub/notifications/models.py:1071
-#: seahub/seadoc/apis.py:2941 seahub/share/views.py:230
+#: seahub/seadoc/apis.py:2969 seahub/share/views.py:186
 #: seahub/subscription/views.py:90 seahub/utils/__init__.py:176
 #: seahub/views/__init__.py:843 seahub/views/ajax.py:398
 #: seahub/views/ajax.py:402 seahub/views/sysadmin.py:187
-#: seahub/wiki/views.py:215 seahub/wiki/views.py:222 seahub/wiki/views.py:231
 msgid "Internal Server Error"
 msgstr "伺服器內部錯誤"
 
@@ -528,8 +527,8 @@ msgstr "目標路徑無效"
 #: seahub/api2/views.py:2107 seahub/api2/views.py:2151
 #: seahub/api2/views.py:2197 seahub/api2/views.py:2246
 #: seahub/api2/views.py:2713 seahub/api2/views.py:2821
-#: seahub/seadoc/apis.py:471 seahub/seadoc/apis.py:598
-#: seahub/seadoc/apis.py:692 seahub/seadoc/apis.py:3304
+#: seahub/seadoc/apis.py:477 seahub/seadoc/apis.py:619
+#: seahub/seadoc/apis.py:720 seahub/seadoc/apis.py:3332
 msgid "Out of quota."
 msgstr "超過空間上限"
 
@@ -570,32 +569,31 @@ msgstr "找不到使用者%s "
 msgid "Library can not be shared with owner"
 msgstr ""
 
-#: seahub/api2/endpoints/file.py:204 seahub/api2/endpoints/upload_links.py:540
+#: seahub/api2/endpoints/file.py:204 seahub/api2/endpoints/upload_links.py:547
 #: seahub/api2/endpoints/via_repo_token.py:966
-#: seahub/api2/endpoints/wiki2.py:657 seahub/api2/endpoints/wikis.py:128
-#: seahub/api2/views.py:2053 seahub/seadoc/apis.py:3311
+#: seahub/api2/endpoints/wiki2.py:657 seahub/api2/views.py:2053
+#: seahub/seadoc/apis.py:3339
 msgid "The number of files in library exceeds the limit"
 msgstr "庫中的文件數量超過限制"
 
 #: seahub/api2/endpoints/file.py:310
 #: seahub/api2/endpoints/file_participants.py:113
 #: seahub/api2/endpoints/file_tag.py:203 seahub/api2/endpoints/file_tag.py:216
-#: seahub/api2/endpoints/share_links.py:595
+#: seahub/api2/endpoints/share_links.py:596
 #: seahub/api2/endpoints/subscription.py:36
 #: seahub/api2/endpoints/subscription.py:72
 #: seahub/api2/endpoints/subscription.py:112
 #: seahub/api2/endpoints/upload_links.py:322
-#: seahub/api2/endpoints/wiki2.py:1719 seahub/api2/endpoints/wikis.py:108
-#: seahub/api2/endpoints/wikis.py:203 seahub/profile/forms.py:24
-#: seahub/profile/views.py:289 seahub/seadoc/apis.py:2925
-#: seahub/seadoc/views.py:37 seahub/seadoc/views.py:91
-#: seahub/seadoc/views.py:174 seahub/seadoc/views.py:223
-#: seahub/subscription/views.py:27 seahub/subscription/views.py:43
-#: seahub/thumbnail/views.py:54 seahub/thumbnail/views.py:124
-#: seahub/views/__init__.py:646 seahub/views/ajax.py:83
-#: seahub/views/ajax.py:113 seahub/views/ajax.py:119 seahub/views/sso.py:259
-#: seahub/views/sysadmin.py:138 seahub/views/sysadmin.py:154
-#: seahub/views/sysadmin.py:183
+#: seahub/api2/endpoints/wiki2.py:1719 seahub/api2/endpoints/wikis.py:132
+#: seahub/profile/forms.py:24 seahub/profile/views.py:289
+#: seahub/seadoc/apis.py:2953 seahub/seadoc/views.py:37
+#: seahub/seadoc/views.py:91 seahub/seadoc/views.py:174
+#: seahub/seadoc/views.py:223 seahub/subscription/views.py:27
+#: seahub/subscription/views.py:43 seahub/thumbnail/views.py:54
+#: seahub/thumbnail/views.py:124 seahub/views/__init__.py:646
+#: seahub/views/ajax.py:83 seahub/views/ajax.py:113 seahub/views/ajax.py:119
+#: seahub/views/sso.py:259 seahub/views/sysadmin.py:138
+#: seahub/views/sysadmin.py:154 seahub/views/sysadmin.py:183
 msgid "Permission denied."
 msgstr "沒有權限"
 
@@ -615,11 +613,11 @@ msgstr ""
 msgid "File is not locked."
 msgstr "文件未鎖定"
 
-#: seahub/api2/endpoints/file.py:803 seahub/api2/endpoints/share_links.py:908
+#: seahub/api2/endpoints/file.py:803 seahub/api2/endpoints/share_links.py:913
 msgid "You can not refresh this file's lock."
 msgstr "您不能刷新此文件的鎖定。"
 
-#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2932
+#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2960
 msgid "The participant already exists."
 msgstr "參與者已存在。"
 
@@ -656,7 +654,7 @@ msgid "User %s is an organization user."
 msgstr "用戶 %s 已是組織用戶。"
 
 #: seahub/api2/endpoints/group_members.py:438 seahub/group/error_msg.py:17
-#: seahub/group/error_msg.py:23 seahub/views/file.py:579
+#: seahub/group/error_msg.py:23 seahub/views/file.py:581
 msgid "Group does not exist"
 msgstr "群組不存在。"
 
@@ -722,27 +720,27 @@ msgstr "郵件發送失敗， 電子信箱服務沒配置好，請聯繫管理�
 
 #: seahub/api2/endpoints/multi_share_links.py:121
 #: seahub/api2/endpoints/multi_share_links.py:380
-#: seahub/api2/endpoints/share_links.py:357
+#: seahub/api2/endpoints/share_links.py:358
 #: seahub/api2/endpoints/upload_links.py:171
 msgid "Password is required."
 msgstr "密碼為必填項。"
 
 #: seahub/api2/endpoints/multi_share_links.py:126
-#: seahub/api2/endpoints/share_links.py:363
+#: seahub/api2/endpoints/share_links.py:364
 #: seahub/api2/endpoints/upload_links.py:177
 #: seahub/api2/endpoints/webdav_secret.py:60
 msgid "Password is too short."
 msgstr "密碼太短"
 
 #: seahub/api2/endpoints/multi_share_links.py:130
-#: seahub/api2/endpoints/share_links.py:367
+#: seahub/api2/endpoints/share_links.py:368
 #: seahub/api2/endpoints/upload_links.py:181
 #: seahub/api2/endpoints/webdav_secret.py:64
 msgid "Password is too weak."
 msgstr "密碼太弱。"
 
 #: seahub/api2/endpoints/multi_share_links.py:134
-#: seahub/api2/endpoints/share_links.py:371
+#: seahub/api2/endpoints/share_links.py:372
 #: seahub/api2/endpoints/upload_links.py:185
 #: seahub/api2/endpoints/webdav_secret.py:52
 msgid ""
@@ -752,46 +750,46 @@ msgstr "密碼只能包含數字、大寫字母、小寫字母和其他符號。
 
 #: seahub/api2/endpoints/multi_share_links.py:157
 #: seahub/api2/endpoints/multi_share_links.py:403
-#: seahub/api2/endpoints/share_links.py:394
-#: seahub/api2/endpoints/share_links.py:739
+#: seahub/api2/endpoints/share_links.py:395
+#: seahub/api2/endpoints/share_links.py:744
 #: seahub/api2/endpoints/upload_links.py:208
-#: seahub/api2/endpoints/upload_links.py:397 seahub/api2/views.py:3715
+#: seahub/api2/endpoints/upload_links.py:404 seahub/api2/views.py:3715
 #, python-format
 msgid "Expire days should be greater or equal to %s"
 msgstr "過期天數應大於等於 %s"
 
 #: seahub/api2/endpoints/multi_share_links.py:162
 #: seahub/api2/endpoints/multi_share_links.py:409
-#: seahub/api2/endpoints/share_links.py:400
-#: seahub/api2/endpoints/share_links.py:745
+#: seahub/api2/endpoints/share_links.py:401
+#: seahub/api2/endpoints/share_links.py:750
 #: seahub/api2/endpoints/upload_links.py:214
-#: seahub/api2/endpoints/upload_links.py:403 seahub/api2/views.py:3721
+#: seahub/api2/endpoints/upload_links.py:410 seahub/api2/views.py:3721
 #, python-format
 msgid "Expire days should be less than or equal to %s"
 msgstr "過期天數應小於等於 %s"
 
 #: seahub/api2/endpoints/multi_share_links.py:182
 #: seahub/api2/endpoints/multi_share_links.py:431
-#: seahub/api2/endpoints/share_links.py:422
-#: seahub/api2/endpoints/share_links.py:769
+#: seahub/api2/endpoints/share_links.py:423
+#: seahub/api2/endpoints/share_links.py:774
 #: seahub/api2/endpoints/upload_links.py:236
-#: seahub/api2/endpoints/upload_links.py:427
+#: seahub/api2/endpoints/upload_links.py:434
 #, python-format
 msgid "Expiration time should be later than %s."
 msgstr "過期時間應晚於 %s。"
 
 #: seahub/api2/endpoints/multi_share_links.py:191
 #: seahub/api2/endpoints/multi_share_links.py:440
-#: seahub/api2/endpoints/share_links.py:431
-#: seahub/api2/endpoints/share_links.py:778
+#: seahub/api2/endpoints/share_links.py:432
+#: seahub/api2/endpoints/share_links.py:783
 #: seahub/api2/endpoints/upload_links.py:245
-#: seahub/api2/endpoints/upload_links.py:436
+#: seahub/api2/endpoints/upload_links.py:443
 #, python-format
 msgid "Expiration time should be earlier than %s."
 msgstr "過期時間應早於 %s。"
 
 #: seahub/api2/endpoints/query_copy_move_progress.py:47
-#: seahub/seadoc/apis.py:745
+#: seahub/seadoc/apis.py:773
 #: seahub/templates/remote_user/create_unknown_user_false.html:4
 #: seahub/templates/remote_user/error.html:4
 msgid "Error"
@@ -830,21 +828,21 @@ msgstr "解密資料庫出錯"
 msgid "Wrong old password"
 msgstr "舊密碼錯誤"
 
-#: seahub/api2/endpoints/repos_batch.py:1308
-#: seahub/api2/endpoints/repos_batch.py:1567
-#: seahub/api2/endpoints/repos_batch.py:1659
-#: seahub/api2/endpoints/repos_batch.py:1740
+#: seahub/api2/endpoints/repos_batch.py:1312
+#: seahub/api2/endpoints/repos_batch.py:1575
+#: seahub/api2/endpoints/repos_batch.py:1667
+#: seahub/api2/endpoints/repos_batch.py:1748
 #, python-format
 msgid "File %s is locked."
 msgstr "檔案 %s 已被鎖定。"
 
-#: seahub/api2/endpoints/repos_batch.py:1318
-#: seahub/api2/endpoints/repos_batch.py:1577
+#: seahub/api2/endpoints/repos_batch.py:1322
+#: seahub/api2/endpoints/repos_batch.py:1585
 #, python-format
 msgid "Can't move folder %s, please check its permission."
 msgstr "不能移動資料夾 %s，請檢查其權限。"
 
-#: seahub/api2/endpoints/repos_batch.py:1667
+#: seahub/api2/endpoints/repos_batch.py:1675
 #, python-format
 msgid "Can't delete folder %s, please check its permission."
 msgstr "不能刪除資料夾 %s，請檢查其權限。"
@@ -908,8 +906,8 @@ msgstr "電子郵件 %s 已存在。"
 msgid "Email %s is invalid."
 msgstr "電子郵件 %s 無效。"
 
-#: seahub/api2/endpoints/share_links.py:500
-#: seahub/api2/endpoints/share_links.py:509
+#: seahub/api2/endpoints/share_links.py:501
+#: seahub/api2/endpoints/share_links.py:510
 #, python-format
 msgid "Share link %s already exists."
 msgstr "分享連結 %s 已存在。"
@@ -967,7 +965,7 @@ msgid "Length of WebDAV password should be less than 30."
 msgstr "WebDAV 密碼長度應小於 30 個字符。"
 
 #: seahub/api2/endpoints/wiki2.py:260 seahub/api2/endpoints/wiki2.py:1734
-#: seahub/api2/endpoints/wikis.py:212
+#: seahub/api2/endpoints/wikis.py:141
 msgid "Name can only contain letters, numbers, blank, hyphen or underscore."
 msgstr "名稱只能包含字母、數字、空格、短橫線或下劃線。"
 
@@ -983,18 +981,18 @@ msgstr "URL 自定義部分應有 5-30 個字符。"
 msgid "This custom domain is already in use and cannot be used for your wiki"
 msgstr "此自定義域名已被使用，不能用於您的 wiki。"
 
-#: seahub/api2/endpoints/wikis.py:115 seahub/api2/endpoints/wikis.py:219
-#, python-format
-msgid "%s is taken by others, please try another name."
-msgstr "%s 已被其他用戶使用，請嘗試其他名稱。"
-
-#: seahub/api2/endpoints/wikis.py:199
+#: seahub/api2/endpoints/wikis.py:128
 msgid "Wiki not found."
 msgstr "Wiki 未找到。"
 
-#: seahub/api2/endpoints/wikis.py:208
+#: seahub/api2/endpoints/wikis.py:137
 msgid "Name is required."
 msgstr "名稱為必填項。"
+
+#: seahub/api2/endpoints/wikis.py:148
+#, python-format
+msgid "%s is taken by others, please try another name."
+msgstr "%s 已被其他用戶使用，請嘗試其他名稱。"
 
 #: seahub/api2/utils.py:340
 msgid "A share link for you"
@@ -1018,7 +1016,8 @@ msgstr "電郵或使用者名稱"
 #: seahub/base/accounts.py:1234
 #: seahub/invitations/templates/invitations/token_view.html:15
 #: seahub/organizations/templates/organizations/org_register.html:49
-#: seahub/share/views.py:224 seahub/templates/decrypt_repo_form.html:10
+#: seahub/share/views.py:180 seahub/templates/decrypt_repo_form.html:56
+#: seahub/templates/decrypt_repo_form.html:57
 #: seahub/templates/registration/login.html:52
 #: seahub/templates/registration/password_set_form.html:18
 #: seahub/templates/registration/registration_form.html:34
@@ -1508,7 +1507,7 @@ msgstr "描述太長（不超過100個漢字）"
 msgid "Name %s is not valid"
 msgstr "名稱 %s 含有無效字元"
 
-#: seahub/forms.py:97 seahub/share/views.py:200 seahub/views/ajax.py:305
+#: seahub/forms.py:97 seahub/share/views.py:156 seahub/views/ajax.py:305
 #: seahub/views/ajax.py:309 seahub/views/ajax.py:313 seahub/views/ajax.py:324
 #: seahub/views/ajax.py:444
 msgid "Argument missing"
@@ -1632,14 +1631,13 @@ msgstr "感謝使用！"
 msgid "The %(site_name)s team"
 msgstr "%(site_name)s 團隊"
 
-#: seahub/group/views.py:110 seahub/share/views.py:137
-#: seahub/views/__init__.py:471 seahub/views/ajax.py:378
-#: seahub/views/ajax.py:424 seahub/views/file.py:1319
-#: seahub/views/file.py:1347 seahub/views/file.py:1633
-#: seahub/views/file.py:1673 seahub/views/file.py:2120
-#: seahub/views/file.py:2126 seahub/views/repo.py:115 seahub/views/repo.py:172
-#: seahub/views/repo.py:230 seahub/views/repo.py:258 seahub/views/repo.py:287
-#: seahub/views/repo.py:384
+#: seahub/group/views.py:110 seahub/views/__init__.py:471
+#: seahub/views/ajax.py:378 seahub/views/ajax.py:424 seahub/views/file.py:1321
+#: seahub/views/file.py:1349 seahub/views/file.py:1639
+#: seahub/views/file.py:1679 seahub/views/file.py:2120
+#: seahub/views/file.py:2138 seahub/views/file.py:2144
+#: seahub/views/repo.py:115 seahub/views/repo.py:172 seahub/views/repo.py:230
+#: seahub/views/repo.py:258 seahub/views/repo.py:287 seahub/views/repo.py:384
 msgid "Permission denied"
 msgstr "沒有權限"
 
@@ -1785,12 +1783,12 @@ msgstr "確認密碼"
 #: seahub/options/templates/options/set_user_options.html:14
 #: seahub/organizations/templates/organizations/org_register.html:65
 #: seahub/share/templates/share/share_link_email_audit.html:54
-#: seahub/templates/decrypt_repo_form.html:13
+#: seahub/templates/decrypt_repo_form.html:59
 #: seahub/templates/registration/password_change_form.html:38
 #: seahub/templates/registration/password_reset_confirm.html:31
 #: seahub/templates/registration/password_reset_form.html:64
 #: seahub/templates/registration/password_set_form.html:35
-#: seahub/templates/share_access_validation.html:29
+#: seahub/templates/share_access_validation.html:27
 msgid "Submit"
 msgstr "提交"
 
@@ -2366,8 +2364,8 @@ msgstr "用戶數量超過限制"
 msgid "User {email} already exists."
 msgstr "用戶 {email} 已存在。"
 
-#: seahub/organizations/forms.py:41 seahub/share/views.py:354
-#: seahub/share/views.py:367
+#: seahub/organizations/forms.py:41 seahub/share/views.py:310
+#: seahub/share/views.py:323
 msgid "Email address is not valid"
 msgstr "電郵地址無效"
 
@@ -2540,11 +2538,11 @@ msgstr "連結已過期。"
 msgid "The number of share link exceeds the limit."
 msgstr "分享連結數量超過限制。"
 
-#: seahub/share/models.py:127
+#: seahub/share/models.py:137
 msgid "Password can't be empty"
 msgstr "密碼不能為空"
 
-#: seahub/share/models.py:134
+#: seahub/share/models.py:144
 msgid "Please enter a correct password."
 msgstr "請輸入正確的密碼。"
 
@@ -2596,77 +2594,69 @@ msgstr "重新發送"
 msgid "A verification code has been sent to the email address."
 msgstr "已將驗證碼發送到您的電郵地址。"
 
-#: seahub/share/views.py:133
-msgid "Please choose a folder."
-msgstr "請選擇一個資料夾。"
-
-#: seahub/share/views.py:157
-msgid "Successfully saved."
-msgstr "儲存成功。"
-
-#: seahub/share/views.py:187
+#: seahub/share/views.py:143
 msgid "Preview and download"
 msgstr "預覽並下載"
 
-#: seahub/share/views.py:188
+#: seahub/share/views.py:144
 msgid "Preview only"
 msgstr "僅預覽"
 
-#: seahub/share/views.py:189
+#: seahub/share/views.py:145
 msgid "Download and upload"
 msgstr "下載並上傳"
 
-#: seahub/share/views.py:190
+#: seahub/share/views.py:146
 msgid "Edit on cloud and download"
 msgstr "在雲端編輯並下載"
 
-#: seahub/share/views.py:191
+#: seahub/share/views.py:147
 msgid "Edit on cloud only"
 msgstr "僅在雲端編輯"
 
-#: seahub/share/views.py:223
+#: seahub/share/views.py:179
 msgid "Share Link"
 msgstr "共享鏈接"
 
-#: seahub/share/views.py:223 seahub/views/sysadmin.py:736
+#: seahub/share/views.py:179 seahub/views/sysadmin.py:736
 msgid "Creator"
 msgstr "建立者"
 
-#: seahub/share/views.py:224
+#: seahub/share/views.py:180
 msgid "Permission"
 msgstr "讀寫權限"
 
-#: seahub/share/views.py:224
+#: seahub/share/views.py:180
 msgid "Expiration"
 msgstr "過期時間"
 
-#: seahub/share/views.py:254 seahub/thumbnail/views.py:43
+#: seahub/share/views.py:210 seahub/thumbnail/views.py:43
 #: seahub/thumbnail/views.py:119 seahub/views/ajax.py:140
 #: seahub/views/ajax.py:415
 msgid "Library does not exist."
 msgstr "資料庫不存在"
 
-#: seahub/share/views.py:258 seahub/views/ajax.py:383
+#: seahub/share/views.py:214 seahub/views/ajax.py:383
 msgid "Folder does not exist."
 msgstr "資料夾不存在。"
 
-#: seahub/share/views.py:306
+#: seahub/share/views.py:262
 msgid "Only the owner of the library has permission to share it."
 msgstr "只有資料庫擁有者才有共享權限。"
 
-#: seahub/share/views.py:344
+#: seahub/share/views.py:300
 msgid "Please check the email(s) you entered"
 msgstr "請檢查您輸入的電郵"
 
-#: seahub/share/views.py:360
+#: seahub/share/views.py:316
 msgid "Share link is not found"
 msgstr "共享網址不存在"
 
-#: seahub/share/views.py:375
+#: seahub/share/views.py:331
 msgid "Verification code"
 msgstr "驗證碼"
 
-#: seahub/share/views.py:386
+#: seahub/share/views.py:342
 msgid "Failed to send a verification code, please try again later."
 msgstr "發送驗證碼失敗，請稍後再試。"
 
@@ -2683,10 +2673,6 @@ msgstr "文件、協作、團隊、組織"
 #: seahub/templates/wiki/wiki_publish_ssr.html:52
 msgid "Close"
 msgstr "關閉"
-
-#: seahub/templates/base.html:47
-msgid "Language"
-msgstr "語言"
 
 #: seahub/templates/choose_register.html:9
 msgid "Create a personal account"
@@ -2708,14 +2694,18 @@ msgstr "客戶端登入確認"
 msgid "Do you want to login to your client?"
 msgstr "您是否要登入您的客戶端？"
 
-#: seahub/templates/decrypt_repo_form.html:7
-msgid ""
-"This library is encrypted. Please input the password if you want to browse "
-"it online. And the password will be kept on the server for only 1 hour."
-msgstr "該資料庫已加密。如需線上查看裡面的內容，請輸入解密密碼。密碼只會在伺服器上暫存1小時。"
+#: seahub/templates/decrypt_repo_form.html:54
+#| msgid "This library has not been decrypted."
+msgid "This library is password protected"
+msgstr "該資料庫已加密"
 
-#: seahub/templates/decrypt_repo_form.html:26
-#: seahub/templates/share_access_validation.html:40
+#: seahub/templates/decrypt_repo_form.html:55
+#| msgid "es will be decrypted in the server before being sent to you."
+msgid "The password will be kept in the server for only 1 hour."
+msgstr "密碼將在伺服器上儲存一小時。"
+
+#: seahub/templates/decrypt_repo_form.html:75
+#: seahub/templates/share_access_validation.html:38
 msgid "Please enter the password."
 msgstr "請輸入密碼。"
 
@@ -3285,6 +3275,15 @@ msgstr "Wiki 頁面"
 msgid "Last modified by"
 msgstr "最後修改者"
 
+#: seahub/templates/wiki/wiki_deprecated.html:8
+msgid "Old Wiki is no longer supported"
+msgstr ""
+
+#: seahub/templates/wiki/wiki_deprecated.html:9
+msgid ""
+"This is an old version of Wiki. Content rendering is no longer supported."
+msgstr ""
+
 #: seahub/templates/wiki/wiki_publish_ssr.html:45
 #| msgid "Wiki not found."
 msgid "Wiki navigation"
@@ -3528,10 +3527,10 @@ msgstr "錯誤的repo id"
 msgid "Bad upload link token."
 msgstr "無效的上傳網址"
 
-#: seahub/views/ajax.py:335 seahub/views/file.py:573 seahub/views/file.py:605
-#: seahub/views/file.py:1339 seahub/views/file.py:1667
-#: seahub/views/file.py:2273 seahub/views/file.py:2278
-#: seahub/views/file.py:2285
+#: seahub/views/ajax.py:335 seahub/views/file.py:575 seahub/views/file.py:607
+#: seahub/views/file.py:1341 seahub/views/file.py:1673
+#: seahub/views/file.py:2282 seahub/views/file.py:2287
+#: seahub/views/file.py:2294
 msgid "File does not exist"
 msgstr "檔案不存在"
 
@@ -3543,80 +3542,80 @@ msgstr "上傳網址中含無效的repo id"
 msgid "No conflict in the merge."
 msgstr "合併沒有衝突。"
 
-#: seahub/views/file.py:239
+#: seahub/views/file.py:241
 msgid "HTTPError: failed to open file online"
 msgstr "HTTPError: 無法線上打開該檔案"
 
-#: seahub/views/file.py:243
+#: seahub/views/file.py:245
 msgid "URLError: failed to open file online"
 msgstr "URLError: 無法線上打開該檔案"
 
-#: seahub/views/file.py:250
+#: seahub/views/file.py:252
 msgid "The encoding you chose is not proper."
 msgstr "檔案編碼不合適"
 
-#: seahub/views/file.py:267 seahub/views/file.py:270
+#: seahub/views/file.py:269 seahub/views/file.py:272
 msgid "Unknown file encoding"
 msgstr "檔案編碼無法識別"
 
-#: seahub/views/file.py:398 seahub/views/file.py:416 seahub/views/file.py:849
+#: seahub/views/file.py:400 seahub/views/file.py:418 seahub/views/file.py:851
 msgid "The library is encrypted, can not open file online."
 msgstr "不能線上預覽加密資料庫檔案。"
 
-#: seahub/views/file.py:400 seahub/views/file.py:853 seahub/views/file.py:981
-#: seahub/views/file.py:1026
+#: seahub/views/file.py:402 seahub/views/file.py:855 seahub/views/file.py:983
+#: seahub/views/file.py:1028
 #, python-format
 msgid "File size surpasses %s, can not be opened online."
 msgstr "檔案大小超過 %s，無法線上查看。"
 
-#: seahub/views/file.py:498 seahub/views/file.py:503 seahub/views/file.py:517
-#: seahub/views/file.py:560 seahub/views/file.py:582 seahub/views/file.py:587
-#: seahub/views/file.py:641 seahub/views/file.py:1190
-#: seahub/views/file.py:1216 seahub/views/file.py:1246
-#: seahub/views/file.py:1395 seahub/views/file.py:1709
-#: seahub/views/file.py:2237
+#: seahub/views/file.py:500 seahub/views/file.py:505 seahub/views/file.py:519
+#: seahub/views/file.py:562 seahub/views/file.py:584 seahub/views/file.py:589
+#: seahub/views/file.py:643 seahub/views/file.py:1192
+#: seahub/views/file.py:1218 seahub/views/file.py:1248
+#: seahub/views/file.py:1397 seahub/views/file.py:1715
+#: seahub/views/file.py:2246
 msgid "Unable to view file"
 msgstr "無法查看該檔案"
 
-#: seahub/views/file.py:881 seahub/views/file.py:1138
-#: seahub/views/file.py:1506 seahub/views/file.py:1774
+#: seahub/views/file.py:883 seahub/views/file.py:1140
+#: seahub/views/file.py:1514 seahub/views/file.py:1784
 msgid "Error when prepare Office Online file preview page."
 msgstr "錯誤：當前 Office 檔案無法預覽。"
 
-#: seahub/views/file.py:916 seahub/views/file.py:1154
-#: seahub/views/file.py:1527 seahub/views/file.py:1791
+#: seahub/views/file.py:918 seahub/views/file.py:1156
+#: seahub/views/file.py:1535 seahub/views/file.py:1801
 msgid "Error when prepare OnlyOffice file preview page."
 msgstr "錯誤：當前 OnlyOffice 檔案無法預覽。"
 
-#: seahub/views/file.py:1282
+#: seahub/views/file.py:1284
 msgid "Unable to download file, invalid file path"
 msgstr "無法下載檔案，無效的檔案路徑"
 
-#: seahub/views/file.py:1291
+#: seahub/views/file.py:1293
 msgid "Unable to download file, wrong file path"
 msgstr "無法下載檔案，錯誤的檔案路徑"
 
-#: seahub/views/file.py:1298
+#: seahub/views/file.py:1300
 msgid "Unable to download file."
 msgstr "無法下載檔案"
 
-#: seahub/views/file.py:1474 seahub/views/file.py:1556
-#: seahub/views/file.py:1752 seahub/views/file.py:1845
+#: seahub/views/file.py:1482 seahub/views/file.py:1563
+#: seahub/views/file.py:1762 seahub/views/file.py:1855
 #: seahub/views/repo.py:325
 #, python-format
 msgid "Share link for %s."
 msgstr "分享連結：%s。"
 
-#: seahub/views/file.py:1994 seahub/views/file.py:1999
+#: seahub/views/file.py:2004 seahub/views/file.py:2009
 msgid "Unable to download file"
 msgstr "無法下載檔案"
 
-#: seahub/views/file.py:2259
+#: seahub/views/file.py:2268
 #| msgid "Wiki not found."
 msgid "revision not found"
 msgstr "版本不存在"
 
-#: seahub/views/file.py:2266
+#: seahub/views/file.py:2275
 msgid "The original file does not exist"
 msgstr "原始檔案不存在"
 
@@ -3760,9 +3759,22 @@ msgstr "選項"
 msgid "Invalid license data."
 msgstr ""
 
-#: seahub/wiki/views.py:164
+#: seahub/wiki/views.py:22
 msgid "Unable to view Wiki"
 msgstr "無法查看 Wiki"
+
+#~ msgid "Please choose a folder."
+#~ msgstr "Please choose a folder."
+
+#~ msgid "Successfully saved."
+#~ msgstr "Successfully saved."
+
+#~ msgid ""
+#~ "This library is encrypted. Please input the password if you want to browse "
+#~ "it online. And the password will be kept on the server for only 1 hour."
+#~ msgstr ""
+#~ "This library is encrypted. Please input the password if you want to browse "
+#~ "it online. And the password will be kept on the server for only 1 hour."
 
 #~ msgid "Can not reset password, please contact LDAP admin."
 #~ msgstr "Can not reset password, please contact LDAP admin."

@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-17 21:05+0800\n"
+"POT-Creation-Date: 2026-12-01 15:29+0800\n"
 "PO-Revision-Date: 2024-02-06 08:23+0000\n"
 "Last-Translator: Seafile Info <info@seafile.com>, 2026\n"
 "Language-Team: Chinese (Taiwan) (https://app.transifex.com/haiwen/teams/5086/zh_TW/)\n"
@@ -25,142 +25,142 @@ msgstr ""
 "Language: zh_TW\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: templates/help/base.html:34
+#: templates/help/base.html:40
 msgid "Side Nav Menu"
 msgstr "側邊導航選單"
 
-#: templates/help/base.html:48 templates/help/base.html:50
+#: templates/help/base.html:54 templates/help/base.html:56
 #: templates/help/introduction.html:6
 msgid "Introduction"
 msgstr "介紹"
 
-#: templates/help/base.html:53
+#: templates/help/base.html:59
 msgid "Managing files and folders"
 msgstr "管理檔案和資料夾"
 
-#: templates/help/base.html:55 templates/help/libraries_managing.html:5
+#: templates/help/base.html:61 templates/help/libraries_managing.html:5
 msgid "Managing files with libraries"
 msgstr "使用資料庫管理檔案"
 
-#: templates/help/base.html:56
+#: templates/help/base.html:62
 msgid "Restoring deleted files"
 msgstr "還原已删除的檔案"
 
-#: templates/help/base.html:57
+#: templates/help/base.html:63
 msgid "Finding old file versions"
 msgstr "尋找舊檔案版本"
 
-#: templates/help/base.html:58
+#: templates/help/base.html:64
 #: templates/help/library_history_and_snapshots.html:6
 msgid "Library history and snapshots"
 msgstr "資料庫歷史和快照"
 
-#: templates/help/base.html:59
+#: templates/help/base.html:65
 msgid "Setting history retention period"
 msgstr "設定歷史保留期限"
 
-#: templates/help/base.html:60 templates/help/deleting_a_library.html:5
+#: templates/help/base.html:66 templates/help/deleting_a_library.html:5
 msgid "Deleting a library"
 msgstr "刪除資料庫"
 
-#: templates/help/base.html:61
+#: templates/help/base.html:67
 #: templates/help/viewing_files_within_web_app.html:5
 msgid "Viewing files within Web App"
 msgstr "於 Web 應用程式中檢視檔案"
 
-#: templates/help/base.html:62 templates/help/full_text_file_search.html:5
+#: templates/help/base.html:68 templates/help/full_text_file_search.html:5
 msgid "Full text file search"
 msgstr "檔案全文搜索"
 
-#: templates/help/base.html:65
+#: templates/help/base.html:71
 msgid "Sharing and collaboration"
 msgstr "分享和協作"
 
-#: templates/help/base.html:67 templates/help/sharing_files_and_folders.html:5
+#: templates/help/base.html:73 templates/help/sharing_files_and_folders.html:5
 msgid "Sharing files and folders"
 msgstr "分享檔案和資料夾"
 
-#: templates/help/base.html:68 templates/help/groups_managing.html:5
+#: templates/help/base.html:74 templates/help/groups_managing.html:5
 msgid "Managing groups"
 msgstr "管理群組"
 
-#: templates/help/base.html:69
+#: templates/help/base.html:75
 msgid "Locking files"
 msgstr "鎖定檔案"
 
-#: templates/help/base.html:70
+#: templates/help/base.html:76
 msgid "Folder permission"
 msgstr "資料夾權限"
 
-#: templates/help/base.html:71
+#: templates/help/base.html:77
 msgid "Departments sharing"
 msgstr "部門共享"
 
-#: templates/help/base.html:74
+#: templates/help/base.html:80
 msgid "Wiki and knowledge management"
 msgstr "Wiki 和知識管理"
 
-#: templates/help/base.html:76 templates/help/manage_library_as_wiki.html:5
+#: templates/help/base.html:82 templates/help/manage_library_as_wiki.html:5
 msgid "Managing a library as Wiki"
 msgstr "將資料庫作為 Wiki 管理"
 
-#: templates/help/base.html:79
+#: templates/help/base.html:85
 msgid "Desktop client and syncing"
 msgstr "桌面客戶端和同步"
 
-#: templates/help/base.html:81
+#: templates/help/base.html:87
 msgid "Install and sync files"
 msgstr "安裝和同步檔案"
 
-#: templates/help/base.html:82
+#: templates/help/base.html:88
 msgid "Syncing existing folders"
 msgstr "同步已存在資料夾"
 
-#: templates/help/base.html:83 templates/help/selective_sync.html:6
+#: templates/help/base.html:89 templates/help/selective_sync.html:6
 msgid "Selectively sync sub-folders"
 msgstr "選擇性同步子資料夾"
 
-#: templates/help/base.html:84 templates/help/read-only_syncing.html:5
+#: templates/help/base.html:90 templates/help/read-only_syncing.html:5
 msgid "Read-only syncing"
 msgstr "唯讀同步"
 
-#: templates/help/base.html:85
+#: templates/help/base.html:91
 msgid "Unsync and resync libraries"
 msgstr "解除同步與重新同步資料庫"
 
-#: templates/help/base.html:86 templates/help/sync_interval.html:6
+#: templates/help/base.html:92 templates/help/sync_interval.html:6
 msgid "Setting sync interval"
 msgstr "設定同步間隔"
 
-#: templates/help/base.html:87
+#: templates/help/base.html:93
 msgid "Proxy settings"
 msgstr "代理設定"
 
-#: templates/help/base.html:88 templates/help/conflicts.html:5
+#: templates/help/base.html:94 templates/help/conflicts.html:5
 msgid "File conflicts"
 msgstr "檔案衝突"
 
-#: templates/help/base.html:89
+#: templates/help/base.html:95
 msgid "Excluding files"
 msgstr "忽略檔案目錄"
 
-#: templates/help/base.html:92
+#: templates/help/base.html:98
 msgid "Drive client"
 msgstr "驅動器客戶端"
 
-#: templates/help/base.html:94 templates/help/using_drive_client.html:6
+#: templates/help/base.html:100 templates/help/using_drive_client.html:6
 msgid "Using Seafile drive client"
 msgstr "使用 Seafile 驱动器客戶端"
 
-#: templates/help/base.html:95
+#: templates/help/base.html:101
 msgid "Using drive client 2.0 on Windows"
 msgstr "在 Windows 上使用驱动器客戶端 2.0"
 
-#: templates/help/base.html:98
+#: templates/help/base.html:104
 msgid "Security and encryption"
 msgstr "安全性和加密"
 
-#: templates/help/base.html:100
+#: templates/help/base.html:106
 msgid "How to use encrypted libraries"
 msgstr "如何使用加密資料庫"
 

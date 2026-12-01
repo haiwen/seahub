@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-17 21:05+0800\n"
+"POT-Creation-Date: 2026-12-01 15:29+0800\n"
 "PO-Revision-Date: 2024-02-06 08:23+0000\n"
 "Last-Translator: Seafile Info <info@seafile.com>, 2026\n"
 "Language-Team: Portuguese (Portugal) (https://app.transifex.com/haiwen/teams/5086/pt_PT/)\n"
@@ -21,142 +21,142 @@ msgstr ""
 "Language: pt_PT\n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
-#: templates/help/base.html:34
+#: templates/help/base.html:40
 msgid "Side Nav Menu"
 msgstr "Menu de Navegação Lateral"
 
-#: templates/help/base.html:48 templates/help/base.html:50
+#: templates/help/base.html:54 templates/help/base.html:56
 #: templates/help/introduction.html:6
 msgid "Introduction"
 msgstr "Introdução"
 
-#: templates/help/base.html:53
+#: templates/help/base.html:59
 msgid "Managing files and folders"
 msgstr "Gerenciando arquivos e pastas"
 
-#: templates/help/base.html:55 templates/help/libraries_managing.html:5
+#: templates/help/base.html:61 templates/help/libraries_managing.html:5
 msgid "Managing files with libraries"
 msgstr "Gerenciando arquivos com bibliotecas"
 
-#: templates/help/base.html:56
+#: templates/help/base.html:62
 msgid "Restoring deleted files"
 msgstr "Restaurando arquivos excluídos"
 
-#: templates/help/base.html:57
+#: templates/help/base.html:63
 msgid "Finding old file versions"
 msgstr "Localizando versões antigas de arquivos"
 
-#: templates/help/base.html:58
+#: templates/help/base.html:64
 #: templates/help/library_history_and_snapshots.html:6
 msgid "Library history and snapshots"
 msgstr "Histórico e snapshots da biblioteca"
 
-#: templates/help/base.html:59
+#: templates/help/base.html:65
 msgid "Setting history retention period"
 msgstr "Definindo período de retenção do histórico"
 
-#: templates/help/base.html:60 templates/help/deleting_a_library.html:5
+#: templates/help/base.html:66 templates/help/deleting_a_library.html:5
 msgid "Deleting a library"
 msgstr "Excluindo uma biblioteca"
 
-#: templates/help/base.html:61
+#: templates/help/base.html:67
 #: templates/help/viewing_files_within_web_app.html:5
 msgid "Viewing files within Web App"
 msgstr "Visualizando arquivos no aplicativo web"
 
-#: templates/help/base.html:62 templates/help/full_text_file_search.html:5
+#: templates/help/base.html:68 templates/help/full_text_file_search.html:5
 msgid "Full text file search"
 msgstr "Pesquisa de texto completo em arquivos"
 
-#: templates/help/base.html:65
+#: templates/help/base.html:71
 msgid "Sharing and collaboration"
 msgstr "Compartilhamento e colaboração"
 
-#: templates/help/base.html:67 templates/help/sharing_files_and_folders.html:5
+#: templates/help/base.html:73 templates/help/sharing_files_and_folders.html:5
 msgid "Sharing files and folders"
 msgstr "Compartilhando arquivos e pastas"
 
-#: templates/help/base.html:68 templates/help/groups_managing.html:5
+#: templates/help/base.html:74 templates/help/groups_managing.html:5
 msgid "Managing groups"
 msgstr "Gerenciando grupos"
 
-#: templates/help/base.html:69
+#: templates/help/base.html:75
 msgid "Locking files"
 msgstr "Bloqueando arquivos"
 
-#: templates/help/base.html:70
+#: templates/help/base.html:76
 msgid "Folder permission"
 msgstr "Permissões de pasta"
 
-#: templates/help/base.html:71
+#: templates/help/base.html:77
 msgid "Departments sharing"
 msgstr "Compartilhamento por departamentos"
 
-#: templates/help/base.html:74
+#: templates/help/base.html:80
 msgid "Wiki and knowledge management"
 msgstr "Wiki e gestão de conhecimento"
 
-#: templates/help/base.html:76 templates/help/manage_library_as_wiki.html:5
+#: templates/help/base.html:82 templates/help/manage_library_as_wiki.html:5
 msgid "Managing a library as Wiki"
 msgstr "Gerenciando uma biblioteca como Wiki"
 
-#: templates/help/base.html:79
+#: templates/help/base.html:85
 msgid "Desktop client and syncing"
 msgstr "Cliente desktop e sincronização"
 
-#: templates/help/base.html:81
+#: templates/help/base.html:87
 msgid "Install and sync files"
 msgstr "Instalar e sincronizar arquivos"
 
-#: templates/help/base.html:82
+#: templates/help/base.html:88
 msgid "Syncing existing folders"
 msgstr "Sincronizar pastas existentes"
 
-#: templates/help/base.html:83 templates/help/selective_sync.html:6
+#: templates/help/base.html:89 templates/help/selective_sync.html:6
 msgid "Selectively sync sub-folders"
 msgstr "Sincronizar subpastas seletivamente"
 
-#: templates/help/base.html:84 templates/help/read-only_syncing.html:5
+#: templates/help/base.html:90 templates/help/read-only_syncing.html:5
 msgid "Read-only syncing"
 msgstr "Sincronização somente leitura"
 
-#: templates/help/base.html:85
+#: templates/help/base.html:91
 msgid "Unsync and resync libraries"
 msgstr "Dessincronizar e ressincronizar bibliotecas"
 
-#: templates/help/base.html:86 templates/help/sync_interval.html:6
+#: templates/help/base.html:92 templates/help/sync_interval.html:6
 msgid "Setting sync interval"
 msgstr "Configurar intervaldo de sincronização"
 
-#: templates/help/base.html:87
+#: templates/help/base.html:93
 msgid "Proxy settings"
 msgstr "Configurações de Proxy"
 
-#: templates/help/base.html:88 templates/help/conflicts.html:5
+#: templates/help/base.html:94 templates/help/conflicts.html:5
 msgid "File conflicts"
 msgstr "Conflito de arquivos"
 
-#: templates/help/base.html:89
+#: templates/help/base.html:95
 msgid "Excluding files"
 msgstr "Apagando arquivos"
 
-#: templates/help/base.html:92
+#: templates/help/base.html:98
 msgid "Drive client"
 msgstr "Cliente de unidade virtual"
 
-#: templates/help/base.html:94 templates/help/using_drive_client.html:6
+#: templates/help/base.html:100 templates/help/using_drive_client.html:6
 msgid "Using Seafile drive client"
 msgstr "Usando o cliente de unidade virtual Seafile"
 
-#: templates/help/base.html:95
+#: templates/help/base.html:101
 msgid "Using drive client 2.0 on Windows"
 msgstr "Usando o cliente de unidade virtual 2.0 no Windows"
 
-#: templates/help/base.html:98
+#: templates/help/base.html:104
 msgid "Security and encryption"
 msgstr "Segurança e criptografia"
 
-#: templates/help/base.html:100
+#: templates/help/base.html:106
 msgid "How to use encrypted libraries"
 msgstr "Como utilizar bibliotecas criptografadas"
 

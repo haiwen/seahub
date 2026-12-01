@@ -28,7 +28,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: seahub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-11 09:59+0800\n"
+"POT-Creation-Date: 2026-12-01 15:35+0800\n"
 "PO-Revision-Date: 2015-05-09 05:28+0000\n"
 "Last-Translator: Seafile Info <info@seafile.com>, 2023-2026\n"
 "Language-Team: Chinese (China) (http://app.transifex.com/haiwen/seahub/language/zh_CN/)\n"
@@ -183,8 +183,8 @@ msgstr "重命名"
 #: frontend/src/components/group-members.js:170
 #: frontend/src/components/library-op-menu.js:163
 #: frontend/src/components/search/search-filters/filter-by-date.js:249
-#: frontend/src/components/search/search-filters/user-item.js:20
-#: frontend/src/components/search/search-result-item.js:81
+#: frontend/src/components/search/search-filters/user-item.js:16
+#: frontend/src/components/search/search-result-item.js:82
 #: frontend/src/components/share-link-panel/link-authenticated-emails.js:59
 #: frontend/src/components/share-link-panel/link-authenticated-users.js:66
 #: frontend/src/components/share-link-panel/link-details.js:301
@@ -210,6 +210,7 @@ msgstr "重命名"
 #: frontend/src/features/library-view/toolbar/table-files-toolbar.js:258
 #: frontend/src/features/metadata/components/popover/filter-popover/basic-filters/tags-filter.js:118
 #: frontend/src/features/metadata/components/popover/groupbys-popover/groupbys/groupby-item.js:179
+#: frontend/src/features/metadata/components/popover/options-popover/option/index.js:103
 #: frontend/src/features/metadata/components/popover/sort-popover/index.js:210
 #: frontend/src/features/metadata/metadata-tree-view/view.js:131
 #: frontend/src/features/metadata/views/kanban/boards/board/header/op-menu/index.js:20
@@ -739,8 +740,8 @@ msgstr "没有记录"
 #: frontend/src/components/pdf-viewer.js:427
 #: frontend/src/components/seahub-modal-close/index.js:10
 #: frontend/src/components/seahub-modal-close/index.js:13
-#: frontend/src/components/seahub-modal-header/index.js:11
-#: frontend/src/components/seahub-modal-header/index.js:14
+#: frontend/src/components/seahub-modal-header/index.js:12
+#: frontend/src/components/seahub-modal-header/index.js:15
 #: frontend/src/components/sf-table/searcher/index.js:112
 #: frontend/src/features/library-view/dir-history-view/history-view-toolbar.js:101
 #: frontend/src/features/library-view/dir-trash-view/trash-view-toolbar.js:109
@@ -1006,7 +1007,7 @@ msgstr "1年"
 msgid "Submit"
 msgstr "提交"
 
-#: frontend/src/components/admin/statistics/traffic-table.js:28
+#: frontend/src/components/admin/statistics/traffic-table.js:40
 #: frontend/src/components/dialog/file-access-log/index.js:101
 #: frontend/src/components/dialog/lib-sub-folder-set-user-permission-dialog.js:308
 #: frontend/src/components/dialog/share-to-user/index.js:462
@@ -1029,7 +1030,7 @@ msgstr "提交"
 msgid "User"
 msgstr "用户"
 
-#: frontend/src/components/admin/statistics/traffic-table.js:28
+#: frontend/src/components/admin/statistics/traffic-table.js:40
 #: frontend/src/pages/org-admin/org-logs/org-logs-perm-audit.js:169
 #: frontend/src/pages/org-admin/org-users/org-user-profile.js:177
 #: frontend/src/pages/sys-admin/invitations/invitations.js:188
@@ -1037,27 +1038,27 @@ msgstr "用户"
 msgid "Organization"
 msgstr "团队"
 
-#: frontend/src/components/admin/statistics/traffic-table.js:29
+#: frontend/src/components/admin/statistics/traffic-table.js:41
 msgid "Sync Upload"
 msgstr "同步上传"
 
-#: frontend/src/components/admin/statistics/traffic-table.js:30
+#: frontend/src/components/admin/statistics/traffic-table.js:42
 msgid "Sync Download"
 msgstr "同步下载"
 
-#: frontend/src/components/admin/statistics/traffic-table.js:31
+#: frontend/src/components/admin/statistics/traffic-table.js:43
 msgid "Web Upload"
 msgstr "网页上传"
 
-#: frontend/src/components/admin/statistics/traffic-table.js:32
+#: frontend/src/components/admin/statistics/traffic-table.js:44
 msgid "Web Download"
 msgstr "网页下载"
 
-#: frontend/src/components/admin/statistics/traffic-table.js:33
+#: frontend/src/components/admin/statistics/traffic-table.js:45
 msgid "Share link upload"
 msgstr "共享链接上传"
 
-#: frontend/src/components/admin/statistics/traffic-table.js:34
+#: frontend/src/components/admin/statistics/traffic-table.js:46
 msgid "Share link download"
 msgstr "共享链接下载"
 
@@ -1181,7 +1182,6 @@ msgstr "修改"
 #: frontend/src/features/metadata/components/popover/ocr-result-popover/index.js:172
 #: frontend/src/features/metadata/components/popover/options-popover/confirm-delete-popover/index.js:32
 #: frontend/src/features/tag/components/dialog/edit-tag-dialog/index.js:112
-#: frontend/src/pages/excalidraw-editor/extension/select-image-dialog/index.js:95
 #: frontend/src/pages/org-admin/input-item.js:93
 #: frontend/src/pages/org-admin/org-links/view-link-dialog.js:38
 #: frontend/src/pages/settings/social-login-oauth/index.js:65
@@ -1220,6 +1220,7 @@ msgstr "返回"
 #: frontend/src/components/search/search-filters/filter-by-suffix.js:82
 #: frontend/src/features/library-view/dir-trash-view/file-suffix-filter/index.js:82
 #: frontend/src/features/library-view/dir-trash-view/file-suffix-filter/index.js:83
+#: frontend/src/features/metadata/components/cell-editors/geolocation-editor/search-component.js:227
 #: frontend/src/features/metadata/components/cell-editors/tags-editor/index.js:426
 #: frontend/src/pages/org-admin/libraries/org-trash-repos.js:408
 #: frontend/src/pages/sys-admin/repos/trash-repos.js:418
@@ -1239,8 +1240,10 @@ msgstr "亮色模式"
 #: frontend/src/components/customize-select/index.js:119
 #: frontend/src/components/user-item/index.js:57
 #: frontend/src/features/metadata/components/cell-editors/collaborator-editor/delete-collaborator/index.js:33
+#: frontend/src/features/metadata/components/cell-editors/multiple-select-editor/delete-options/index.js:41
 #: frontend/src/features/metadata/components/cell-editors/tags-editor/delete-tags/index.js:28
 #: frontend/src/features/metadata/components/cell-editors/tags-editor/delete-tags/index.js:29
+#: frontend/src/features/metadata/components/dialog/peoples-dialog/people.js:25
 #: frontend/src/pages/sys-admin/groups/group-members.js:183
 #: frontend/src/pages/sys-admin/groups/group-members.js:194
 #: frontend/src/pages/sys-admin/links/share-links.js:160
@@ -1263,7 +1266,6 @@ msgstr "删除"
 #: frontend/src/features/metadata/components/popover/filter-popover/advanced-filters/filter-item/index.js:610
 #: frontend/src/features/metadata/components/popover/groupbys-popover/groupbys/groupby-item.js:194
 #: frontend/src/features/metadata/components/popover/sort-popover/index.js:224
-#: frontend/src/pages/excalidraw-editor/extension/select-image-dialog/local-image/index.js:180
 msgid "No results"
 msgstr "没有结果"
 
@@ -1380,7 +1382,7 @@ msgstr "选择一个部门"
 #: frontend/src/components/dialog/edit-repo-commit-labels.js:100
 #: frontend/src/components/dialog/import-confluence-dialog.js:151
 #: frontend/src/components/option-editor/option-editor-container/index.js:33
-#: frontend/src/features/metadata/components/cell-editors/multiple-select-editor/index.js:239
+#: frontend/src/features/metadata/components/cell-editors/multiple-select-editor/index.js:242
 #: frontend/src/features/metadata/components/cell-editors/single-select-editor/index.js:242
 #: frontend/src/features/metadata/components/popover/filter-popover/advanced-filters/filter-item/index.js:365
 #: frontend/src/features/metadata/components/popover/filter-popover/advanced-filters/filter-item/index.js:471
@@ -1600,7 +1602,6 @@ msgstr "删除的目录"
 
 #: frontend/src/components/dialog/common-operation-confirmation-dialog.js:36
 #: frontend/src/components/file-view/comment-widget/comment-delete-popover.js:64
-#: frontend/src/pages/excalidraw-editor/extension/select-image-dialog/index.js:96
 msgid "Confirm"
 msgstr "确认"
 
@@ -1644,11 +1645,11 @@ msgstr "你确定要断开连接吗？"
 #: frontend/src/pages/org-admin/libraries/org-trash-repos.js:270
 #: frontend/src/pages/sys-admin/repos/trash-repos.js:270
 msgid "Restore Library"
-msgstr "还原资料库"
+msgstr "恢复资料库"
 
 #: frontend/src/components/dialog/confirm-restore-repo.js:34
 msgid "Are you sure you want to restore this library?"
-msgstr "确定要还原该资料库？"
+msgstr "确定要恢复该资料库？"
 
 #: frontend/src/components/dialog/confirm-restore-repo.js:38
 #: frontend/src/features/library-view/toolbar/trash-toolbar.js:50
@@ -1668,7 +1669,7 @@ msgstr "确定要还原该资料库？"
 #: frontend/src/repo-snapshot.js:318 frontend/src/repo-snapshot.js:342
 #: frontend/src/repo-snapshot.js:343
 msgid "Restore"
-msgstr "还原"
+msgstr "恢复"
 
 #: frontend/src/components/dialog/confirm-unlink-device.js:40
 #: frontend/src/components/dialog/sysadmin-dialog/sysadmin-unlink-device-dialog.js:37
@@ -1772,7 +1773,7 @@ msgstr "新建目录"
 #: frontend/src/features/metadata/components/popover/options-popover/option/name/index.js:38
 #: frontend/src/features/metadata/utils/validate/view.js:9
 #: frontend/src/features/tag/utils/validate/tag.js:9
-#: frontend/src/utils/utils.js:2062
+#: frontend/src/utils/utils.js:2063
 msgid "Name is required"
 msgstr "名称为必填项"
 
@@ -1905,7 +1906,7 @@ msgstr "出于安全原因，加密资料库的密码不会存储在服务器上
 #: frontend/src/components/dialog/create-repo-dialog.js:255
 #: frontend/src/components/dialog/generate-upload-link.js:312
 #: frontend/src/components/dialog/generate-upload-link.js:396
-#: frontend/src/components/dialog/lib-decrypt-dialog/index.js:68
+#: frontend/src/components/dialog/lib-decrypt-dialog/index.js:65
 #: frontend/src/components/dialog/org-add-user-dialog.js:148
 #: frontend/src/components/dialog/sysadmin-dialog/sysadmin-add-org-dialog.js:110
 #: frontend/src/components/dialog/sysadmin-dialog/sysadmin-add-user-dialog.js:157
@@ -2073,6 +2074,7 @@ msgstr "生成共享链接"
 #: frontend/src/features/metadata/components/detail-editor/long-text-editor/index.js:46
 #: frontend/src/features/metadata/components/metadata-details/location/index.js:250
 #: frontend/src/features/metadata/components/metadata-details/location/index.js:267
+#: frontend/src/features/metadata/components/popover/options-popover/option/color/index.js:51
 #: frontend/src/pages/sdoc-revision/index.js:121
 #: frontend/src/pages/settings/user-avatar-form/index.js:97
 #: frontend/src/pages/sys-admin/users/users-content.js:510
@@ -2161,6 +2163,7 @@ msgstr "搜索结果"
 #: frontend/src/components/sf-table/table-main/records-header/select-all.js:94
 #: frontend/src/features/tag/views/tag-files/list/index.js:98
 #: frontend/src/features/tag/views/tag-files/list/index.js:99
+#: frontend/src/pages/sys-admin/department-integration/work-weixin/work-weixin-department-members-list.js:61
 msgid "Select all"
 msgstr "选择全部"
 
@@ -2342,8 +2345,8 @@ msgid "Update"
 msgstr "更新"
 
 #: frontend/src/components/dialog/generate-upload-link.js:369
-#: frontend/src/components/dir-chat/chat-input/index.js:128
-#: frontend/src/components/dir-chat/chat-input/index.js:134
+#: frontend/src/components/dir-chat/chat-input/index.js:129
+#: frontend/src/components/dir-chat/chat-input/index.js:135
 #: frontend/src/components/send-link.js:154
 #: frontend/src/components/share-link-panel/link-details.js:289
 msgid "Send"
@@ -2702,7 +2705,7 @@ msgstr "该资料库已加密"
 msgid "The password will be kept in the server for only 1 hour."
 msgstr "密码将在服务器上保存 1 小时。"
 
-#: frontend/src/components/dialog/lib-decrypt-dialog/index.js:66
+#: frontend/src/components/dialog/lib-decrypt-dialog/index.js:67
 #| msgid "Confirm password"
 msgid "Wrong password"
 msgstr "密码错误"
@@ -2782,7 +2785,7 @@ msgstr "查找群组"
 #: frontend/src/features/metadata/views/card/card-items/index.js:155
 #| msgid "items"
 msgid "No items"
-msgstr "没有项目"
+msgstr "没有条目"
 
 #: frontend/src/components/dialog/lib-sub-folder-set-user-permission-dialog.js:328
 #: frontend/src/components/dialog/sysadmin-dialog/sysadmin-add-depart-member-v2-dialog.js:62
@@ -3344,7 +3347,7 @@ msgstr "成功删除了 {number_placeholder} 个共享链接"
 #: frontend/src/pages/app/main-panel/share-admin/upload-links.js:75
 #| msgid "Select all"
 msgid "Unselect items"
-msgstr "取消选择项目"
+msgstr "取消选择条目"
 
 #: frontend/src/components/dialog/repo-share-admin/share-links.js:260
 #: frontend/src/components/share-link-panel/link-list.js:91
@@ -3352,7 +3355,7 @@ msgstr "取消选择项目"
 #: frontend/src/pages/app/main-panel/share-admin/upload-links.js:75
 #| msgid "Select all"
 msgid "Select items"
-msgstr "选择项目"
+msgstr "选择条目"
 
 #: frontend/src/components/dialog/repo-share-admin/share-links.js:266
 #: frontend/src/components/dialog/share-admin-link.js:30
@@ -3507,14 +3510,14 @@ msgstr "导出中..."
 #: frontend/src/components/file-chooser/searcher/index.js:133
 #: frontend/src/components/search/wiki2-global-search.js:299
 #: frontend/src/components/search/wiki2-global-search.js:347
-#: frontend/src/components/search/wiki2-search.js:196
-#: frontend/src/components/search/wiki2-search.js:209
+#: frontend/src/components/search/wiki2-search.js:197
+#: frontend/src/components/search/wiki2-search.js:202
+#: frontend/src/components/search/wiki2-search.js:213
 #: frontend/src/components/sf-table/searcher/index.js:93
 #: frontend/src/components/sf-table/searcher/searcher-input.js:52
 #: frontend/src/features/library-view/dir-history-view/history-view-toolbar.js:82
 #: frontend/src/features/library-view/dir-history-view/history-view-toolbar.js:96
 #: frontend/src/features/library-view/dir-trash-view/trash-view-toolbar.js:90
-#: frontend/src/pages/excalidraw-editor/extension/select-image-dialog/index.js:83
 msgid "Search"
 msgstr "搜索"
 
@@ -3937,9 +3940,9 @@ msgstr "部门未找到"
 #: frontend/src/components/dialog/sysadmin-dialog/sysadmin-move-group-dialog.js:196
 #: frontend/src/components/file-chooser/repo-list-wrapper.js:69
 #: frontend/src/components/option-editor/tip/index.js:28
-#: frontend/src/components/search/search.js:798
+#: frontend/src/components/search/search.js:799
 #: frontend/src/components/search/wiki2-global-search.js:229
-#: frontend/src/components/search/wiki2-search.js:234
+#: frontend/src/components/search/wiki2-search.js:238
 #: frontend/src/components/user-select/index.js:351
 #: frontend/src/pages/sys-admin/sys-logs/log-selector/log-repo-selector.js:169
 #: frontend/src/pages/sys-admin/sys-logs/log-selector/log-user-selector.js:178
@@ -4179,6 +4182,36 @@ msgstr "正在打包"
 msgid "Updated"
 msgstr "更新于"
 
+#: frontend/src/components/dir-chat/chat-history/customize-definition/more-definition/index.js:99
+#: frontend/src/components/paginator/index.js:88
+#: frontend/src/components/paginator/index.js:89
+#: frontend/src/components/wiki-card-view/wiki-icon-selector/index.js:143
+#: frontend/src/components/wiki-card-view/wiki-icon-selector/index.js:174
+#: frontend/src/pages/org-admin/org-groups/org-groups.js:205
+#: frontend/src/pages/org-admin/org-links/index.js:125
+#: frontend/src/pages/org-admin/org-logs/org-logs-file-audit.js:121
+#: frontend/src/pages/org-admin/org-logs/org-logs-file-transfer.js:88
+#: frontend/src/pages/org-admin/org-logs/org-logs-file-update.js:136
+#: frontend/src/pages/org-admin/org-logs/org-logs-group-member-audit.js:86
+#: frontend/src/pages/org-admin/org-logs/org-logs-perm-audit.js:101
+#: frontend/src/pages/org-admin/org-users/org-users-list.js:81
+msgid "Previous"
+msgstr "前一页"
+
+#: frontend/src/components/dir-chat/chat-history/customize-definition/more-definition/index.js:112
+#: frontend/src/components/paginator/index.js:97
+#: frontend/src/components/paginator/index.js:98
+#: frontend/src/pages/org-admin/org-groups/org-groups.js:207
+#: frontend/src/pages/org-admin/org-links/index.js:127
+#: frontend/src/pages/org-admin/org-logs/org-logs-file-audit.js:123
+#: frontend/src/pages/org-admin/org-logs/org-logs-file-transfer.js:90
+#: frontend/src/pages/org-admin/org-logs/org-logs-file-update.js:138
+#: frontend/src/pages/org-admin/org-logs/org-logs-group-member-audit.js:88
+#: frontend/src/pages/org-admin/org-logs/org-logs-perm-audit.js:103
+#: frontend/src/pages/org-admin/org-users/org-users-list.js:83
+msgid "Next"
+msgstr "下一页"
+
 #: frontend/src/components/dir-chat/chat-history/customize-link/index.js:89
 #: frontend/src/components/dir-chat/chat-history/customize-link/index.js:90
 #| msgid "New files"
@@ -4218,7 +4251,6 @@ msgstr "切换细节"
 #: frontend/src/features/metadata/components/metadata-details/index.js:63
 #: frontend/src/features/metadata/components/metadata-details/location/index.js:263
 #: frontend/src/features/metadata/views/gallery/content.js:161
-#: frontend/src/pages/excalidraw-editor/extension/select-image-dialog/local-image/index.js:144
 msgid "Empty"
 msgstr "暂无"
 
@@ -4320,7 +4352,7 @@ msgstr "搜索结果"
 msgid "Observation"
 msgstr "观察"
 
-#: frontend/src/components/dir-chat/chat-input/index.js:103
+#: frontend/src/components/dir-chat/chat-input/index.js:104
 msgid "Ask anything about your files"
 msgstr "关于你的文件，想问点什么？"
 
@@ -4386,6 +4418,7 @@ msgstr "打开文件"
 
 #: frontend/src/components/dir-chat/documents/index.js:152
 #: frontend/src/features/metadata/views/kanban/boards/board/header/index.js:63
+#: frontend/src/pages/wiki/index-md-viewer/nav-item.js:88
 #| msgid "Collapse all"
 msgid "Collapse"
 msgstr "折叠"
@@ -4393,6 +4426,7 @@ msgstr "折叠"
 #: frontend/src/components/dir-chat/documents/index.js:152
 #: frontend/src/components/sf-table/table-main/records/record/actions-cell/index.js:102
 #: frontend/src/features/metadata/views/kanban/boards/board/header/index.js:63
+#: frontend/src/pages/wiki/index-md-viewer/nav-item.js:88
 #| msgid "Expand all"
 msgid "Expand"
 msgstr "展开"
@@ -4495,6 +4529,7 @@ msgid "Files"
 msgstr "文件"
 
 #: frontend/src/components/dirent-detail/dirent-details/file-details/collapse/index.js:26
+#: frontend/src/components/sf-table/table-main/records/group-body/group-container/group-header-left.js:36
 #: frontend/src/components/sf-table/table-main/records/record/cell/index.js:192
 #: frontend/src/components/shared-dir-tree-view/tree-node-view.js:151
 #: frontend/src/features/library-view/tree-section/index.js:91
@@ -4509,6 +4544,7 @@ msgstr "折叠"
 
 #: frontend/src/components/dirent-detail/dirent-details/file-details/collapse/index.js:26
 #: frontend/src/components/file-view/file-view.js:308
+#: frontend/src/components/sf-table/table-main/records/group-body/group-container/group-header-left.js:36
 #: frontend/src/components/sf-table/table-main/records/record/cell/index.js:192
 #: frontend/src/components/shared-dir-tree-view/tree-node-view.js:151
 #: frontend/src/features/library-view/tree-section/index.js:91
@@ -4634,12 +4670,12 @@ msgstr "已成功解锁 {name}。"
 #: frontend/src/components/dirent-operation-menu/dirent-operations.js:114
 #| msgid "Successfully deleted {name} and {n} other items"
 msgid "Successfully locked {name} and {n} other item(s)."
-msgstr "已成功锁定 {name} 和 {n} 个其他项目。"
+msgstr "已成功锁定 {name} 和 {n} 个其他条目。"
 
 #: frontend/src/components/dirent-operation-menu/dirent-operations.js:115
 #| msgid "Successfully deleted {name} and {n} other items"
 msgid "Successfully unlocked {name} and {n} other item(s)."
-msgstr "已成功解锁 {name} 和 {n} 个其他项目。"
+msgstr "已成功解锁 {name} 和 {n} 个其他条目。"
 
 #: frontend/src/components/dirent-operation-menu/dirent-operations.js:166
 #| msgid "Successfully unstarred {library_name_placeholder}."
@@ -4668,10 +4704,10 @@ msgstr "已成功转换 {name_placeholder}"
 
 #: frontend/src/components/file-chooser/index.js:308
 #: frontend/src/components/file-chooser/repo-list-wrapper.js:44
-#: frontend/src/components/search/search.js:809
+#: frontend/src/components/search/search.js:810
 #: frontend/src/components/search/wiki-search.js:194
 #: frontend/src/components/search/wiki2-global-search.js:235
-#: frontend/src/components/search/wiki2-search.js:240
+#: frontend/src/components/search/wiki2-search.js:244
 msgid "No results matching"
 msgstr "没有匹配的结果"
 
@@ -4682,8 +4718,8 @@ msgstr "没有匹配的结果"
 #: frontend/src/components/search/search.js:1235
 #: frontend/src/components/search/wiki2-global-search.js:314
 #: frontend/src/components/search/wiki2-global-search.js:316
-#: frontend/src/components/search/wiki2-search.js:223
-#: frontend/src/components/search/wiki2-search.js:225
+#: frontend/src/components/search/wiki2-search.js:227
+#: frontend/src/components/search/wiki2-search.js:229
 #| msgid "Clear Trash"
 msgid "Clear search"
 msgstr "清空搜索"
@@ -4765,7 +4801,7 @@ msgstr "剩余"
 #: frontend/src/components/file-view/file-toolbar.js:289
 #: frontend/src/components/shared-link-file-uploader/upload-list-item.js:97
 #: frontend/src/components/shared-link-file-uploader/upload-list-item.js:123
-#: frontend/src/pages/excalidraw-editor/editor/tip-message.js:140
+#: frontend/src/pages/excalidraw-editor/editor/tip-message.js:147
 #: frontend/src/pages/markdown-editor/header-toolbar/header-toolbar.js:194
 #: frontend/src/pages/markdown-editor/header-toolbar/header-toolbar.js:252
 #: frontend/src/pages/upload-link/upload-list-item.js:97
@@ -5019,6 +5055,7 @@ msgstr "返回"
 #: frontend/src/components/shared-repo-list-view/shared-repo-list-item.js:302
 #: frontend/src/components/shared-repo-list-view/shared-repo-list-item.js:561
 #: frontend/src/features/library-view/dir-list-view/dirent-list-item/index.js:762
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:29
 #: frontend/src/pages/app/main-panel/shared-libs/item.js:173
 #: frontend/src/pages/app/main-panel/shared-libs/item.js:320
 #: frontend/src/utils/text-translation.js:178
@@ -5373,34 +5410,6 @@ msgstr "增加标签"
 msgid "{number_placeholder} / Page"
 msgstr "{number_placeholder} / 页"
 
-#: frontend/src/components/paginator/index.js:88
-#: frontend/src/components/paginator/index.js:89
-#: frontend/src/components/wiki-card-view/wiki-icon-selector/index.js:143
-#: frontend/src/components/wiki-card-view/wiki-icon-selector/index.js:174
-#: frontend/src/pages/org-admin/org-groups/org-groups.js:205
-#: frontend/src/pages/org-admin/org-links/index.js:125
-#: frontend/src/pages/org-admin/org-logs/org-logs-file-audit.js:121
-#: frontend/src/pages/org-admin/org-logs/org-logs-file-transfer.js:88
-#: frontend/src/pages/org-admin/org-logs/org-logs-file-update.js:136
-#: frontend/src/pages/org-admin/org-logs/org-logs-group-member-audit.js:86
-#: frontend/src/pages/org-admin/org-logs/org-logs-perm-audit.js:101
-#: frontend/src/pages/org-admin/org-users/org-users-list.js:81
-msgid "Previous"
-msgstr "前一页"
-
-#: frontend/src/components/paginator/index.js:97
-#: frontend/src/components/paginator/index.js:98
-#: frontend/src/pages/org-admin/org-groups/org-groups.js:207
-#: frontend/src/pages/org-admin/org-links/index.js:127
-#: frontend/src/pages/org-admin/org-logs/org-logs-file-audit.js:123
-#: frontend/src/pages/org-admin/org-logs/org-logs-file-transfer.js:90
-#: frontend/src/pages/org-admin/org-logs/org-logs-file-update.js:138
-#: frontend/src/pages/org-admin/org-logs/org-logs-group-member-audit.js:88
-#: frontend/src/pages/org-admin/org-logs/org-logs-perm-audit.js:103
-#: frontend/src/pages/org-admin/org-users/org-users-list.js:83
-msgid "Next"
-msgstr "下一页"
-
 #: frontend/src/components/pdf-viewer.js:21
 msgid "Thumbnail"
 msgstr "缩略图"
@@ -5682,7 +5691,7 @@ msgid "Page not found"
 msgstr "页面不存在"
 
 #: frontend/src/components/search/wiki2-global-search.js:241
-#: frontend/src/components/search/wiki2-search.js:246
+#: frontend/src/components/search/wiki2-search.js:250
 #| msgid "Wikis"
 msgid "Wiki pages"
 msgstr "知识库页面"
@@ -6015,7 +6024,7 @@ msgstr "精度"
 msgid "Add column"
 msgstr "增加列"
 
-#: frontend/src/components/sf-table/table-main/records/group-body/group-container/group-header-left.js:44
+#: frontend/src/components/sf-table/table-main/records/group-body/group-container/group-header-left.js:46
 msgid "Count"
 msgstr "数量"
 
@@ -6775,17 +6784,15 @@ msgstr "已恢复 {n} 项"
 #: frontend/src/repo-folder-trash.js:344 frontend/src/repo-snapshot.js:280
 #| msgid "Restored file"
 msgid "Restored 1 item"
-msgstr "已恢复1个项目"
+msgstr "已恢复1个条目"
 
 #: frontend/src/features/library-view/dir-trash-view/index.js:367
-#| msgid "Restored file"
 msgid "Restore items"
-msgstr "恢复项目"
+msgstr "恢复条目"
 
 #: frontend/src/features/library-view/dir-trash-view/no-permission-view.js:7
-#| msgid "You do not have permission"
-msgid "You do not have permission to access Trash."
-msgstr "你没有权限访问回收站。"
+msgid "You do not have permission to access trash."
+msgstr "你没有访问回收站的权限。"
 
 #: frontend/src/features/library-view/dir-trash-view/utils.js:14
 #: frontend/src/features/library-view/dir-trash-view/utils.js:15
@@ -6796,7 +6803,7 @@ msgstr "文件名"
 #: frontend/src/features/library-view/dirent-detail/multi-selection-details/index.js:205
 #| msgid "xxx cells selected"
 msgid "{xxx} items have been selected"
-msgstr "{xxx} 个项目已经被选中"
+msgstr "{xxx} 个条目已经被选中"
 
 #: frontend/src/features/library-view/dirent-detail/multi-selection-details/index.js:209
 #| msgid "Loading"
@@ -6860,7 +6867,6 @@ msgstr "路径已复制到剪贴板"
 
 #: frontend/src/features/library-view/toolbar/dir-operation-toolbar.js:200
 #: frontend/src/translate.js:47
-#| msgid "Copy"
 msgid "Copy path"
 msgstr "复制路径"
 
@@ -6941,17 +6947,17 @@ msgstr "未找到结果"
 msgid "Please enter the address"
 msgstr "请输入地址"
 
-#: frontend/src/features/metadata/components/cell-editors/geolocation-editor/search-component.js:260
+#: frontend/src/features/metadata/components/cell-editors/geolocation-editor/search-component.js:261
 #| msgid "Saving..."
 msgid "Searching..."
 msgstr "搜索中..."
 
-#: frontend/src/features/metadata/components/cell-editors/multiple-select-editor/index.js:239
+#: frontend/src/features/metadata/components/cell-editors/multiple-select-editor/index.js:242
 #: frontend/src/features/metadata/components/cell-editors/single-select-editor/index.js:242
 msgid "No option"
 msgstr "没有选项"
 
-#: frontend/src/features/metadata/components/cell-editors/multiple-select-editor/index.js:278
+#: frontend/src/features/metadata/components/cell-editors/multiple-select-editor/index.js:281
 #: frontend/src/features/metadata/components/popover/filter-popover/advanced-filters/filter-item/index.js:364
 #: frontend/src/features/metadata/components/popover/filter-popover/advanced-filters/filter-item/index.js:470
 #: frontend/src/features/metadata/components/popover/options-popover/index.js:218
@@ -7358,11 +7364,65 @@ msgstr "自定义属性"
 msgid "Accurate to minute"
 msgstr "精确到分钟"
 
-#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:59
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:16
+#| msgid "Change"
+msgid "Orange"
+msgstr "橙"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:17
+#| msgid "Member"
+msgid "Amber"
+msgstr "琥珀色"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:18
+msgid "Pink"
+msgstr "粉色"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:19
+msgid "Magenta"
+msgstr "品红色"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:20
+msgid "Purple"
+msgstr "紫"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:21
+msgid "Green"
+msgstr "绿"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:22
+msgid "Cyan"
+msgstr "青色"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:23
+msgid "Teal"
+msgstr "蓝绿色"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:24
+msgid "Blue"
+msgstr "蓝"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:25
+msgid "Gray"
+msgstr "灰色"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:30
+msgid "Like"
+msgstr "爱心"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:31
+msgid "Praise"
+msgstr "点赞"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:32
+msgid "Flag"
+msgstr "旗帜"
+
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:122
 msgid "Style"
 msgstr "样式"
 
-#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:98
+#: frontend/src/features/metadata/components/popover/column-popover/data/rate-data/index.js:166
 msgid "Max"
 msgstr "最大值"
 
@@ -7376,7 +7436,7 @@ msgid "Name cannot contain dots"
 msgstr "名称不能包含点"
 
 #: frontend/src/features/metadata/components/popover/column-popover/utils.js:17
-#: frontend/src/utils/utils.js:2072
+#: frontend/src/utils/utils.js:2073
 msgid "Name cannot contain backtick"
 msgstr "名称不能包含反引号"
 
@@ -7426,7 +7486,7 @@ msgstr "选择协作人"
 msgid ""
 "If there are multiple items in the cell, a random one will be chosen and be "
 "compared with the filter value."
-msgstr "如果单元格中有多个项目，将选择一个随机项目并将其与筛选值进行比较。"
+msgstr "如果单元格中有多个条目，将选择一个随机条目并将其与筛选值进行比较。"
 
 #: frontend/src/features/metadata/components/popover/filter-popover/advanced-filters/filter-item/index.js:561
 #: frontend/src/features/metadata/components/popover/filter-popover/basic-filters/tags-filter.js:67
@@ -7940,7 +8000,7 @@ msgstr "人脸检测失败"
 #: frontend/src/features/metadata/hooks/metadata-view.js:242
 #: frontend/src/features/metadata/views/face-recognition/person-photos/index.js:100
 msgid "Successfully deleted {name} and {n} other items"
-msgstr "已成功删除 {name}  和 {n} 个其他项目"
+msgstr "已成功删除 {name}  和 {n} 个其他条目"
 
 #: frontend/src/features/metadata/hooks/metadata-view.js:243
 #: frontend/src/features/metadata/views/face-recognition/person-photos/index.js:101
@@ -8011,7 +8071,7 @@ msgstr "移动文件失败"
 #: frontend/src/features/metadata/store/server-operator.js:109
 #| msgid "Failed to modify filter"
 msgid "Failed to move {n} items"
-msgstr "移动 {n} 个项目失败"
+msgstr "移动 {n} 个条目失败"
 
 #: frontend/src/features/metadata/store/server-operator.js:123
 #| msgid "Failed to duplicate page"
@@ -8026,7 +8086,7 @@ msgstr "复制文件失败"
 #: frontend/src/features/metadata/store/server-operator.js:135
 #| msgid "Failed to copy %(name)s"
 msgid "Failed to copy {n} items"
-msgstr "复制 {n} 个项目失败"
+msgstr "复制 {n} 个条目失败"
 
 #: frontend/src/features/metadata/store/server-operator.js:136
 #| msgid "Failed to modify filter"
@@ -8185,14 +8245,14 @@ msgstr "名称必须是字符串"
 #: frontend/src/features/metadata/utils/validate/view.js:12
 #: frontend/src/features/tag/utils/validate/tag.js:12
 #: frontend/src/pages/wiki2/wiki-nav/add-new-page-dialog/index.js:58
-#: frontend/src/utils/utils.js:2067
+#: frontend/src/utils/utils.js:2068
 msgid "Name cannot contain slash"
 msgstr "名称不能包含斜杠"
 
 #: frontend/src/features/metadata/utils/validate/view.js:15
 #: frontend/src/features/tag/utils/validate/tag.js:15
 #: frontend/src/pages/wiki2/wiki-nav/add-new-page-dialog/index.js:62
-#: frontend/src/utils/utils.js:2077
+#: frontend/src/utils/utils.js:2078
 msgid "Name cannot contain backslash"
 msgstr "名称不能包含反斜杠"
 
@@ -8230,7 +8290,7 @@ msgstr "人像识别中..."
 
 #: frontend/src/features/metadata/views/face-recognition/peoples/people/index.js:101
 msgid "items"
-msgstr "个项目"
+msgstr "个条目"
 
 #: frontend/src/features/metadata/views/face-recognition/person-photos/index.js:153
 #| msgid "Convert to sdoc"
@@ -8369,7 +8429,7 @@ msgstr "导出标签失败"
 #: frontend/src/features/tag/store/server-operator.js:159
 #| msgid "Failed to restore {name}"
 msgid "Failed to restore tags"
-msgstr "还原标签失败"
+msgstr "恢复标签失败"
 
 #: frontend/src/features/tag/views/all-tags/tags-table/all-tags-sort-setter.js:16
 #| msgid "By name ascending"
@@ -8496,12 +8556,12 @@ msgstr "清空回收站"
 #: frontend/src/pages/app/main-panel/files-activities/activity-item.js:79
 #| msgid "Removed all items from trash."
 msgid "Removed all items from trash"
-msgstr "已从回收站中删除所有项目"
+msgstr "已从回收站中删除所有条目"
 
 #: frontend/src/pages/app/main-panel/files-activities/activity-item.js:81
 #| msgid "Removed items older than {n} days from trash."
 msgid "Removed items older than {n} days from trash"
-msgstr "已从回收站中删除超过 {n} 天的项目"
+msgstr "已从回收站中删除超过 {n} 天的条目"
 
 #: frontend/src/pages/app/main-panel/files-activities/activity-item.js:101
 #| msgid "{file} and {n} other files"
@@ -8784,7 +8844,7 @@ msgstr "删除 {name} 失败"
 #: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1858
 #| msgid "Successfully deleted {name} and {n} other items"
 msgid "Successfully moved {name} and {n} other items"
-msgstr "成功移动了 {name} 和 {n} 个其他项目"
+msgstr "成功移动了 {name} 和 {n} 个其他条目"
 
 #: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1862
 msgid "Successfully moved {name}."
@@ -8797,7 +8857,7 @@ msgstr "移动 {name} 失败。"
 #: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1948
 #| msgid "Successfully deleted {name} and {n} other items"
 msgid "Successfully copied {name} and {n} other items"
-msgstr "成功复制了 {name} 和 {n} 个其他项目"
+msgstr "成功复制了 {name} 和 {n} 个其他条目"
 
 #: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1952
 #: frontend/src/pages/sdoc-file-history/side-panel.js:137
@@ -9196,15 +9256,10 @@ msgstr "收起侧边栏"
 msgid "Your name"
 msgstr "你的名字"
 
-#: frontend/src/pages/excalidraw-editor/editor/index.js:203
+#: frontend/src/pages/excalidraw-editor/editor/index.js:200
 msgid ""
 "The uploaded image has not been saved yet. Please close this page later."
 msgstr "上传的图片尚未保存。请稍后关闭此页面。"
-
-#: frontend/src/pages/excalidraw-editor/extension/select-image-dialog/index.js:72
-#| msgid "Select Image"
-msgid "Select image"
-msgstr "选择图片"
 
 #: frontend/src/pages/file-history-old/history-item.js:52
 msgid "(current version)"
@@ -10422,57 +10477,77 @@ msgid "Migrate User"
 msgstr "迁移用户"
 
 #: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:106
+#| msgid "Activated Users"
+msgid "Activate User"
+msgstr "激活用户"
+
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:107
+#| msgid "Activated Users"
+msgid "Deactivate User"
+msgstr "停用用户"
+
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:108
 #| msgid "Add group"
 msgid "Add User to Group"
 msgstr "增加用户到群组"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:107
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:109
 #| msgid "Delete Group"
 msgid "Delete User from Group"
 msgstr "从群组中删除用户"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:135
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:137
 msgid "Created library {library_name} with {owner} as its owner"
 msgstr "创建资料库 {library_name} 并把资料库拥有者设为 {owner}"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:145
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:147
 msgid "Deleted library {library_name}"
 msgstr "删除资料库 {library_name}"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:150
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:152
 msgid "Transferred library {library_name} from {user_from} to {user_to}"
 msgstr "已把资料库 {library_name} 从 {user_from} 转让给 {user_to}"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:161
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:163
 msgid "Created group {group_name}"
 msgstr "已创建群组 {group_name}"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:166
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:168
 msgid "Transferred group {group_name} from {user_from} to {user_to}"
 msgstr "已把群组 {group_name} 从 {user_from} 转让给 {user_to}"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:173
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:175
 msgid "Deleted group {group_name}"
 msgstr "已删除群组 {group_name}"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:178
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:180
 msgid "Added user {user}"
 msgstr "已添加用户 {user}"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:183
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:185
 msgid "Deleted user {user}"
 msgstr "已删除用户 {user}"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:188
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:190
 msgid "User migrate from {user_from} to {user_to}"
 msgstr "用户从 {user_from} 迁移到 {user_to}"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:194
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:196
+#| msgid "Added user {user}"
+msgid "Activated user {user}"
+msgstr "已激活用户 {user}"
+
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:201
+#| msgid "Deleted user {user}"
+msgid "Deactivated user {user}"
+msgstr "停用用户 {user}"
+
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:206
 #| msgid "Added user {user}"
 msgid "Added user {user} to group {group}"
 msgstr "用户 {user} 已经添加到群组 {group}"
 
-#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:200
+#: frontend/src/pages/sys-admin/admin-logs/operation-logs.js:212
 #| msgid "Deleted user {user}"
 msgid "Deleted user {user} from group {group}"
 msgstr "用户 {user} 已经从群组 {group} 中删除"
@@ -10481,6 +10556,11 @@ msgstr "用户 {user} 已经从群组 {group} 中删除"
 #: frontend/src/pages/sys-admin/department-integration/work-weixin/work-weixin-departments-tree-node.js:139
 msgid "No sub-departments"
 msgstr "没有子部门"
+
+#: frontend/src/pages/sys-admin/department-integration/work-weixin/work-weixin-department-members-list.js:39
+#| msgid "Delete Member"
+msgid "Select member"
+msgstr "选择成员"
 
 #: frontend/src/pages/sys-admin/file-scan-records/index.js:31
 msgid "Path"
@@ -11706,7 +11786,7 @@ msgstr "你还没有任何上传外链"
 
 #: frontend/src/translate.js:6
 msgid "You don't have any favorite items yet"
-msgstr "你还没有任何星标项目"
+msgstr "你还没有任何星标条目"
 
 #: frontend/src/translate.js:8
 msgid "Import Users"
@@ -11824,27 +11904,22 @@ msgid ""
 msgstr "没有资料库被直接共享给你。一个资料库可以以完全的或受限的权限被共享。如果你需要访问其他用户拥有的一个资料库，你可以要求这个用户把这个资料库共享给你。"
 
 #: frontend/src/translate.js:35
-#| msgid "Group not found"
 msgid "Group info"
 msgstr "群组信息"
 
 #: frontend/src/translate.js:36
-#| msgid "Change cover"
 msgid "Change view type"
 msgstr "更改视图类型"
 
 #: frontend/src/translate.js:38
-#| msgid "No users"
 msgid "No user shares"
 msgstr "没有用户共享"
 
 #: frontend/src/translate.js:39
-#| msgid "No groups"
 msgid "No group shares"
 msgstr "没有群组共享"
 
 #: frontend/src/translate.js:40
-#| msgid "{user} restored folder {folderName} in library {libraryName}."
 msgid "Face recognition is done for library {libraryName}."
 msgstr "资料库 {libraryName} 的人脸识别已完成。"
 
@@ -11873,17 +11948,14 @@ msgid "Grid view"
 msgstr "网格视图"
 
 #: frontend/src/translate.js:49
-#| msgid "Open via Client"
 msgid "Open with OnlyOffice"
 msgstr "使用 OnlyOffice 打开"
 
 #: frontend/src/translate.js:50
-#| msgid "Open via Client"
 msgid "Open with client"
 msgstr "使用客户端打开"
 
 #: frontend/src/translate.js:51
-#| msgid "Add permission"
 msgid "Add page below"
 msgstr "在下方增加页面"
 
@@ -11900,9 +11972,12 @@ msgid "Sort ascending"
 msgstr "升序排序"
 
 #: frontend/src/translate.js:56
-#| msgid "Images"
 msgid "Pages"
 msgstr "页面"
+
+#: frontend/src/translate.js:57
+msgid "Restore item"
+msgstr "恢复条目"
 
 #: frontend/src/utils/permission-denied-tip.js:6
 msgid ""
@@ -11911,7 +11986,6 @@ msgid ""
 msgstr "权限错误。请尝试 {placeholder-left}重新登录。{placeholder-right}"
 
 #: frontend/src/utils/text-translation.js:80
-#| msgid "Open file"
 msgid "Open with"
 msgstr "打开方式"
 
@@ -11922,12 +11996,10 @@ msgid "Default"
 msgstr "默认"
 
 #: frontend/src/utils/text-translation.js:90
-#| msgid "Desktop"
 msgid "Desktop client"
 msgstr "桌面客户端"
 
 #: frontend/src/utils/text-translation.js:94
-#| msgid "Only files"
 msgid "OnlyOffice"
 msgstr "OnlyOffice"
 
@@ -12182,7 +12254,7 @@ msgstr "移动 %(name)s 和其他 %(amount)s 项条目失败。"
 msgid "Failed to move %(name)s."
 msgstr "移动 %(name)s 项条目失败。"
 
-#: frontend/src/utils/utils.js:2082
+#: frontend/src/utils/utils.js:2083
 msgid "Name cannot be double dots"
 msgstr "名称不能是两个点"
 
@@ -12190,6 +12262,9 @@ msgstr "名称不能是两个点"
 #| msgid "Save"
 msgid "Save as"
 msgstr "另存为"
+
+#~ msgid "Select image"
+#~ msgstr "Select Image"
 
 #~ msgid "Share To"
 #~ msgstr "Share To"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: seahub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-11 09:59+0800\n"
+"POT-Creation-Date: 2026-12-01 15:29+0800\n"
 "PO-Revision-Date: 2013-10-25 07:03+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Persian (Iran) (http://app.transifex.com/haiwen/seahub/language/fa_IR/)\n"
@@ -38,8 +38,8 @@ msgid ""
 msgstr "ورود ناموفق: پاسخ نامناسب از سرویس ADFS/SAML. لطفاً به مدیر سازمان (شرکت) خود گزارش دهید."
 
 #: seahub/adfs_auth/views.py:123 seahub/adfs_auth/views.py:139
-#: seahub/api2/endpoints/admin/users.py:784
-#: seahub/api2/endpoints/admin/users.py:1290 seahub/base/accounts.py:1246
+#: seahub/api2/endpoints/admin/users.py:788
+#: seahub/api2/endpoints/admin/users.py:1294 seahub/base/accounts.py:1246
 #: seahub/forms.py:30 seahub/institutions/api_views.py:202
 msgid "The number of users exceeds the limit."
 msgstr "تعداد کاربران از حد مجاز فراتر رفته است."
@@ -112,8 +112,8 @@ msgid "Login id can't be empty"
 msgstr "شناسه ورود نمی‌تواند خالی باشد"
 
 #: seahub/api2/endpoints/admin/account.py:228
-#: seahub/api2/endpoints/admin/users.py:869
-#: seahub/api2/endpoints/admin/users.py:1318
+#: seahub/api2/endpoints/admin/users.py:873
+#: seahub/api2/endpoints/admin/users.py:1322
 #, python-format
 msgid "Login id %s already exists."
 msgstr "شناسه ورود %s قبلاً وجود دارد."
@@ -127,17 +127,17 @@ msgid "Space quota can't be empty"
 msgstr "سهمیه فضای ذخیره‌سازی نمی‌تواند خالی باشد"
 
 #: seahub/api2/endpoints/admin/account.py:257
-#: seahub/api2/endpoints/admin/users.py:1366
 #: seahub/api2/endpoints/admin/users.py:1370
-#: seahub/api2/endpoints/admin/users.py:1383
+#: seahub/api2/endpoints/admin/users.py:1374
 #: seahub/api2/endpoints/admin/users.py:1387
+#: seahub/api2/endpoints/admin/users.py:1391
 #: seahub/institutions/api_views.py:174
 msgid "Must be an integer that is greater than or equal to 0."
 msgstr "باید یک عدد صحیح بزرگتر یا مساوی 0 باشد."
 
 #: seahub/api2/endpoints/admin/account.py:316
-#: seahub/api2/endpoints/admin/users.py:1398
-#: seahub/api2/endpoints/admin/users.py:1514 seahub/auth/forms.py:166
+#: seahub/api2/endpoints/admin/users.py:1402
+#: seahub/api2/endpoints/admin/users.py:1531 seahub/auth/forms.py:166
 #: seahub/organizations/api/admin/user_set_password.py:55
 #: seahub/views/sysadmin.py:581
 msgid "Unable to reset password."
@@ -225,8 +225,8 @@ msgstr "تیم شما {org.org_name} غیرفعال شده است"
 
 #: seahub/api2/endpoints/admin/share_links.py:225
 #: seahub/api2/endpoints/repo_share_links.py:155
-#: seahub/api2/endpoints/share_links.py:602
-#: seahub/api2/endpoints/share_links.py:826
+#: seahub/api2/endpoints/share_links.py:603
+#: seahub/api2/endpoints/share_links.py:831
 msgid "There is an associated published library."
 msgstr "یک کتابخانه منتشر شده مرتبط وجود دارد."
 
@@ -363,91 +363,91 @@ msgstr "مصرف فضا"
 msgid "Space Quota"
 msgstr "سهمیه فضا"
 
-#: seahub/api2/endpoints/admin/users.py:645
-#: seahub/api2/endpoints/admin/users.py:682
+#: seahub/api2/endpoints/admin/users.py:649
+#: seahub/api2/endpoints/admin/users.py:686
 #: seahub/organizations/api/admin/users.py:158
 msgid "There are more than 500 users, and sort is not offered."
 msgstr "بیش از 500 کاربر وجود دارد و مرتب‌سازی ارائه نمی‌شود."
 
-#: seahub/api2/endpoints/admin/users.py:883
+#: seahub/api2/endpoints/admin/users.py:887
 #, python-format
 msgid "Successfully added user %(user)s."
 msgstr "کاربر %(user)s با موفقیت اضافه شد."
 
-#: seahub/api2/endpoints/admin/users.py:887
+#: seahub/api2/endpoints/admin/users.py:891
 #: seahub/api2/endpoints/admin/users_batch.py:392 seahub/views/sysadmin.py:632
 #, python-format
 msgid "You are invited to join %s"
 msgstr "شما دعوت شده‌اید به %s بپیوندید"
 
-#: seahub/api2/endpoints/admin/users.py:891
+#: seahub/api2/endpoints/admin/users.py:895
 #, python-format
 msgid "Successfully added user %(user)s. An email notification has been sent."
 msgstr "کاربر %(user)s با موفقیت اضافه شد. یک اعلان ایمیل ارسال شده است."
 
-#: seahub/api2/endpoints/admin/users.py:894
+#: seahub/api2/endpoints/admin/users.py:898
 #, python-format
 msgid ""
 "Successfully added user %(user)s. But email notification can not be sent, "
 "because Email service is not properly configured."
 msgstr "کاربر %(user)s با موفقیت اضافه شد. اما اعلان ایمیل قابل ارسال نیست، زیرا سرویس ایمیل به درستی پیکربندی نشده است."
 
-#: seahub/api2/endpoints/admin/users.py:1429
+#: seahub/api2/endpoints/admin/users.py:1446
 msgid "Edit succeeded"
 msgstr "ویرایش موفقیت‌آمیز بود"
 
-#: seahub/api2/endpoints/admin/users.py:1435 seahub/views/sysadmin.py:529
+#: seahub/api2/endpoints/admin/users.py:1452 seahub/views/sysadmin.py:529
 #, python-format
 msgid "Your account on %s is activated"
 msgstr "حساب شما در %s فعال شده است"
 
-#: seahub/api2/endpoints/admin/users.py:1442
+#: seahub/api2/endpoints/admin/users.py:1459
 msgid "Edit succeeded, an email has been sent."
 msgstr "ویرایش موفقیت‌آمیز بود، یک ایمیل ارسال شده است."
 
-#: seahub/api2/endpoints/admin/users.py:1446
+#: seahub/api2/endpoints/admin/users.py:1463
 msgid ""
 "Edit succeeded, but failed to send email, please check your email "
 "configuration."
 msgstr "ویرایش موفقیت‌آمیز بود، اما ارسال ایمیل ناموفق بود، لطفاً پیکربندی ایمیل خود را بررسی کنید."
 
-#: seahub/api2/endpoints/admin/users.py:1532 seahub/auth/forms.py:194
+#: seahub/api2/endpoints/admin/users.py:1549 seahub/auth/forms.py:194
 #: seahub/organizations/api/admin/user_set_password.py:80
 #, python-format
 msgid "Reset Password on %s"
 msgstr "بازنشانی رمز عبور در %s"
 
-#: seahub/api2/endpoints/admin/users.py:1536
+#: seahub/api2/endpoints/admin/users.py:1553
 #: seahub/organizations/api/admin/user_set_password.py:84
 #, python-brace-format
 msgid "A password reset link has been sent to {contact_email}."
 msgstr "لینک بازنشانی رمز عبور به {contact_email} ارسال شد."
 
-#: seahub/api2/endpoints/admin/users.py:1554 seahub/views/sysadmin.py:570
+#: seahub/api2/endpoints/admin/users.py:1571 seahub/views/sysadmin.py:570
 #, python-format
 msgid "Password has been reset on %s"
 msgstr "رمز عبور در %s بازنشانی شده است"
 
-#: seahub/api2/endpoints/admin/users.py:1556
+#: seahub/api2/endpoints/admin/users.py:1573
 #, python-format
 msgid "Successfully reset password, an email has been sent to %(user)s."
 msgstr "رمز عبور با موفقیت بازنشانی شد، ایمیلی به %(user)s ارسال شده است."
 
-#: seahub/api2/endpoints/admin/users.py:1560 seahub/views/sysadmin.py:604
+#: seahub/api2/endpoints/admin/users.py:1577 seahub/views/sysadmin.py:604
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s, but failed to send email to "
 "%(user)s, please check your email configuration."
 msgstr "رمز عبور با موفقیت به %(passwd)s تغییر یافت، اما ارسال ایمیل به %(user)s با شکست مواجه شد. لطفا تنظیمات ایمیل خود را بررسی کنید."
 
-#: seahub/api2/endpoints/admin/users.py:1563
+#: seahub/api2/endpoints/admin/users.py:1580
 #: seahub/organizations/api/admin/user_set_password.py:94
 #: seahub/views/sysadmin.py:608
 #, python-format
 msgid "Successfully reset password to %(passwd)s for user %(user)s."
 msgstr "رمز عبور با موفقیت به %(passwd)s برای کاربر %(user)s بازنشانی شد."
 
-#: seahub/api2/endpoints/admin/users.py:1566 seahub/views/sysadmin.py:611
+#: seahub/api2/endpoints/admin/users.py:1583 seahub/views/sysadmin.py:611
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s for user %(user)s. But email "
@@ -473,13 +473,13 @@ msgstr "فایل ویروسی یافت نشد."
 #: seahub/api2/endpoints/repo_share_invitations.py:213
 #: seahub/api2/endpoints/send_upload_link_email.py:126
 #: seahub/api2/endpoints/send_upload_link_email.py:145
-#: seahub/api2/endpoints/share_links.py:615
+#: seahub/api2/endpoints/share_links.py:616
 #: seahub/api2/endpoints/subscription.py:52
 #: seahub/api2/endpoints/subscription.py:92
 #: seahub/api2/endpoints/subscription.py:129
 #: seahub/api2/endpoints/upload_links.py:335
 #: seahub/api2/endpoints/wiki2.py:519 seahub/api2/endpoints/wiki2.py:547
-#: seahub/api2/endpoints/wiki_pages.py:142 seahub/api2/views.py:4155
+#: seahub/api2/endpoints/wiki_pages.py:143 seahub/api2/views.py:4155
 #: seahub/notifications/models.py:628 seahub/notifications/models.py:669
 #: seahub/notifications/models.py:711 seahub/notifications/models.py:762
 #: seahub/notifications/models.py:818 seahub/notifications/models.py:845
@@ -488,11 +488,10 @@ msgstr "فایل ویروسی یافت نشد."
 #: seahub/notifications/models.py:958 seahub/notifications/models.py:984
 #: seahub/notifications/models.py:1008 seahub/notifications/models.py:1025
 #: seahub/notifications/models.py:1042 seahub/notifications/models.py:1071
-#: seahub/seadoc/apis.py:2941 seahub/share/views.py:230
+#: seahub/seadoc/apis.py:2969 seahub/share/views.py:186
 #: seahub/subscription/views.py:90 seahub/utils/__init__.py:176
 #: seahub/views/__init__.py:843 seahub/views/ajax.py:398
 #: seahub/views/ajax.py:402 seahub/views/sysadmin.py:187
-#: seahub/wiki/views.py:215 seahub/wiki/views.py:222 seahub/wiki/views.py:231
 msgid "Internal Server Error"
 msgstr "خطای داخلی سرور"
 
@@ -516,8 +515,8 @@ msgstr "مسیر مقصد نامعتبر است"
 #: seahub/api2/views.py:2107 seahub/api2/views.py:2151
 #: seahub/api2/views.py:2197 seahub/api2/views.py:2246
 #: seahub/api2/views.py:2713 seahub/api2/views.py:2821
-#: seahub/seadoc/apis.py:471 seahub/seadoc/apis.py:598
-#: seahub/seadoc/apis.py:692 seahub/seadoc/apis.py:3304
+#: seahub/seadoc/apis.py:477 seahub/seadoc/apis.py:619
+#: seahub/seadoc/apis.py:720 seahub/seadoc/apis.py:3332
 msgid "Out of quota."
 msgstr "خارج از سهمیه (Quota)."
 
@@ -558,32 +557,31 @@ msgstr "کاربر %s یافت نشد."
 msgid "Library can not be shared with owner"
 msgstr ""
 
-#: seahub/api2/endpoints/file.py:204 seahub/api2/endpoints/upload_links.py:540
+#: seahub/api2/endpoints/file.py:204 seahub/api2/endpoints/upload_links.py:547
 #: seahub/api2/endpoints/via_repo_token.py:966
-#: seahub/api2/endpoints/wiki2.py:657 seahub/api2/endpoints/wikis.py:128
-#: seahub/api2/views.py:2053 seahub/seadoc/apis.py:3311
+#: seahub/api2/endpoints/wiki2.py:657 seahub/api2/views.py:2053
+#: seahub/seadoc/apis.py:3339
 msgid "The number of files in library exceeds the limit"
 msgstr "تعداد فایل‌های موجود در کتابخانه از حد مجاز فراتر رفته است"
 
 #: seahub/api2/endpoints/file.py:310
 #: seahub/api2/endpoints/file_participants.py:113
 #: seahub/api2/endpoints/file_tag.py:203 seahub/api2/endpoints/file_tag.py:216
-#: seahub/api2/endpoints/share_links.py:595
+#: seahub/api2/endpoints/share_links.py:596
 #: seahub/api2/endpoints/subscription.py:36
 #: seahub/api2/endpoints/subscription.py:72
 #: seahub/api2/endpoints/subscription.py:112
 #: seahub/api2/endpoints/upload_links.py:322
-#: seahub/api2/endpoints/wiki2.py:1719 seahub/api2/endpoints/wikis.py:108
-#: seahub/api2/endpoints/wikis.py:203 seahub/profile/forms.py:24
-#: seahub/profile/views.py:289 seahub/seadoc/apis.py:2925
-#: seahub/seadoc/views.py:37 seahub/seadoc/views.py:91
-#: seahub/seadoc/views.py:174 seahub/seadoc/views.py:223
-#: seahub/subscription/views.py:27 seahub/subscription/views.py:43
-#: seahub/thumbnail/views.py:54 seahub/thumbnail/views.py:124
-#: seahub/views/__init__.py:646 seahub/views/ajax.py:83
-#: seahub/views/ajax.py:113 seahub/views/ajax.py:119 seahub/views/sso.py:259
-#: seahub/views/sysadmin.py:138 seahub/views/sysadmin.py:154
-#: seahub/views/sysadmin.py:183
+#: seahub/api2/endpoints/wiki2.py:1719 seahub/api2/endpoints/wikis.py:132
+#: seahub/profile/forms.py:24 seahub/profile/views.py:289
+#: seahub/seadoc/apis.py:2953 seahub/seadoc/views.py:37
+#: seahub/seadoc/views.py:91 seahub/seadoc/views.py:174
+#: seahub/seadoc/views.py:223 seahub/subscription/views.py:27
+#: seahub/subscription/views.py:43 seahub/thumbnail/views.py:54
+#: seahub/thumbnail/views.py:124 seahub/views/__init__.py:646
+#: seahub/views/ajax.py:83 seahub/views/ajax.py:113 seahub/views/ajax.py:119
+#: seahub/views/sso.py:259 seahub/views/sysadmin.py:138
+#: seahub/views/sysadmin.py:154 seahub/views/sysadmin.py:183
 msgid "Permission denied."
 msgstr "دسترسی رد شد."
 
@@ -603,11 +601,11 @@ msgstr ""
 msgid "File is not locked."
 msgstr "فایل قفل نیست."
 
-#: seahub/api2/endpoints/file.py:803 seahub/api2/endpoints/share_links.py:908
+#: seahub/api2/endpoints/file.py:803 seahub/api2/endpoints/share_links.py:913
 msgid "You can not refresh this file's lock."
 msgstr "شما نمی‌توانید قفل این فایل را تازه‌سازی کنید."
 
-#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2932
+#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2960
 msgid "The participant already exists."
 msgstr "شرکت‌کننده از قبل وجود دارد."
 
@@ -644,7 +642,7 @@ msgid "User %s is an organization user."
 msgstr "کاربر %s یک کاربر سازمانی است."
 
 #: seahub/api2/endpoints/group_members.py:438 seahub/group/error_msg.py:17
-#: seahub/group/error_msg.py:23 seahub/views/file.py:579
+#: seahub/group/error_msg.py:23 seahub/views/file.py:581
 msgid "Group does not exist"
 msgstr "گروه وجود ندارد"
 
@@ -710,27 +708,27 @@ msgstr "ارسال ایمیل ناموفق بود، سرویس ایمیل به �
 
 #: seahub/api2/endpoints/multi_share_links.py:121
 #: seahub/api2/endpoints/multi_share_links.py:380
-#: seahub/api2/endpoints/share_links.py:357
+#: seahub/api2/endpoints/share_links.py:358
 #: seahub/api2/endpoints/upload_links.py:171
 msgid "Password is required."
 msgstr "رمز عبور الزامی است."
 
 #: seahub/api2/endpoints/multi_share_links.py:126
-#: seahub/api2/endpoints/share_links.py:363
+#: seahub/api2/endpoints/share_links.py:364
 #: seahub/api2/endpoints/upload_links.py:177
 #: seahub/api2/endpoints/webdav_secret.py:60
 msgid "Password is too short."
 msgstr "رمز عبور بسیار کوتاه است."
 
 #: seahub/api2/endpoints/multi_share_links.py:130
-#: seahub/api2/endpoints/share_links.py:367
+#: seahub/api2/endpoints/share_links.py:368
 #: seahub/api2/endpoints/upload_links.py:181
 #: seahub/api2/endpoints/webdav_secret.py:64
 msgid "Password is too weak."
 msgstr "رمز عبور بسیار ضعیف است."
 
 #: seahub/api2/endpoints/multi_share_links.py:134
-#: seahub/api2/endpoints/share_links.py:371
+#: seahub/api2/endpoints/share_links.py:372
 #: seahub/api2/endpoints/upload_links.py:185
 #: seahub/api2/endpoints/webdav_secret.py:52
 msgid ""
@@ -740,46 +738,46 @@ msgstr "رمز عبور فقط می‌تواند شامل اعداد، حروف 
 
 #: seahub/api2/endpoints/multi_share_links.py:157
 #: seahub/api2/endpoints/multi_share_links.py:403
-#: seahub/api2/endpoints/share_links.py:394
-#: seahub/api2/endpoints/share_links.py:739
+#: seahub/api2/endpoints/share_links.py:395
+#: seahub/api2/endpoints/share_links.py:744
 #: seahub/api2/endpoints/upload_links.py:208
-#: seahub/api2/endpoints/upload_links.py:397 seahub/api2/views.py:3715
+#: seahub/api2/endpoints/upload_links.py:404 seahub/api2/views.py:3715
 #, python-format
 msgid "Expire days should be greater or equal to %s"
 msgstr "تعداد روزهای انقضا باید بزرگتر یا مساوی %s باشد"
 
 #: seahub/api2/endpoints/multi_share_links.py:162
 #: seahub/api2/endpoints/multi_share_links.py:409
-#: seahub/api2/endpoints/share_links.py:400
-#: seahub/api2/endpoints/share_links.py:745
+#: seahub/api2/endpoints/share_links.py:401
+#: seahub/api2/endpoints/share_links.py:750
 #: seahub/api2/endpoints/upload_links.py:214
-#: seahub/api2/endpoints/upload_links.py:403 seahub/api2/views.py:3721
+#: seahub/api2/endpoints/upload_links.py:410 seahub/api2/views.py:3721
 #, python-format
 msgid "Expire days should be less than or equal to %s"
 msgstr "تعداد روزهای انقضا باید کوچکتر یا مساوی %s باشد"
 
 #: seahub/api2/endpoints/multi_share_links.py:182
 #: seahub/api2/endpoints/multi_share_links.py:431
-#: seahub/api2/endpoints/share_links.py:422
-#: seahub/api2/endpoints/share_links.py:769
+#: seahub/api2/endpoints/share_links.py:423
+#: seahub/api2/endpoints/share_links.py:774
 #: seahub/api2/endpoints/upload_links.py:236
-#: seahub/api2/endpoints/upload_links.py:427
+#: seahub/api2/endpoints/upload_links.py:434
 #, python-format
 msgid "Expiration time should be later than %s."
 msgstr "زمان انقضا باید دیرتر از %s باشد."
 
 #: seahub/api2/endpoints/multi_share_links.py:191
 #: seahub/api2/endpoints/multi_share_links.py:440
-#: seahub/api2/endpoints/share_links.py:431
-#: seahub/api2/endpoints/share_links.py:778
+#: seahub/api2/endpoints/share_links.py:432
+#: seahub/api2/endpoints/share_links.py:783
 #: seahub/api2/endpoints/upload_links.py:245
-#: seahub/api2/endpoints/upload_links.py:436
+#: seahub/api2/endpoints/upload_links.py:443
 #, python-format
 msgid "Expiration time should be earlier than %s."
 msgstr "زمان انقضا باید زودتر از %s باشد."
 
 #: seahub/api2/endpoints/query_copy_move_progress.py:47
-#: seahub/seadoc/apis.py:745
+#: seahub/seadoc/apis.py:773
 #: seahub/templates/remote_user/create_unknown_user_false.html:4
 #: seahub/templates/remote_user/error.html:4
 msgid "Error"
@@ -818,21 +816,21 @@ msgstr "خطا در رمزگشایی کتابخانه"
 msgid "Wrong old password"
 msgstr "رمز عبور قدیمی اشتباه است"
 
-#: seahub/api2/endpoints/repos_batch.py:1308
-#: seahub/api2/endpoints/repos_batch.py:1567
-#: seahub/api2/endpoints/repos_batch.py:1659
-#: seahub/api2/endpoints/repos_batch.py:1740
+#: seahub/api2/endpoints/repos_batch.py:1312
+#: seahub/api2/endpoints/repos_batch.py:1575
+#: seahub/api2/endpoints/repos_batch.py:1667
+#: seahub/api2/endpoints/repos_batch.py:1748
 #, python-format
 msgid "File %s is locked."
 msgstr "فایل %s قفل شده است."
 
-#: seahub/api2/endpoints/repos_batch.py:1318
-#: seahub/api2/endpoints/repos_batch.py:1577
+#: seahub/api2/endpoints/repos_batch.py:1322
+#: seahub/api2/endpoints/repos_batch.py:1585
 #, python-format
 msgid "Can't move folder %s, please check its permission."
 msgstr "پوشه %s قابل انتقال نیست، لطفا دسترسی‌های آن را بررسی کنید."
 
-#: seahub/api2/endpoints/repos_batch.py:1667
+#: seahub/api2/endpoints/repos_batch.py:1675
 #, python-format
 msgid "Can't delete folder %s, please check its permission."
 msgstr "پوشه %s قابل حذف نیست، لطفا دسترسی‌های آن را بررسی کنید."
@@ -896,8 +894,8 @@ msgstr "ایمیل %s از قبل وجود دارد."
 msgid "Email %s is invalid."
 msgstr "ایمیل %s نامعتبر است."
 
-#: seahub/api2/endpoints/share_links.py:500
-#: seahub/api2/endpoints/share_links.py:509
+#: seahub/api2/endpoints/share_links.py:501
+#: seahub/api2/endpoints/share_links.py:510
 #, python-format
 msgid "Share link %s already exists."
 msgstr "لینک اشتراک %s از قبل وجود دارد."
@@ -955,7 +953,7 @@ msgid "Length of WebDAV password should be less than 30."
 msgstr "طول رمز عبور WebDAV باید کمتر از ۳۰ کاراکتر باشد."
 
 #: seahub/api2/endpoints/wiki2.py:260 seahub/api2/endpoints/wiki2.py:1734
-#: seahub/api2/endpoints/wikis.py:212
+#: seahub/api2/endpoints/wikis.py:141
 msgid "Name can only contain letters, numbers, blank, hyphen or underscore."
 msgstr "نام فقط می‌تواند شامل حروف، اعداد، فاصله، خط تیره یا خط زیر باشد."
 
@@ -971,18 +969,18 @@ msgstr "بخش سفارشی URL باید بین ۵ تا ۳۰ کاراکتر با
 msgid "This custom domain is already in use and cannot be used for your wiki"
 msgstr "این دامنه سفارشی در حال استفاده است و برای ویکی شما قابل استفاده نیست"
 
-#: seahub/api2/endpoints/wikis.py:115 seahub/api2/endpoints/wikis.py:219
-#, python-format
-msgid "%s is taken by others, please try another name."
-msgstr "%s توسط دیگران گرفته شده است، لطفا نام دیگری انتخاب کنید."
-
-#: seahub/api2/endpoints/wikis.py:199
+#: seahub/api2/endpoints/wikis.py:128
 msgid "Wiki not found."
 msgstr "ویکی یافت نشد."
 
-#: seahub/api2/endpoints/wikis.py:208
+#: seahub/api2/endpoints/wikis.py:137
 msgid "Name is required."
 msgstr "نام الزامی است."
+
+#: seahub/api2/endpoints/wikis.py:148
+#, python-format
+msgid "%s is taken by others, please try another name."
+msgstr "%s توسط دیگران گرفته شده است، لطفا نام دیگری انتخاب کنید."
 
 #: seahub/api2/utils.py:340
 msgid "A share link for you"
@@ -1006,7 +1004,8 @@ msgstr "ایمیل یا نام کاربری"
 #: seahub/base/accounts.py:1234
 #: seahub/invitations/templates/invitations/token_view.html:15
 #: seahub/organizations/templates/organizations/org_register.html:49
-#: seahub/share/views.py:224 seahub/templates/decrypt_repo_form.html:10
+#: seahub/share/views.py:180 seahub/templates/decrypt_repo_form.html:56
+#: seahub/templates/decrypt_repo_form.html:57
 #: seahub/templates/registration/login.html:52
 #: seahub/templates/registration/password_set_form.html:18
 #: seahub/templates/registration/registration_form.html:34
@@ -1501,7 +1500,7 @@ msgstr "توضیحات بسیار طولانی است (حداکثر ۱۰۰ کا�
 msgid "Name %s is not valid"
 msgstr "نام %s معتبر نیست"
 
-#: seahub/forms.py:97 seahub/share/views.py:200 seahub/views/ajax.py:305
+#: seahub/forms.py:97 seahub/share/views.py:156 seahub/views/ajax.py:305
 #: seahub/views/ajax.py:309 seahub/views/ajax.py:313 seahub/views/ajax.py:324
 #: seahub/views/ajax.py:444
 msgid "Argument missing"
@@ -1625,14 +1624,13 @@ msgstr "با تشکر از استفاده از سایت ما!"
 msgid "The %(site_name)s team"
 msgstr "تیم %(site_name)s"
 
-#: seahub/group/views.py:110 seahub/share/views.py:137
-#: seahub/views/__init__.py:471 seahub/views/ajax.py:378
-#: seahub/views/ajax.py:424 seahub/views/file.py:1319
-#: seahub/views/file.py:1347 seahub/views/file.py:1633
-#: seahub/views/file.py:1673 seahub/views/file.py:2120
-#: seahub/views/file.py:2126 seahub/views/repo.py:115 seahub/views/repo.py:172
-#: seahub/views/repo.py:230 seahub/views/repo.py:258 seahub/views/repo.py:287
-#: seahub/views/repo.py:384
+#: seahub/group/views.py:110 seahub/views/__init__.py:471
+#: seahub/views/ajax.py:378 seahub/views/ajax.py:424 seahub/views/file.py:1321
+#: seahub/views/file.py:1349 seahub/views/file.py:1639
+#: seahub/views/file.py:1679 seahub/views/file.py:2120
+#: seahub/views/file.py:2138 seahub/views/file.py:2144
+#: seahub/views/repo.py:115 seahub/views/repo.py:172 seahub/views/repo.py:230
+#: seahub/views/repo.py:258 seahub/views/repo.py:287 seahub/views/repo.py:384
 msgid "Permission denied"
 msgstr "دسترسی رد شد"
 
@@ -1778,12 +1776,12 @@ msgstr "تایید رمز عبور"
 #: seahub/options/templates/options/set_user_options.html:14
 #: seahub/organizations/templates/organizations/org_register.html:65
 #: seahub/share/templates/share/share_link_email_audit.html:54
-#: seahub/templates/decrypt_repo_form.html:13
+#: seahub/templates/decrypt_repo_form.html:59
 #: seahub/templates/registration/password_change_form.html:38
 #: seahub/templates/registration/password_reset_confirm.html:31
 #: seahub/templates/registration/password_reset_form.html:64
 #: seahub/templates/registration/password_set_form.html:35
-#: seahub/templates/share_access_validation.html:29
+#: seahub/templates/share_access_validation.html:27
 msgid "Submit"
 msgstr "ارسال"
 
@@ -2361,8 +2359,8 @@ msgstr "تعداد کاربران از حد مجاز فراتر رفته است"
 msgid "User {email} already exists."
 msgstr "کاربر {email} از قبل وجود دارد."
 
-#: seahub/organizations/forms.py:41 seahub/share/views.py:354
-#: seahub/share/views.py:367
+#: seahub/organizations/forms.py:41 seahub/share/views.py:310
+#: seahub/share/views.py:323
 msgid "Email address is not valid"
 msgstr "آدرس ایمیل معتبر نیست"
 
@@ -2535,11 +2533,11 @@ msgstr "لینک منقضی شده است."
 msgid "The number of share link exceeds the limit."
 msgstr "تعداد لینک‌های اشتراک از حد مجاز فراتر رفته است."
 
-#: seahub/share/models.py:127
+#: seahub/share/models.py:137
 msgid "Password can't be empty"
 msgstr "رمز عبور نمی‌تواند خالی باشد"
 
-#: seahub/share/models.py:134
+#: seahub/share/models.py:144
 msgid "Please enter a correct password."
 msgstr "لطفا رمز عبور صحیح را وارد کنید."
 
@@ -2591,77 +2589,69 @@ msgstr "ارسال مجدد"
 msgid "A verification code has been sent to the email address."
 msgstr "یک کد تایید به آدرس ایمیل ارسال شد."
 
-#: seahub/share/views.py:133
-msgid "Please choose a folder."
-msgstr "لطفا یک پوشه انتخاب کنید."
-
-#: seahub/share/views.py:157
-msgid "Successfully saved."
-msgstr "با موفقیت ذخیره شد."
-
-#: seahub/share/views.py:187
+#: seahub/share/views.py:143
 msgid "Preview and download"
 msgstr "پیش‌نمایش و دانلود"
 
-#: seahub/share/views.py:188
+#: seahub/share/views.py:144
 msgid "Preview only"
 msgstr "فقط پیش‌نمایش"
 
-#: seahub/share/views.py:189
+#: seahub/share/views.py:145
 msgid "Download and upload"
 msgstr "دانلود و آپلود"
 
-#: seahub/share/views.py:190
+#: seahub/share/views.py:146
 msgid "Edit on cloud and download"
 msgstr "ویرایش در فضای ابری و دانلود"
 
-#: seahub/share/views.py:191
+#: seahub/share/views.py:147
 msgid "Edit on cloud only"
 msgstr "فقط ویرایش در فضای ابری"
 
-#: seahub/share/views.py:223
+#: seahub/share/views.py:179
 msgid "Share Link"
 msgstr "لینک اشتراک"
 
-#: seahub/share/views.py:223 seahub/views/sysadmin.py:736
+#: seahub/share/views.py:179 seahub/views/sysadmin.py:736
 msgid "Creator"
 msgstr "ایجاد کننده"
 
-#: seahub/share/views.py:224
+#: seahub/share/views.py:180
 msgid "Permission"
 msgstr "دسترسی"
 
-#: seahub/share/views.py:224
+#: seahub/share/views.py:180
 msgid "Expiration"
 msgstr "انقضا"
 
-#: seahub/share/views.py:254 seahub/thumbnail/views.py:43
+#: seahub/share/views.py:210 seahub/thumbnail/views.py:43
 #: seahub/thumbnail/views.py:119 seahub/views/ajax.py:140
 #: seahub/views/ajax.py:415
 msgid "Library does not exist."
 msgstr "کتابخانه وجود ندارد."
 
-#: seahub/share/views.py:258 seahub/views/ajax.py:383
+#: seahub/share/views.py:214 seahub/views/ajax.py:383
 msgid "Folder does not exist."
 msgstr "پوشه وجود ندارد."
 
-#: seahub/share/views.py:306
+#: seahub/share/views.py:262
 msgid "Only the owner of the library has permission to share it."
 msgstr "فقط مالک کتابخانه اجازه اشتراک‌گذاری آن را دارد."
 
-#: seahub/share/views.py:344
+#: seahub/share/views.py:300
 msgid "Please check the email(s) you entered"
 msgstr "لطفا ایمیل(های) وارد شده را بررسی کنید"
 
-#: seahub/share/views.py:360
+#: seahub/share/views.py:316
 msgid "Share link is not found"
 msgstr "لینک اشتراک‌گذاری یافت نشد"
 
-#: seahub/share/views.py:375
+#: seahub/share/views.py:331
 msgid "Verification code"
 msgstr "کد تأیید"
 
-#: seahub/share/views.py:386
+#: seahub/share/views.py:342
 msgid "Failed to send a verification code, please try again later."
 msgstr "ارسال کد تأیید ناموفق بود، لطفاً بعداً دوباره تلاش کنید."
 
@@ -2678,10 +2668,6 @@ msgstr "فایل، همکاری، تیم، سازمان"
 #: seahub/templates/wiki/wiki_publish_ssr.html:52
 msgid "Close"
 msgstr "بستن"
-
-#: seahub/templates/base.html:47
-msgid "Language"
-msgstr "زبان"
 
 #: seahub/templates/choose_register.html:9
 msgid "Create a personal account"
@@ -2703,14 +2689,18 @@ msgstr "تأیید ورود کلاینت"
 msgid "Do you want to login to your client?"
 msgstr "آیا می‌خواهید به کلاینت خود وارد شوید؟"
 
-#: seahub/templates/decrypt_repo_form.html:7
-msgid ""
-"This library is encrypted. Please input the password if you want to browse "
-"it online. And the password will be kept on the server for only 1 hour."
-msgstr "این کتابخانه رمزگذاری شده است. اگر می‌خواهید آن را به صورت آنلاین مرور کنید، لطفاً رمز عبور را وارد کنید. و رمز عبور فقط به مدت 1 ساعت در سرور نگهداری می‌شود."
+#: seahub/templates/decrypt_repo_form.html:54
+#| msgid "This library has not been decrypted."
+msgid "This library is password protected"
+msgstr "این کتابخانه با رمز عبور محافظت شده است"
 
-#: seahub/templates/decrypt_repo_form.html:26
-#: seahub/templates/share_access_validation.html:40
+#: seahub/templates/decrypt_repo_form.html:55
+#| msgid "es will be decrypted in the server before being sent to you."
+msgid "The password will be kept in the server for only 1 hour."
+msgstr "رمز عبور تنها به مدت ۱ ساعت در سرور نگهداری می‌شود."
+
+#: seahub/templates/decrypt_repo_form.html:75
+#: seahub/templates/share_access_validation.html:38
 msgid "Please enter the password."
 msgstr "لطفاً رمز عبور را وارد کنید."
 
@@ -3280,6 +3270,15 @@ msgstr ""
 msgid "Last modified by"
 msgstr "آخرین تغییر توسط"
 
+#: seahub/templates/wiki/wiki_deprecated.html:8
+msgid "Old Wiki is no longer supported"
+msgstr ""
+
+#: seahub/templates/wiki/wiki_deprecated.html:9
+msgid ""
+"This is an old version of Wiki. Content rendering is no longer supported."
+msgstr ""
+
 #: seahub/templates/wiki/wiki_publish_ssr.html:45
 #| msgid "Wiki not found."
 msgid "Wiki navigation"
@@ -3523,10 +3522,10 @@ msgstr "شناسه مخزن اشتباه است"
 msgid "Bad upload link token."
 msgstr "توکن لینک آپلود نامعتبر است."
 
-#: seahub/views/ajax.py:335 seahub/views/file.py:573 seahub/views/file.py:605
-#: seahub/views/file.py:1339 seahub/views/file.py:1667
-#: seahub/views/file.py:2273 seahub/views/file.py:2278
-#: seahub/views/file.py:2285
+#: seahub/views/ajax.py:335 seahub/views/file.py:575 seahub/views/file.py:607
+#: seahub/views/file.py:1341 seahub/views/file.py:1673
+#: seahub/views/file.py:2282 seahub/views/file.py:2287
+#: seahub/views/file.py:2294
 msgid "File does not exist"
 msgstr "فایل وجود ندارد"
 
@@ -3538,80 +3537,80 @@ msgstr "شناسه مخزن در لینک آپلود نامعتبر است."
 msgid "No conflict in the merge."
 msgstr "هیچ تضادی در ادغام وجود ندارد."
 
-#: seahub/views/file.py:239
+#: seahub/views/file.py:241
 msgid "HTTPError: failed to open file online"
 msgstr "HTTPError: باز کردن فایل به صورت آنلاین ناموفق بود"
 
-#: seahub/views/file.py:243
+#: seahub/views/file.py:245
 msgid "URLError: failed to open file online"
 msgstr "URLError: باز کردن فایل به صورت آنلاین ناموفق بود"
 
-#: seahub/views/file.py:250
+#: seahub/views/file.py:252
 msgid "The encoding you chose is not proper."
 msgstr "رمزگذاری که انتخاب کرده‌اید مناسب نیست."
 
-#: seahub/views/file.py:267 seahub/views/file.py:270
+#: seahub/views/file.py:269 seahub/views/file.py:272
 msgid "Unknown file encoding"
 msgstr "رمزگذاری فایل ناشناخته است"
 
-#: seahub/views/file.py:398 seahub/views/file.py:416 seahub/views/file.py:849
+#: seahub/views/file.py:400 seahub/views/file.py:418 seahub/views/file.py:851
 msgid "The library is encrypted, can not open file online."
 msgstr "کتابخانه رمزگذاری شده است، نمی‌توان فایل را به صورت آنلاین باز کرد."
 
-#: seahub/views/file.py:400 seahub/views/file.py:853 seahub/views/file.py:981
-#: seahub/views/file.py:1026
+#: seahub/views/file.py:402 seahub/views/file.py:855 seahub/views/file.py:983
+#: seahub/views/file.py:1028
 #, python-format
 msgid "File size surpasses %s, can not be opened online."
 msgstr "اندازه فایل از %s فراتر رفته است، نمی‌توان به صورت آنلاین باز کرد."
 
-#: seahub/views/file.py:498 seahub/views/file.py:503 seahub/views/file.py:517
-#: seahub/views/file.py:560 seahub/views/file.py:582 seahub/views/file.py:587
-#: seahub/views/file.py:641 seahub/views/file.py:1190
-#: seahub/views/file.py:1216 seahub/views/file.py:1246
-#: seahub/views/file.py:1395 seahub/views/file.py:1709
-#: seahub/views/file.py:2237
+#: seahub/views/file.py:500 seahub/views/file.py:505 seahub/views/file.py:519
+#: seahub/views/file.py:562 seahub/views/file.py:584 seahub/views/file.py:589
+#: seahub/views/file.py:643 seahub/views/file.py:1192
+#: seahub/views/file.py:1218 seahub/views/file.py:1248
+#: seahub/views/file.py:1397 seahub/views/file.py:1715
+#: seahub/views/file.py:2246
 msgid "Unable to view file"
 msgstr "قادر به مشاهده فایل نیست"
 
-#: seahub/views/file.py:881 seahub/views/file.py:1138
-#: seahub/views/file.py:1506 seahub/views/file.py:1774
+#: seahub/views/file.py:883 seahub/views/file.py:1140
+#: seahub/views/file.py:1514 seahub/views/file.py:1784
 msgid "Error when prepare Office Online file preview page."
 msgstr "خطا هنگام آماده‌سازی صفحه پیش‌نمایش فایل Office Online."
 
-#: seahub/views/file.py:916 seahub/views/file.py:1154
-#: seahub/views/file.py:1527 seahub/views/file.py:1791
+#: seahub/views/file.py:918 seahub/views/file.py:1156
+#: seahub/views/file.py:1535 seahub/views/file.py:1801
 msgid "Error when prepare OnlyOffice file preview page."
 msgstr "خطا هنگام آماده‌سازی صفحه پیش‌نمایش فایل OnlyOffice."
 
-#: seahub/views/file.py:1282
+#: seahub/views/file.py:1284
 msgid "Unable to download file, invalid file path"
 msgstr "قادر به دانلود فایل نیست، مسیر فایل نامعتبر است"
 
-#: seahub/views/file.py:1291
+#: seahub/views/file.py:1293
 msgid "Unable to download file, wrong file path"
 msgstr "قادر به دانلود فایل نیست، مسیر فایل اشتباه است"
 
-#: seahub/views/file.py:1298
+#: seahub/views/file.py:1300
 msgid "Unable to download file."
 msgstr "قادر به دانلود فایل نیست."
 
-#: seahub/views/file.py:1474 seahub/views/file.py:1556
-#: seahub/views/file.py:1752 seahub/views/file.py:1845
+#: seahub/views/file.py:1482 seahub/views/file.py:1563
+#: seahub/views/file.py:1762 seahub/views/file.py:1855
 #: seahub/views/repo.py:325
 #, python-format
 msgid "Share link for %s."
 msgstr "لینک اشتراک‌گذاری برای %s."
 
-#: seahub/views/file.py:1994 seahub/views/file.py:1999
+#: seahub/views/file.py:2004 seahub/views/file.py:2009
 msgid "Unable to download file"
 msgstr "قادر به دانلود فایل نیست"
 
-#: seahub/views/file.py:2259
+#: seahub/views/file.py:2268
 #| msgid "Wiki not found."
 msgid "revision not found"
 msgstr "نسخه یافت نشد"
 
-#: seahub/views/file.py:2266
+#: seahub/views/file.py:2275
 msgid "The original file does not exist"
 msgstr "فایل اصلی وجود ندارد"
 
@@ -3755,9 +3754,22 @@ msgstr "اختیاری"
 msgid "Invalid license data."
 msgstr ""
 
-#: seahub/wiki/views.py:164
+#: seahub/wiki/views.py:22
 msgid "Unable to view Wiki"
 msgstr "قادر به مشاهده ویکی نیست"
+
+#~ msgid "Please choose a folder."
+#~ msgstr "Please choose a folder."
+
+#~ msgid "Successfully saved."
+#~ msgstr "Successfully saved."
+
+#~ msgid ""
+#~ "This library is encrypted. Please input the password if you want to browse "
+#~ "it online. And the password will be kept on the server for only 1 hour."
+#~ msgstr ""
+#~ "This library is encrypted. Please input the password if you want to browse "
+#~ "it online. And the password will be kept on the server for only 1 hour."
 
 #~ msgid "Can not reset password, please contact LDAP admin."
 #~ msgstr "Can not reset password, please contact LDAP admin."

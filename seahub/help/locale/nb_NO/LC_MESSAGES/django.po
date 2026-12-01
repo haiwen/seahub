@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-17 21:05+0800\n"
+"POT-Creation-Date: 2026-12-01 15:29+0800\n"
 "PO-Revision-Date: 2024-02-06 08:23+0000\n"
 "Last-Translator: Seafile Info <info@seafile.com>, 2026\n"
 "Language-Team: Norwegian Bokmål (Norway) (https://app.transifex.com/haiwen/teams/5086/nb_NO/)\n"
@@ -24,142 +24,142 @@ msgstr ""
 "Language: nb_NO\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: templates/help/base.html:34
+#: templates/help/base.html:40
 msgid "Side Nav Menu"
 msgstr "Meny for side navigasjon"
 
-#: templates/help/base.html:48 templates/help/base.html:50
+#: templates/help/base.html:54 templates/help/base.html:56
 #: templates/help/introduction.html:6
 msgid "Introduction"
 msgstr "Introduksjon"
 
-#: templates/help/base.html:53
+#: templates/help/base.html:59
 msgid "Managing files and folders"
 msgstr "Hantering av filer og mappper"
 
-#: templates/help/base.html:55 templates/help/libraries_managing.html:5
+#: templates/help/base.html:61 templates/help/libraries_managing.html:5
 msgid "Managing files with libraries"
 msgstr "Hantering av filer med bibliotek"
 
-#: templates/help/base.html:56
+#: templates/help/base.html:62
 msgid "Restoring deleted files"
 msgstr "Restorer av slettede filer"
 
-#: templates/help/base.html:57
+#: templates/help/base.html:63
 msgid "Finding old file versions"
 msgstr "Søk etter gamle filversjoner"
 
-#: templates/help/base.html:58
+#: templates/help/base.html:64
 #: templates/help/library_history_and_snapshots.html:6
 msgid "Library history and snapshots"
 msgstr "Bibliotekshistorie og snapskott"
 
-#: templates/help/base.html:59
+#: templates/help/base.html:65
 msgid "Setting history retention period"
 msgstr "Opprett historieperiod"
 
-#: templates/help/base.html:60 templates/help/deleting_a_library.html:5
+#: templates/help/base.html:66 templates/help/deleting_a_library.html:5
 msgid "Deleting a library"
 msgstr "Slette et bibliotek"
 
-#: templates/help/base.html:61
+#: templates/help/base.html:67
 #: templates/help/viewing_files_within_web_app.html:5
 msgid "Viewing files within Web App"
 msgstr "Visning av filer i Web-app"
 
-#: templates/help/base.html:62 templates/help/full_text_file_search.html:5
+#: templates/help/base.html:68 templates/help/full_text_file_search.html:5
 msgid "Full text file search"
 msgstr "Fulltexttsøk av filer"
 
-#: templates/help/base.html:65
+#: templates/help/base.html:71
 msgid "Sharing and collaboration"
 msgstr "Deling og samarbeid"
 
-#: templates/help/base.html:67 templates/help/sharing_files_and_folders.html:5
+#: templates/help/base.html:73 templates/help/sharing_files_and_folders.html:5
 msgid "Sharing files and folders"
 msgstr "Deling av filer og mappper"
 
-#: templates/help/base.html:68 templates/help/groups_managing.html:5
+#: templates/help/base.html:74 templates/help/groups_managing.html:5
 msgid "Managing groups"
 msgstr "Hantering av grupper"
 
-#: templates/help/base.html:69
+#: templates/help/base.html:75
 msgid "Locking files"
 msgstr "Låning av filer"
 
-#: templates/help/base.html:70
+#: templates/help/base.html:76
 msgid "Folder permission"
 msgstr "Mappe tillatelse"
 
-#: templates/help/base.html:71
+#: templates/help/base.html:77
 msgid "Departments sharing"
 msgstr "Avdelingsdeling"
 
-#: templates/help/base.html:74
+#: templates/help/base.html:80
 msgid "Wiki and knowledge management"
 msgstr "Wiki og kunnskapshåndtering"
 
-#: templates/help/base.html:76 templates/help/manage_library_as_wiki.html:5
+#: templates/help/base.html:82 templates/help/manage_library_as_wiki.html:5
 msgid "Managing a library as Wiki"
 msgstr "Hantering av bibliotek som Wiki"
 
-#: templates/help/base.html:79
+#: templates/help/base.html:85
 msgid "Desktop client and syncing"
 msgstr "Desktop-klient og synkronisering"
 
-#: templates/help/base.html:81
+#: templates/help/base.html:87
 msgid "Install and sync files"
 msgstr "Installering og synkronisering av filer"
 
-#: templates/help/base.html:82
+#: templates/help/base.html:88
 msgid "Syncing existing folders"
 msgstr "Synkroniserer eksiterende mapper"
 
-#: templates/help/base.html:83 templates/help/selective_sync.html:6
+#: templates/help/base.html:89 templates/help/selective_sync.html:6
 msgid "Selectively sync sub-folders"
 msgstr "Valgfri synkronisering av undermappper"
 
-#: templates/help/base.html:84 templates/help/read-only_syncing.html:5
+#: templates/help/base.html:90 templates/help/read-only_syncing.html:5
 msgid "Read-only syncing"
 msgstr "Kun lesingssynkronisering"
 
-#: templates/help/base.html:85
+#: templates/help/base.html:91
 msgid "Unsync and resync libraries"
 msgstr "Avsynkroniser og resynkroniser biblioteker"
 
-#: templates/help/base.html:86 templates/help/sync_interval.html:6
+#: templates/help/base.html:92 templates/help/sync_interval.html:6
 msgid "Setting sync interval"
 msgstr "Innstillinger for synkroniseringsintervall"
 
-#: templates/help/base.html:87
+#: templates/help/base.html:93
 msgid "Proxy settings"
 msgstr "Proxy innstillinger"
 
-#: templates/help/base.html:88 templates/help/conflicts.html:5
+#: templates/help/base.html:94 templates/help/conflicts.html:5
 msgid "File conflicts"
 msgstr "Filkonflikter"
 
-#: templates/help/base.html:89
+#: templates/help/base.html:95
 msgid "Excluding files"
 msgstr "Utelate filer"
 
-#: templates/help/base.html:92
+#: templates/help/base.html:98
 msgid "Drive client"
 msgstr "Drive-klient"
 
-#: templates/help/base.html:94 templates/help/using_drive_client.html:6
+#: templates/help/base.html:100 templates/help/using_drive_client.html:6
 msgid "Using Seafile drive client"
 msgstr "Bruk av Seafile Drive-klient"
 
-#: templates/help/base.html:95
+#: templates/help/base.html:101
 msgid "Using drive client 2.0 on Windows"
 msgstr "Bruk av Drive.0 på Windows"
 
-#: templates/help/base.html:98
+#: templates/help/base.html:104
 msgid "Security and encryption"
 msgstr "Sikkerhet og kryptering"
 
-#: templates/help/base.html:100
+#: templates/help/base.html:106
 msgid "How to use encrypted libraries"
 msgstr "Hvordan bruke krypterte biblioteker"
 
