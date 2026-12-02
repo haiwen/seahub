@@ -48,7 +48,7 @@
                     <ul class="sf-popover-con">
                         {% for LANG in LANGUAGES %}
                         <li>
-                            <a href="{% url 'i18n' %}?lang={{ LANG.0 }}" lang="{{ LANG.0 }}" hreflang="{{ LANG.0 }}">{{ LANG.1 }}</a>
+                            <a href="{% url 'i18n' %}?lang={{ LANG.0 }}" lang="{{ LANG.0 }}" hreflang="{{ LANG.0 }}">{{ LANG.0|language_name_local|capfirst }}</a>
                         </li>
                         {% endfor %}
                     </ul>

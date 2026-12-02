@@ -10,6 +10,8 @@ from unittest.mock import patch
 from django.template import Context, Engine, Library
 from django.test import SimpleTestCase, override_settings
 from django.urls import path
+from django.utils.text import capfirst
+from django.utils.translation import get_language_info
 from django.views.generic import TemplateView
 
 
@@ -519,16 +521,20 @@ class HelpAccessibilityTest(SimpleTestCase):
 
         self.assertIn(('a', {'href': '/', 'aria-label': 'Seafile'}), page.elements)
 
-    def test_language_links_declare_their_language(self):
-        page = self.render_page('base.html')
-        links = [attrs for tag, attrs in page.elements
-                 if tag == 'a' and attrs.get('href', '').startswith('/i18n/?lang=')]
-
-        self.assertEqual(len(links), 2)
-        for link, language in zip(links, ('en', 'de')):
-            with self.subTest(language=language):
-                self.assertEqual(link['lang'], language)
-                self.assertEqual(link['hreflang'], language)
+    def test_language_links_use_native_names_and_matching_language_tags(self):
+        self.context['LANGUAGES'] += [
+            ('lv', 'Latvian'), ('sl', 'Slovenian'), ('pt-br', 'Portuguese, Brazil'),
+        ]
+        html = self.engine.get_template('base.html').render(Context(self.context))
+        for destination, _ in self.context['LANGUAGES']:
+            with self.subTest(destination=destination):
+                label = capfirst(get_language_info(destination)['name_local'])
+                self.assertInHTML(
+                    f'<a href="/i18n/?lang={destination}" lang="{destination}" '
+                    f'hreflang="{destination}">{label}</a>',
+                    html,
+                    count=1,
+                )
 
     def test_help_page_has_a_descriptive_fallback_title(self):
         html = self.engine.get_template('help/introduction.html').render(
