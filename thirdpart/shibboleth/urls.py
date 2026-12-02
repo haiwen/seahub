@@ -1,9 +1,4 @@
-from distutils.version import StrictVersion
-import django
-if StrictVersion(django.get_version()) < StrictVersion('1.4'):
-    from django.conf.urls.defaults import *
-else:
-    from django.urls import path
+from django.urls import path
 
 from .views import ShibbolethView, ShibbolethLogoutView, ShibbolethLoginView
 
