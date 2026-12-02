@@ -201,7 +201,7 @@ class FormAccessibilityTemplateTest(SimpleTestCase):
     def test_password_change_tip_matches_configured_strength(self):
         template = self.engine.get_template('registration/password_change_form.html')
         for required, error in (
-            (False, 'Password is too weak.'),
+            (False, 'Password strength should be at least medium'),
             (True, 'Password strength should be strong or very strong'),
         ):
             with self.subTest(strong_password_required=required):
