@@ -293,7 +293,12 @@ class ViaRepoDirView(APIView):
                     if str(e) == 'file already exists':
                         retry_count += 1
                     else:
-                        logger.error(e)
+                        if str(e) == 'Concurrent update':
+                            logger.warning('mkdir: %s (repo_id=%s, path=%s)',
+                                           e, repo_id,
+                                           posixpath.join(parent_dir, new_dir_name))
+                        else:
+                            logger.error(e)
                         error_msg = 'Internal Server Error'
                         return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR,
                                          error_msg)
