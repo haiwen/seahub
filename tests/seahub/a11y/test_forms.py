@@ -386,10 +386,13 @@ class FormValidationTemplateTest(SimpleTestCase):
                                         for tag, attrs in page.elements))
 
     def test_decrypt_form_names_the_task_and_describes_the_required_password(self):
-        page = self.render('decrypt_repo_form.html')
+        html = self.engine.get_template('decrypt_repo_form.html').render(validation_context())
+        page = FormMarkupParser(html)
         form = page.attrs_by_id('repo-decrypt-form')
-        self.assertEqual(form['aria-labelledby'], 'repo-decrypt-title')
+        self.assertEqual(form['aria-labelledby'], 'repo-decrypt-title repo-decrypt-library-name')
         self.assertIn(('h1', page.attrs_by_id('repo-decrypt-title')), page.elements)
+        self.assertInHTML(
+            '<span id="repo-decrypt-library-name" hidden>Fixture library</span>', html)
         field = page.input_by_name('password')
         self.assertIn('required', field)
         self.assertNotIn('autofocus', field)

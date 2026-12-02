@@ -51,9 +51,10 @@
 
 {% block main_panel %}
 <div class="mt-9 mb-4 mx-auto small-panel">
-  <form action="" method="post" id="repo-decrypt-form" class="lib-decrypt-form text-center" aria-labelledby="repo-decrypt-title" novalidate>
+  <form action="" method="post" id="repo-decrypt-form" class="lib-decrypt-form text-center" aria-labelledby="repo-decrypt-title repo-decrypt-library-name" novalidate>
     <img class="lock-icon" src="{{MEDIA_URL}}img/lock.png" alt="" aria-hidden="true" />
     <h1 id="repo-decrypt-title" class="intro">{% trans "This library is password protected" %}</h1>
+    <span id="repo-decrypt-library-name" hidden>{{ repo.name }}</span>
     <p id="repo-decrypt-tip" class="tip">{% trans "The password will be kept in the server for only 1 hour." %}</p>
     <label class="visually-hidden" for="password">{% trans "Password" %}</label>
     <input type="password" name="password" id="password" class="form-control password-input" placeholder="{% trans 'Password' %}" aria-describedby="repo-decrypt-tip" autocomplete="off" required />
