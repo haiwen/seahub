@@ -201,6 +201,52 @@ describe('Form validation', () => {
   });
 });
 
+describe('Password strength guidance', () => {
+  const assert = require('node:assert/strict');
+  const {readFileSync} = require('node:fs');
+  const {resolve} = require('node:path');
+  const {test} = require('node:test');
+  const root = resolve(__dirname, '../../..');
+  const {JSDOM} = require(require.resolve('jsdom', {paths: [resolve(root, 'frontend')]}));
+  const read = path => readFileSync(resolve(root, path), 'utf8');
+  const template = read('seahub/templates/snippets/password_strength_js.html');
+
+  test('the visible hint and accessible description both include the configured minimum', context => {
+    for (const [required, minimum] of [
+      [false, 'Password strength should be at least medium'],
+      [true, 'Password strength should be strong or very strong'],
+    ]) {
+      let policyTip;
+      const script = template.replace('{% load i18n %}', '')
+        .replace(/\{% if strong_pwd_required %\}([\s\S]*?)\{% else %\}([\s\S]*?)\{% endif %\}/g,
+          (_, strict, standard) => required ? strict : standard)
+        .replace(/\{% trans "([^"]*)" as password_strength_tip %\}/, (_, text) => {
+          policyTip = text;
+          return '';
+        })
+        .replace('{{ password_strength_tip|escapejs }}', () => policyTip)
+        .replace(/\{% trans (['"])(.*?)\1 %\}/g, (_, quote, text) => text);
+      const dom = new JSDOM('<input type="password" id="password">', {runScripts: 'outside-only'});
+      context.after(() => dom.window.close());
+      const {window} = dom;
+      window.eval(read('media/bootstrap/bootstrap.popover.min.js'));
+      window.eval(read('media/bootstrap/bootstrap.min.js'));
+      window.eval(script + '\nsetupPasswordField("password", passwd_tip, template);');
+
+      const field = window.document.getElementById('password');
+      const popover = window.bootstrap.Popover.getInstance(field);
+      popover.show();
+      const hint = window.document.querySelector('.registration-form-popover.show .popover-content');
+      const description = window.document.getElementById(field.getAttribute('aria-describedby'));
+      assert.ok(hint.textContent.includes(minimum));
+      assert.ok(description.textContent.includes(minimum));
+      assert.match(hint.textContent, /uppercase letters/);
+      assert.match(description.textContent, /uppercase letters/);
+      assert.equal(window.checkPasswordStrength('Example7', required), !required);
+    }
+  });
+});
+
 describe('Library decrypt form', () => {
   const assert = require('node:assert/strict');
   const {readFileSync} = require('node:fs');
