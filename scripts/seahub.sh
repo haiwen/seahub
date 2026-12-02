@@ -256,9 +256,14 @@ function clear_sessions () {
 function stop_seahub () {
     pkill -9 -f "seahub-monitor.sh"
 
-    local pattern="${INSTALLPATH}/seahub/thirdpart/bin/gunicorn"
-    local timeout=${SEAHUB_STOP_TIMEOUT:-30}
+    local pattern="seahub/thirdpart/bin/gunicorn"
+    local timeout=${SEAHUB_STOP_TIMEOUT:-35}
     local i
+
+    # Accept digits only; fall back to the default on bad input.
+    if ! [[ $timeout =~ ^[1-9][0-9]*$ ]]; then
+        timeout=35
+    fi
 
     if ! pgrep -f "$pattern" >/dev/null 2>&1; then
         echo "Seahub is not running"
@@ -269,8 +274,8 @@ function stop_seahub () {
     echo "Stopping seahub ..."
     pkill -TERM -f "$pattern" 2>/dev/null
 
-    # Wait up to $timeout seconds for graceful shutdown. Normally the loop
-    # breaks within 1-2 seconds.
+    # Wait up to $timeout seconds for a graceful shutdown. The loop returns
+    # as soon as the processes are gone, normally within 1-2 seconds.
     for ((i = 0; i < timeout * 5; i++)); do
         pgrep -f "$pattern" >/dev/null 2>&1 || break
         sleep 0.2
