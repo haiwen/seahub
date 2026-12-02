@@ -356,7 +356,7 @@ class ContentAccessibilityTest(SimpleTestCase):
                             self.assertEqual(len(headers), 1)
                             self.assertNotIn('role', line_number.attrs)
 
-    def test_changed_lines_have_nonvisual_removed_or_added_prefixes(self):
+    def test_changed_lines_have_nonselectable_removed_or_added_prefixes(self):
         for case in DIFF_CASES:
             with self.subTest(case=case):
                 page = ContentMarkup(render_diff(case))
@@ -375,6 +375,7 @@ class ContentAccessibilityTest(SimpleTestCase):
                                          cell.attrs['headers'] else 'Added: ')
                         self.assertTrue(''.join(cell.text).startswith(cue))
                         self.assertNotIn('aria-hidden', cues[0].attrs)
+                        self.assertEqual(cues[0].attrs['style'], 'user-select: none')
                     else:
                         self.assertEqual(cues, [])
 

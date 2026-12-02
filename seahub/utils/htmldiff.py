@@ -1895,7 +1895,7 @@ class HtmlDiff(object):
 
         if cls:
             change_label = _('Removed:') if side == 0 else _('Added:')
-            text = '<span class="sr-only">%s </span>%s' % (
+            text = '<span class="sr-only" style="user-select: none">%s </span>%s' % (
                 escape(change_label), text)
             return '<td class="diff-header"%s>%s</td><td class=%s headers="%s">%s</td>' \
                % (line_attributes, linenum, cls, content_headers, text)
