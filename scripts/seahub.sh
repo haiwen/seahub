@@ -256,22 +256,43 @@ function clear_sessions () {
 function stop_seahub () {
     pkill -9 -f "seahub-monitor.sh"
 
-    if ! pgrep -f "seahub.wsgi:application" 2>/dev/null 1>&2; then
+    local pattern="${INSTALLPATH}/seahub/thirdpart/bin/gunicorn"
+    local timeout=${SEAHUB_STOP_TIMEOUT:-30}
+    local i
+
+    if ! pgrep -f "$pattern" >/dev/null 2>&1; then
         echo "Seahub is not running"
-        rm -f ${pidfile}
-        return 1
-    else
-        echo "Stopping seahub ..."
-        pkill -f "thirdpart/bin/gunicorn"
-        wait
-        sleep 1
-        if pgrep -f "thirdpart/bin/gunicorn" 2>/dev/null 1>&2 ; then
-            echo 'Failed to stop seahub.'
-            exit 1
-        fi
         rm -f ${pidfile}
         return 0
     fi
+
+    echo "Stopping seahub ..."
+    pkill -TERM -f "$pattern" 2>/dev/null
+
+    # Wait up to $timeout seconds for graceful shutdown. Normally the loop
+    # breaks within 1-2 seconds.
+    for ((i = 0; i < timeout * 5; i++)); do
+        pgrep -f "$pattern" >/dev/null 2>&1 || break
+        sleep 0.2
+    done
+
+    if pgrep -f "$pattern" >/dev/null 2>&1; then
+        echo "Seahub did not stop within ${timeout}s, sending SIGKILL ..."
+        pkill -KILL -f "$pattern" 2>/dev/null
+        for ((i = 0; i < 10; i++)); do
+            pgrep -f "$pattern" >/dev/null 2>&1 || break
+            sleep 0.2
+        done
+    fi
+
+    if pgrep -f "$pattern" >/dev/null 2>&1; then
+        echo 'Failed to stop seahub.'
+        return 1
+    fi
+
+    rm -f ${pidfile}
+    echo "Done."
+    return 0
 }
 
 function check_init_admin() {
@@ -310,10 +331,11 @@ case $1 in
         start_seahub;
         ;;
     "stop" )
-        stop_seahub;
+        stop_seahub
+        exit $?
         ;;
     "restart" )
-        stop_seahub
+        stop_seahub || exit $?
         sleep 2
         start_seahub
         ;;
