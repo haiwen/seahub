@@ -159,6 +159,7 @@ const CollaboratorEditor = forwardRef(({
 
   const onHotKey = useCallback((event) => {
     if (event.keyCode === KeyCodes.Enter) {
+      if (event.target.closest?.('.collaborator-remove') && editorRef.current?.contains(event.target)) return;
       onEnter(event);
     } else if (event.keyCode === KeyCodes.UpArrow) {
       onUpArrow(event);

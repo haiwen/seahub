@@ -92,7 +92,7 @@ const CollaboratorEditor = ({ field, value, onChange }) => {
       ref={ref}
       onClick={openEditor}
     >
-      {validValue.length > 0 && (<DeleteCollaborator value={value} onDelete={deleteCollaborator} />)}
+      {validValue.length > 0 && (<DeleteCollaborator value={value} onDelete={deleteCollaborator} removable={!showEditor} />)}
       {renderEditor()}
     </div>
   );

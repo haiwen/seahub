@@ -323,10 +323,9 @@ class UserSelect extends React.Component {
                   <UserItem
                     key={index}
                     idx={index}
-                    removeButtonId={`${this.triggerId}-trigger-remove-${index}`}
                     user={user}
-                    enableDeleteUser={true}
-                    onDeleteUser={this.onDeleteSelectedCollaborator}
+                    enableDeleteUser={false}
+                    secondaryText={null}
                   />
                 );
               })}
