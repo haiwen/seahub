@@ -386,7 +386,7 @@ class GenerateUploadLink extends React.Component {
           <Label check>
             {shareLinkForceUsePassword ?
               <Input type="checkbox" className="form-check-input" checked readOnly disabled /> :
-              <Input type="checkbox" onChange={this.addPassword} onKeyDown={Utils.onKeyDown} />
+              <Input type="checkbox" checked={this.state.showPasswordInput} onChange={this.addPassword} onKeyDown={Utils.onKeyDown} />
             }
             <span>{gettext('Add password protection')}</span>
           </Label>
