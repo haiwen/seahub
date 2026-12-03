@@ -162,6 +162,8 @@ class LibContentView extends React.Component {
     this.cachedTableViewColumns = null;
     this.copyMoveProgressTimer = null;
     this.isCopyMoveProgressPolling = false;
+    this.dirColumnViewRef = React.createRef();
+    this.direntListRequest = null;
   }
 
   updateCurrentDirent = (dirent = null) => {
@@ -235,7 +237,6 @@ class LibContentView extends React.Component {
     this.unsubscribeColumnDataModified = eventBus.subscribe(EVENT_BUS_TYPE.COLUMN_DATA_MODIFIED, this.onColumnDataModified);
 
     this.calculatePara(this.props);
-    window.addEventListener('popstate', this.onpopstate);
   }
 
   onMessageCallback = (noticeData) => {
@@ -441,8 +442,8 @@ class LibContentView extends React.Component {
 
   componentWillUnmount() {
     this.stopAsyncCopyMoveProgress();
-    window.removeEventListener('popstate', this.onpopstate);
     window.onpopstate = this.oldOnpopstate;
+    this.direntListRequest = null;
     this.unsubscribeEvent();
     this.unsubscribeEventBus && this.unsubscribeEventBus();
     this.unsubscribeSelectSearchedTag && this.unsubscribeSelectSearchedTag();
@@ -490,6 +491,9 @@ class LibContentView extends React.Component {
 
   onpopstate = (event) => {
     const { repoID } = this.props;
+    if (!window.location.pathname.startsWith(`${siteRoot}library/${repoID}/`)) return;
+
+    this.direntListRequest = null;
     const { path: urlPath, viewId, tagId, isSettings, isTrash, isChat } = this.getInfoFromLocation(repoID);
 
     let currentMode;
@@ -519,12 +523,7 @@ class LibContentView extends React.Component {
     });
 
     if ([LIST_MODE, GRID_MODE, TABLE_MODE].includes(currentMode)) {
-      this.setState({
-        isDirentListLoading: true,
-        direntList: [],
-      }, () => {
-        this.loadDirentList(resolvedPath);
-      });
+      this.loadDirentList(resolvedPath, event.state?.directoryScroll);
     }
   };
 
@@ -645,6 +644,16 @@ class LibContentView extends React.Component {
 
   showDir = (path) => {
     let repoID = this.props.repoID;
+
+    if (this.isNeedUpdateHistoryState) {
+      const scrollElement = this.dirColumnViewRef.current?.getDirectoryScrollElement();
+      if (scrollElement) {
+        window.history.replaceState({
+          ...window.history.state,
+          directoryScroll: { mode: this.state.currentMode, top: scrollElement.scrollTop },
+        }, '');
+      }
+    }
 
     if (!this.state.isSessionExpired) {
       // update state
@@ -915,9 +924,12 @@ class LibContentView extends React.Component {
     });
   };
 
-  loadDirentList = async (path) => {
+  loadDirentList = async (path, directoryScroll) => {
     const { repoID } = this.props;
     const { sortBy, sortOrder } = this.state;
+    const request = {};
+    this.direntListRequest = request;
+    const isCurrentRequest = () => this.direntListRequest === request && this.props.repoID === repoID;
 
     this.setState({
       isDirentListLoading: true,
@@ -929,6 +941,8 @@ class LibContentView extends React.Component {
       const direntRes = await seafileAPI.listDir(repoID, path, {
         with_thumbnail: true,
       });
+      if (!isCurrentRequest()) return;
+
       const {
         dirent_list,
         user_perm: userPerm,
@@ -955,6 +969,14 @@ class LibContentView extends React.Component {
         currentDirent: null,
         detailDirent: null,
       }, () => {
+        if (!isCurrentRequest()) return;
+        if (directoryScroll) {
+          window.requestAnimationFrame(() => {
+            if (!isCurrentRequest() || this.state.path !== path || this.state.currentMode !== directoryScroll.mode) return;
+            const scrollElement = this.dirColumnViewRef.current?.getDirectoryScrollElement();
+            if (scrollElement) scrollElement.scrollTop = directoryScroll.top;
+          });
+        }
         if (this.state.currentRepoInfo.is_admin) {
           if (this.foldersSharedOut) {
             this.identifyFoldersSharedOut();
@@ -973,6 +995,7 @@ class LibContentView extends React.Component {
       });
 
     } catch (err) {
+      if (!isCurrentRequest()) return;
       Utils.getErrorMsg(err, true);
       if (err.response && err.response.status === 403) {
         this.setState({ isDirentListLoading: false });
@@ -3246,6 +3269,7 @@ class LibContentView extends React.Component {
                     <div className='cur-view-content lib-content-container'>
                       {this.state.pathExist ?
                         <DirColumnView
+                          ref={this.dirColumnViewRef}
                           isSidePanelFolded={this.props.isSidePanelFolded}
                           isTreePanelShown={this.state.isTreePanelShown}
                           isDirentDetailShow={this.state.isDirentDetailShow}
