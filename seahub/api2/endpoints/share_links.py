@@ -1064,9 +1064,8 @@ class ShareLinkUpload(APIView):
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         # resource check
-        try:
-            share_link = FileShare.objects.get_valid_dir_link_by_token(token=token)
-        except FileShare.DoesNotExist:
+        share_link = FileShare.objects.get_valid_dir_link_by_token(token=token)
+        if not share_link:
             error_msg = 'Share link %s not found.' % token
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 

@@ -1172,14 +1172,15 @@ class SeafileAPI {
     return this.req.get(url);
   }
 
-  getFileUploadedBytes(repoID, filePath, fileName, fileMtime) {
+  getFileUploadedBytes(repoID, filePath, fileName, fileMtime, token) {
     let url = this.server + '/api/v2.1/repos/' + repoID + '/file-uploaded-bytes/';
     let params = {
       parent_dir: filePath,
       file_name: fileName,
       file_mtime: fileMtime,
+      token,
     };
-    return this.req.get(url, { params: params });
+    return this.req.get(url, { params });
   }
 
   sharedUploadLinkGetFileUploadUrl(token) {

@@ -240,13 +240,13 @@ class FileUploader extends React.Component {
   };
 
   resumableUpload = (resumableFile) => {
-    let { repoID } = this.props;
+    let { repoID, token } = this.props;
     let path = this.getUploadParentDir(resumableFile);
     const sessionAtRequest = this.uploadSession;
     if (resumableFile.uploadLink) {
       this.resumable.opts.target = resumableFile.uploadLink;
     }
-    seafileAPI.getFileUploadedBytes(repoID, path, resumableFile.fileName, resumableFile.formData.file_mtime).then(res => {
+    seafileAPI.getFileUploadedBytes(repoID, path, resumableFile.fileName, resumableFile.formData.file_mtime, token).then(res => {
       if (this.isCancellingAll || this.suppressAdds || this.uploadSession !== sessionAtRequest) return;
       let uploadedBytes = res.data.uploadedBytes;
       let blockSize = parseInt(resumableUploadFileBlockSize) * 1024 * 1024 || 1024 * 1024;
@@ -720,7 +720,7 @@ class FileUploader extends React.Component {
   };
 
   retryUploadFile = (resumableFile) => {
-    let { repoID } = this.props;
+    let { repoID, token } = this.props;
     let path = this.getUploadParentDir(resumableFile);
     let fileName = resumableFile.fileName;
     let isFile = resumableFile.fileName === resumableFile.relativePath;
@@ -734,7 +734,7 @@ class FileUploader extends React.Component {
     var firedRetry = false;
     resumableFile.resumableObj.on('chunkingComplete', () => {
       if (!firedRetry) {
-        seafileAPI.getFileUploadedBytes(repoID, path, fileName, resumableFile.formData.file_mtime).then(res => {
+        seafileAPI.getFileUploadedBytes(repoID, path, fileName, resumableFile.formData.file_mtime, token).then(res => {
           let uploadedBytes = res.data.uploadedBytes;
           let blockSize = parseInt(resumableUploadFileBlockSize) * 1024 * 1024 || 1024 * 1024;
           let offset = Math.floor(uploadedBytes / blockSize);
