@@ -107,7 +107,7 @@
     if (pwd1 != pwd2) {
       return formValidation.showError(this, ['password2', 'password1'], "{% trans "Passwords don't match" %}");
     }
-    if (!checkPasswordStrength(pwd1, {{strong_pwd_required}})) {
+    if (!checkPasswordStrength(pwd1, {{ strong_pwd_required|yesno:"true,false" }})) {
       return formValidation.showError(this, 'password1', passwd_tip);
     }
   });

@@ -1,4 +1,5 @@
 import json
+from unittest.mock import patch
 
 from django.utils import timezone
 from django.urls import reverse
@@ -26,6 +27,14 @@ class TokenViewTest(BaseTestCase):
         resp = self.client.get(self.url)
         self.assertEqual(200, resp.status_code)
         self.assertRegex(resp.content, b'Set your password')
+
+    @patch('seahub.invitations.views.config')
+    def test_get_uses_configured_password_strength(self, config):
+        for required, literal in ((False, 'false'), (True, 'true')):
+            with self.subTest(strong_password_required=required):
+                config.USER_STRONG_PASSWORD_REQUIRED = required
+                resp = self.client.get(self.url)
+                self.assertContains(resp, f'checkPasswordStrength(pwd1, {literal})')
 
     def test_expired_token(self):
         self.iv.expire_time = timezone.now()
