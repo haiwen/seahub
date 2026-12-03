@@ -17,23 +17,37 @@ const centeredContainerStyle = {
   justifyContent: 'center',
 };
 const WIKI_NAVIGATE_REQUEST_EVENT = 'wiki:request-navigate';
+const WIKI_CONTENT_READY_EVENT = 'wiki:content-ready';
 
 function DocViewer({ pageId }) {
   const [state, setState] = useState({
     isLoading: true,
     errorMessage: '',
+    loadedPageId: '',
     docUuid: '',
     docContent: null,
     latestContributor: '',
     lastModified: '',
   });
 
-  const scrollRef = useRef(document.getElementById('wiki-scroll-container'));
+  const scrollRef = useRef(document.getElementById('wiki-scroll-container') || document.getElementById('sdoc-scroll-container'));
   const currentPageIdRef = useRef(pageId);
 
   useEffect(() => {
     currentPageIdRef.current = pageId;
   }, [pageId]);
+
+  useEffect(() => {
+    if (state.isLoading || !state.docContent || !pageId || state.loadedPageId !== pageId) {
+      return;
+    }
+
+    window.dispatchEvent(new CustomEvent(WIKI_CONTENT_READY_EVENT, {
+      detail: {
+        pageid: pageId,
+      }
+    }));
+  }, [pageId, state.docContent, state.isLoading, state.loadedPageId]);
 
   useEffect(() => {
     const eventBus = EventBus.getInstance();
@@ -62,6 +76,7 @@ function DocViewer({ pageId }) {
         setState({
           isLoading: false,
           errorMessage: '',
+          loadedPageId: '',
           docUuid: '',
           docContent: null,
           latestContributor: '',
@@ -73,6 +88,7 @@ function DocViewer({ pageId }) {
       setState({
         isLoading: true,
         errorMessage: '',
+        loadedPageId: '',
         docUuid: '',
         docContent: null,
         latestContributor: '',
@@ -108,6 +124,7 @@ function DocViewer({ pageId }) {
         setState({
           isLoading: false,
           errorMessage: '',
+          loadedPageId: pageId,
           docUuid,
           docContent: docRes.data,
           latestContributor: latest_contributor || '',
@@ -119,6 +136,7 @@ function DocViewer({ pageId }) {
         setState({
           isLoading: false,
           errorMessage: Utils.getErrorMsg(error),
+          loadedPageId: '',
           docUuid: '',
           docContent: null,
           latestContributor: '',
