@@ -178,7 +178,7 @@
     "web-vitals": "2.1.4",
     "webpack": "^5.105.0",
     "webpack-bundle-tracker": "1.7.0",
-    "webpack-dev-server": "5.2.6"
+    "webpack-dev-server": "6.1.0"
   },
   "overrides": {
     "lodash-es": "4.18.1",
