@@ -211,27 +211,30 @@ describe('Password strength guidance', () => {
   const read = path => readFileSync(resolve(root, path), 'utf8');
   const template = read('seahub/templates/snippets/password_strength_js.html');
 
+  function renderScript(required) {
+    let policyTip;
+    return template.replace('{% load i18n %}', '')
+      .replace(/\{% if strong_pwd_required %\}([\s\S]*?)\{% else %\}([\s\S]*?)\{% endif %\}/g,
+        (_, strict, standard) => required ? strict : standard)
+      .replace(/\{% trans "([^"]*)" as password_strength_tip %\}/, (_, text) => {
+        policyTip = text;
+        return '';
+      })
+      .replace('{{ password_strength_tip|escapejs }}', () => policyTip)
+      .replace(/\{% trans (['"])(.*?)\1 %\}/g, (_, quote, text) => text);
+  }
+
   test('the visible hint and accessible description both include the configured minimum', context => {
     for (const [required, minimum] of [
       [false, 'Password strength should be at least medium'],
       [true, 'Password strength should be strong or very strong'],
     ]) {
-      let policyTip;
-      const script = template.replace('{% load i18n %}', '')
-        .replace(/\{% if strong_pwd_required %\}([\s\S]*?)\{% else %\}([\s\S]*?)\{% endif %\}/g,
-          (_, strict, standard) => required ? strict : standard)
-        .replace(/\{% trans "([^"]*)" as password_strength_tip %\}/, (_, text) => {
-          policyTip = text;
-          return '';
-        })
-        .replace('{{ password_strength_tip|escapejs }}', () => policyTip)
-        .replace(/\{% trans (['"])(.*?)\1 %\}/g, (_, quote, text) => text);
       const dom = new JSDOM('<input type="password" id="password">', {runScripts: 'outside-only'});
       context.after(() => dom.window.close());
       const {window} = dom;
       window.eval(read('media/bootstrap/bootstrap.popover.min.js'));
       window.eval(read('media/bootstrap/bootstrap.min.js'));
-      window.eval(script + '\nsetupPasswordField("password", passwd_tip, template);');
+      window.eval(renderScript(required) + '\nsetupPasswordField("password", passwd_tip, template);');
 
       const field = window.document.getElementById('password');
       const popover = window.bootstrap.Popover.getInstance(field);
@@ -243,6 +246,25 @@ describe('Password strength guidance', () => {
       assert.match(hint.textContent, /uppercase letters/);
       assert.match(description.textContent, /uppercase letters/);
       assert.equal(window.checkPasswordStrength('Example7', required), !required);
+    }
+  });
+
+  test('Unicode decimal digits count toward both password strength minimums', context => {
+    const dom = new JSDOM('', {runScripts: 'outside-only'});
+    context.after(() => dom.window.close());
+    const {window} = dom;
+    window.eval(renderScript(false));
+
+    for (const [prefix, required, strength] of [
+      ['example', false, 'medium'],
+      ['Exampletest', true, 'strong'],
+    ]) {
+      for (const digit of ['1', '١']) {
+        const password = prefix + digit;
+        assert.equal(window.evaluatePasswordStrength(password), strength, password);
+        assert.equal(window.checkPasswordStrength(password, required), true, password);
+      }
+      assert.equal(window.checkPasswordStrength(prefix + '²', required), false);
     }
   });
 });
