@@ -46,7 +46,13 @@ const compiler = Webpack(config);
 try {
   const server = new WebpackDevServer(devServerOptions, compiler);
 
-  server.startCallback(() => {
+  server.startCallback(err => {
+    if (err) {
+      console.error(err);
+      process.exit(1);
+      return;
+    }
+
     console.log(`Listening at http://${HOST}:${PORT}${publicPath}`);
   });
 

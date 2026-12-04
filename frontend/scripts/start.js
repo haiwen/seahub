@@ -139,7 +139,13 @@ checkBrowsers(paths.appPath, isInteractive)
     };
     const devServer = new WebpackDevServer(serverConfig, compiler);
     // Launch WebpackDevServer.
-    devServer.startCallback(() => {
+    devServer.startCallback(err => {
+      if (err) {
+        console.error(err);
+        process.exit(1);
+        return;
+      }
+
       if (isInteractive) {
         clearConsole();
       }
@@ -185,8 +191,6 @@ checkBrowsers(paths.appPath, isInteractive)
     }
   })
   .catch(err => {
-    if (err && err.message) {
-      console.log(err.message);
-    }
+    console.error(err);
     process.exit(1);
   });
