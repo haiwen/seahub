@@ -434,15 +434,34 @@ class AdminUserTest(BaseTestCase):
         assert log['detail']['old_contact_email'] == second_email
         assert log['detail']['new_contact_email'] == ''
 
-        # a failed save must not write a log
+        # a failed save must not persist contact email or write a log
         third_email = 'third-%s@example.com' % randstring(10)
         with patch('seahub.base.accounts.User.save', return_value=-1):
             resp = self.client.put(self.url, json.dumps({"contact_email": third_email}),
                     'application/json')
         self.assertEqual(500, resp.status_code)
 
+        resp = self.client.get(self.url)
+        self.assertEqual(200, resp.status_code)
+        assert json.loads(resp.content)['contact_email'] == ''
+
         resp = self.client.get(log_url)
         assert json.loads(resp.content)['total_count'] == 3
+
+        # retrying with the same email after failure should record exactly one log
+        resp = self.client.put(self.url, json.dumps({"contact_email": third_email}),
+                'application/json')
+        self.assertEqual(200, resp.status_code)
+        assert json.loads(resp.content)['contact_email'] == third_email
+
+        resp = self.client.get(log_url)
+        json_resp = json.loads(resp.content)
+        assert json_resp['total_count'] == 4
+        log = json_resp['data'][0]
+        assert log['operation'] == 'user_update_contact_email'
+        assert log['detail']['email'] == self.tmp_email
+        assert log['detail']['old_contact_email'] == ''
+        assert log['detail']['new_contact_email'] == third_email
 
     @patch('seahub.api2.permissions.IsProVersion.has_permission')
     def test_update_is_active_save_failed_no_log(self, mock_has_permission):
