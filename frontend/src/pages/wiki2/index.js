@@ -89,6 +89,17 @@ class Wiki extends Component {
     this.pendingWikiPage = null;
   }
 
+  saveCurrentScrollPosition = () => {
+    const scrollContainer = document.getElementById('sdoc-scroll-container');
+    if (!scrollContainer || !this.state.currentPageId || window.history.state?.wikiImagePreviewId) return;
+    window.history.replaceState({
+      ...window.history.state,
+      pageId: this.state.currentPageId,
+      path: this.state.path,
+      scrollTop: scrollContainer.scrollTop,
+    }, '', window.location.href);
+  };
+
   onPopstate = (e) => {
     if (this.isClosingImagePreview) {
       this.isClosingImagePreview = false;
@@ -358,6 +369,9 @@ class Wiki extends Component {
     if (!currentPage) {
       callback && callback();
       return;
+    }
+    if (!viaPopstate) {
+      this.saveCurrentScrollPosition();
     }
     if (this.imagePreview) {
       this.closeImagePreviewer();

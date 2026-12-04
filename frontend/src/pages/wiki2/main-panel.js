@@ -65,6 +65,9 @@ class MainPanel extends Component {
     };
     this.scrollRef = React.createRef();
     this.hashScrollTimer = null;
+    this.scrollSaveTimer = null;
+    this.scrollRestoreCleanup = null;
+    this.lastRestoredPageId = '';
     this.previewRequestId = 0;
   }
 
@@ -106,6 +109,8 @@ class MainPanel extends Component {
     this.unsubscribeWikiFilePreview = eventBus.subscribe(EXTERNAL_EVENT.TRANSFER_PREVIEW_FILE_ID, this.toggleWikiFilePreview);
     this.unsubscribeGenerateExdrawReadOnlyLink = eventBus.subscribe(EXTERNAL_EVENT.GENERATE_EXDRAW_READ_ONLY_LINK, this.generateExdrawReadOnlyLink);
     document.addEventListener('keydown', this.handleGlobalKeyDown, true);
+    document.addEventListener('click', this.handleLinkClick, true);
+    document.addEventListener('scrollend', this.handleScrollEnd, true);
     this.scrollToHashAnchor();
   }
 
@@ -115,10 +120,15 @@ class MainPanel extends Component {
     this.unsubscribeWikiFilePreview();
     this.unsubscribeGenerateExdrawReadOnlyLink();
     document.removeEventListener('keydown', this.handleGlobalKeyDown, true);
+    document.removeEventListener('click', this.handleLinkClick, true);
+    document.removeEventListener('scrollend', this.handleScrollEnd, true);
     if (this.hashScrollTimer) {
       clearTimeout(this.hashScrollTimer);
       this.hashScrollTimer = null;
     }
+    clearTimeout(this.scrollSaveTimer);
+    this.scrollSaveTimer = null;
+    this.scrollRestoreCleanup && this.scrollRestoreCleanup();
   }
 
   componentDidUpdate(prevProps, prevState) {
@@ -132,8 +142,15 @@ class MainPanel extends Component {
     if (
       prevProps.editorContent !== this.props.editorContent ||
       prevProps.currentPageId !== this.props.currentPageId ||
+      prevProps.isDataLoading !== this.props.isDataLoading ||
       prevState.docUuid !== this.state.docUuid
     ) {
+      if (prevProps.currentPageId !== this.props.currentPageId) {
+        clearTimeout(this.scrollSaveTimer);
+        this.scrollSaveTimer = null;
+        this.scrollRestoreCleanup && this.scrollRestoreCleanup();
+        this.lastRestoredPageId = '';
+      }
       this.scrollToHashAnchor();
     }
   }
@@ -265,14 +282,118 @@ class MainPanel extends Component {
     return value.replace(/["\\]/g, '\\$&');
   };
 
+  saveCurrentScrollPosition = () => {
+    clearTimeout(this.scrollSaveTimer);
+    this.scrollSaveTimer = null;
+    const scrollContainer = this.scrollRef.current;
+    if (
+      !scrollContainer ||
+      this.scrollRestoreCleanup ||
+      this.props.isDataLoading ||
+      !this.props.currentPageId ||
+      window.history.state?.wikiImagePreviewId
+    ) {
+      return;
+    }
+    if (window.history.state?.pageId && window.history.state.pageId !== this.props.currentPageId) {
+      return;
+    }
+    window.history.replaceState({
+      ...window.history.state,
+      pageId: this.props.currentPageId,
+      path: this.props.path,
+      scrollTop: scrollContainer.scrollTop,
+    }, '', window.location.href);
+  };
+
+  handleScroll = () => {
+    if (this.scrollRestoreCleanup || this.props.isDataLoading || !this.props.currentPageId || window.history.state?.wikiImagePreviewId) {
+      return;
+    }
+    clearTimeout(this.scrollSaveTimer);
+    this.scrollSaveTimer = setTimeout(this.saveCurrentScrollPosition, 100);
+  };
+
+  handleScrollEnd = (event) => {
+    if (event.target === this.scrollRef.current) {
+      this.saveCurrentScrollPosition();
+    }
+  };
+
+  handleLinkClick = (event) => {
+    if (event.target?.closest?.('a[href]')) {
+      this.saveCurrentScrollPosition();
+    }
+  };
+
   scrollToHashAnchor = () => {
     if (this.hashScrollTimer) {
       clearTimeout(this.hashScrollTimer);
       this.hashScrollTimer = null;
     }
 
+    if (this.props.isDataLoading || !this.scrollRef.current || !this.props.editorContent?.elements) {
+      return;
+    }
+
+    const savedScrollTop = window.history.state?.scrollTop;
+    if (typeof savedScrollTop === 'number' && this.props.currentPageId !== this.lastRestoredPageId) {
+      this.scrollRestoreCleanup && this.scrollRestoreCleanup();
+      this.lastRestoredPageId = this.props.currentPageId;
+      const scrollContainer = this.scrollRef.current;
+      const targetPathname = window.location.pathname;
+      const interruptEvents = ['wheel', 'touchstart', 'pointerdown'];
+      const interruptKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar'];
+      const resizeTarget = scrollContainer.querySelector('#sdoc-editor') || scrollContainer.firstElementChild;
+      let resizeObserver = null;
+      let restoreTimer = null;
+      const onKeydown = (event) => {
+        if (interruptKeys.includes(event.key)) {
+          cleanup();
+        }
+      };
+      const cleanup = () => {
+        this.scrollRestoreCleanup = null;
+        clearTimeout(restoreTimer);
+        restoreTimer = null;
+        interruptEvents.forEach((eventName) => {
+          scrollContainer.removeEventListener(eventName, cleanup);
+        });
+        window.removeEventListener('keydown', onKeydown, true);
+        resizeObserver && resizeObserver.disconnect();
+      };
+      const tryRestore = () => {
+        const container = this.scrollRef.current;
+        if (!container || window.location.pathname !== targetPathname) {
+          cleanup();
+          return;
+        }
+        container.scrollTop = savedScrollTop;
+        if (Math.abs(container.scrollTop - savedScrollTop) <= 2) {
+          cleanup();
+        }
+      };
+      resizeObserver = resizeTarget && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(tryRestore) : null;
+      this.scrollRestoreCleanup = cleanup;
+      interruptEvents.forEach((eventName) => {
+        scrollContainer.addEventListener(eventName, cleanup, { passive: true });
+      });
+      window.addEventListener('keydown', onKeydown, true);
+      resizeObserver && resizeObserver.observe(resizeTarget);
+      tryRestore();
+      if (this.scrollRestoreCleanup === cleanup) {
+        restoreTimer = setTimeout(() => {
+          cleanup();
+          if (window.location.pathname === targetPathname) {
+            this.saveCurrentScrollPosition();
+          }
+        }, 3000);
+      }
+      return;
+    }
+
     const hash = this.getHashScrollTarget();
-    if (!hash || !this.scrollRef.current || !this.props.editorContent?.elements) {
+    if (!hash) {
       return;
     }
 
@@ -439,7 +560,7 @@ class MainPanel extends Component {
             }
             {this.props.pathExist && this.props.isDataLoading && <Loading />}
             {isViewingFile && Utils.isSdocFile(this.props.path) && (
-              <div className='sdoc-scroll-container' id='sdoc-scroll-container' ref={this.scrollRef}>
+              <div className='sdoc-scroll-container' id='sdoc-scroll-container' ref={this.scrollRef} onScroll={this.handleScroll}>
                 <div className='wiki-editor-container'>
                   <RightHeader isUpdateBySide={isUpdateBySide} currentPageConfig={currentPageConfig} onUpdatePageConfig={onUpdatePageConfig} />
                   <SdocWikiEditor
