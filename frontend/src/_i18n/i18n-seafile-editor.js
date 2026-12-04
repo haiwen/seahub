@@ -16,7 +16,7 @@ i18n
     ns: ['seafile-editor', 'comment-editor'],
     defaultNS: 'seafile-editor',
 
-    whitelist: ['en', 'zh-CN', 'fr', 'de', 'cs', 'es', 'es-AR', 'es-MX', 'ru', 'lv'],
+    supportedLngs: ['en', 'zh-CN', 'fr', 'de', 'cs', 'es', 'es-AR', 'es-MX', 'ru', 'lv'],
 
     backend: {
       loadPath: mediaUrl + '{{ ns }}/locales/{{ lng }}/{{ ns }}.json',
@@ -30,11 +30,7 @@ i18n
     },
 
 
-    load: 'currentOnly',
-
-    react: {
-      wait: true,
-    }
+    load: 'currentOnly'
   });
 
 export default i18n;
