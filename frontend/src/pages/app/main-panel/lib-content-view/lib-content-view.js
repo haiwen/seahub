@@ -282,8 +282,14 @@ class LibContentView extends React.Component {
         }
       }
     } else if (noticeData.type === 'repo-update') {
-      if (this.state.path.includes(PRIVATE_FILE_TYPE.FILE_EXTENDED_PROPERTIES)) return;
-      seafileAPI.listDir(this.props.repoID, this.state.path, { 'with_thumbnail': true }).then(async res => {
+      const { repoID } = this.props;
+      const { path } = this.state;
+      if (path.includes(PRIVATE_FILE_TYPE.FILE_EXTENDED_PROPERTIES)) return;
+      const request = this.direntListRequest;
+
+      seafileAPI.listDir(repoID, path, { with_thumbnail: true }).then(res => {
+        if (this.direntListRequest !== request || this.props.repoID !== repoID || this.state.path !== path) return;
+
         const { dirent_list, user_perm: userPerm, dir_id: dirID, metadata } = res.data;
 
         const columns = this.enrichColumns(metadata);
@@ -297,7 +303,6 @@ class LibContentView extends React.Component {
           isDirentListLoading: false,
           direntList,
           dirID,
-          path: this.state.path,
           isSessionExpired: false,
           currentDirent: null,
           detailDirent: null,
@@ -307,10 +312,9 @@ class LibContentView extends React.Component {
         });
 
         // Synchronize tree panel with updated directory list
-        if (this.state.isTreePanelShown && this.isTreeReady(this.state.path)) {
-          const currentPath = this.state.path;
+        if (this.state.isTreePanelShown && this.isTreeReady(path)) {
           const tree = this.state.treeData.clone();
-          const currentNode = tree.getNodeByPath(currentPath);
+          const currentNode = tree.getNodeByPath(path);
 
           if (currentNode && currentNode.isLoaded) {
             this.addResponseListToNode(dirent_list, currentNode);
