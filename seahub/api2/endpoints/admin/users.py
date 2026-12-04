@@ -352,6 +352,8 @@ def update_user_info(request, user, password, is_active, is_staff, role,
 
     # update user
     result_code = user.save()
+    if result_code == -1:
+        return result_code
 
     # update additional user info
     if is_pro_version() and role:
