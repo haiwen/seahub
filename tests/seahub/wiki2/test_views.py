@@ -79,9 +79,12 @@ class PublishedWikiMetadataTest(SimpleTestCase):
         self.export = self.start_patch('sdoc_export_to_html')
         self.export.return_value = SimpleNamespace(ok=True, content=b'<p>Document</p>')
         self.start_patch('render').side_effect = self.render_page
-        bundle_patch = patch('webpack_loader.utils.get_as_tags', return_value=[])
-        bundle_patch.start()
+        # Stub bundle loading so the real template tags need no webpack stats file.
+        bundle_patch = patch('webpack_loader.utils.get_loader')
+        loader = bundle_patch.start().return_value
         self.addCleanup(bundle_patch.stop)
+        loader.config = {}
+        loader.get_bundle.return_value = []
         text_extensions_patch = patch('seahub.utils.get_conf_text_ext', return_value=[])
         text_extensions_patch.start()
         self.addCleanup(text_extensions_patch.stop)
@@ -193,9 +196,13 @@ class PublishedWikiMetadataTest(SimpleTestCase):
     def test_fallback_preserves_react_default_page_selection(self):
         self.config['navigation'].insert(0, {'id': 'BBBB', 'type': 'folder'})
         self.publish.enable_server_render = True
-        self.assert_metadata(self.get_page(), 'Upgrade')
+        response = self.get_page()
+        self.assertEqual(response.template_name, 'wiki/wiki_publish_ssr.html')
+        self.assert_metadata(response, 'Upgrade')
         self.export.side_effect = Timeout('converter timeout')
-        self.assert_metadata(self.get_page(), 'Install')
+        response = self.get_page()
+        self.assertEqual(response.template_name, 'wiki/wiki_publish.html')
+        self.assert_metadata(response, 'Install')
 
     def test_empty_wiki_uses_wiki_name(self):
         self.config = {'pages': [], 'navigation': []}
