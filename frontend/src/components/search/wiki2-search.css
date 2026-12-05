@@ -106,7 +106,7 @@
     min-height: 0;
     max-height: none;
     margin-top: 8px;
-    padding: 64px 16px 16px;
+    padding: 0 16px 16px;
   }
 
   .wiki2-search-modal .wiki2-search-result-container .search-result-none .none-tip {
