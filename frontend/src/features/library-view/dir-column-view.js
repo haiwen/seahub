@@ -94,6 +94,12 @@ const propTypes = {
   rowHeight: PropTypes.number,
 };
 
+const DIRECTORY_SCROLL_SELECTORS = {
+  [LIST_MODE]: '.dirent-virtual-scroll-container',
+  [GRID_MODE]: '.grid-view-container .virtual-scroll-container',
+  [TABLE_MODE]: '.sf-table-canvas',
+};
+
 class DirColumnView extends React.Component {
 
   constructor(props) {
@@ -108,6 +114,14 @@ class DirColumnView extends React.Component {
     this.viewModeContainer = React.createRef();
     this.dirContentMain = React.createRef();
   }
+
+  getDirectoryScrollElement = () => {
+    const selector = DIRECTORY_SCROLL_SELECTORS[this.props.currentMode];
+    if (selector && !this.props.isViewFile) {
+      return this.dirContentMain.current?.querySelector(selector);
+    }
+    return null;
+  };
 
   onResizeMouseUp = () => {
     if (this.state.inResizing) {
