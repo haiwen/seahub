@@ -235,5 +235,13 @@
   "Horizontal_align": "Horizontal align",
   "Underline": "Underline",
   "Row_number": "Row number",
-  "Column_number": "Column number"
+  "Column_number": "Column number",
+  "Display_style": "Display style",
+  "Block": "Block",
+  "Inline": "Inline",
+  "Rendered_formula": "Rendered formula",
+  "No_formula_yet": "No formula yet",
+  "Please_enter_formula": "Please enter formula",
+  "Inline_formula_tip": "Inline formulas cannot contain blank lines. Use Block if you need blank lines",
+  "Inline_formula_blank_line_tip": "Inline formulas cannot contain blank lines. Use Block style instead"
 }

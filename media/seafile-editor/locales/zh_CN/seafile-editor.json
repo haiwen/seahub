@@ -235,5 +235,13 @@
   "Horizontal_align": "水平对齐",
   "Underline": "下划线",
   "Row_number": "行数",
-  "Column_number": "列数"
+  "Column_number": "列数",
+  "Display_style": "显示样式",
+  "Block": "块级",
+  "Inline": "行内",
+  "Rendered_formula": "公式预览",
+  "No_formula_yet": "暂无公式",
+  "Please_enter_formula": "请输入公式",
+  "Inline_formula_tip": "行内公式不能包含空行。如需输入空行，请使用块级公式",
+  "Inline_formula_blank_line_tip": "行内公式不能包含空行，请改用块级公式"
 }
