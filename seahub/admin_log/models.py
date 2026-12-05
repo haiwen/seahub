@@ -27,7 +27,7 @@ GROUP_MEMBER_ADD = 'group_member_add'
 # 'group_member_delete': {'id': group_id, 'name': group_name, 'user': user}
 GROUP_MEMBER_DELETE = 'group_member_delete'
 
-# 'user_add': {'email': new_user}
+# 'user_add': {'email': new_user, 'contact_email': contact_email}
 USER_ADD = 'user_add'
 # 'user_delete': {'email': deleted_user}
 USER_DELETE = 'user_delete'
@@ -35,15 +35,17 @@ USER_DELETE = 'user_delete'
 # 'user_migrate': {'from': from_user, 'to': to_user}
 USER_MIGRATE = 'user_migrate'
 
-# 'user_activate': {'email': user}
+# 'user_activate': {'email': user, 'contact_email': contact_email}
 USER_ACTIVATE = 'user_activate'
-# 'user_deactivate': {'email': user}
+# 'user_deactivate': {'email': user, 'contact_email': contact_email}
 USER_DEACTIVATE = 'user_deactivate'
+# 'user_update_contact_email': {'email': user, 'old_contact_email': old_email, 'new_contact_email': new_email}
+USER_UPDATE_CONTACT_EMAIL = 'user_update_contact_email'
 
 ADMIN_LOG_OPERATION_TYPE = (REPO_TRANSFER, REPO_DELETE,
         GROUP_CREATE, GROUP_TRANSFER, GROUP_DELETE, GROUP_MEMBER_ADD,
         GROUP_MEMBER_DELETE, USER_ADD, USER_DELETE, USER_MIGRATE,
-        USER_ACTIVATE, USER_DEACTIVATE)
+        USER_ACTIVATE, USER_DEACTIVATE, USER_UPDATE_CONTACT_EMAIL)
 
 
 class AdminLogManager(models.Manager):
