@@ -9,6 +9,7 @@ import datetime
 import posixpath
 import re
 import hashlib
+import unicodedata
 from dateutil.relativedelta import relativedelta
 from urllib.parse import quote
 
@@ -3101,24 +3102,23 @@ class FileView(APIView):
 
     def get(self, request, repo_id, format=None):
         # view file
-        repo = get_repo(repo_id)
-        if not repo:
-            return api_error(status.HTTP_404_NOT_FOUND, 'Library not found.')
-
         path = request.GET.get('p', None)
         if not path:
             return api_error(status.HTTP_400_BAD_REQUEST, 'Path is missing.')
 
         path = normalize_file_path(path)
+        if not path:
+            return api_error(status.HTTP_400_BAD_REQUEST, 'Path is invalid.')
+
+        repo = get_repo(repo_id)
+        if not repo:
+            return api_error(status.HTTP_404_NOT_FOUND, 'Library not found.')
 
         # Check repo-level permission before probing path existence.
         repo_perm = check_permission(repo_id, request.user.username)
         if not repo_perm or repo_perm == PERMISSION_INVISIBLE:
             return api_error(status.HTTP_403_FORBIDDEN,
                     'You do not have permission to access this file.')
-
-        if not path:
-            return api_error(status.HTTP_404_NOT_FOUND, "File not found")
 
         file_id = None
         try:
@@ -3394,23 +3394,25 @@ class FileView(APIView):
 
     def delete(self, request, repo_id, format=None):
         # delete file
-        repo = get_repo(repo_id)
-        if not repo:
-            return api_error(status.HTTP_404_NOT_FOUND, 'Library not found.')
-
         path = request.GET.get('p', None)
         if not path:
             return api_error(status.HTTP_400_BAD_REQUEST, 'Path is missing.')
 
         path = normalize_file_path(path)
+        if not path:
+            return api_error(status.HTTP_400_BAD_REQUEST, 'Path is invalid.')
+
+        # Match seafile_del_file's NFC normalization so existence check and delete agree.
+        path = unicodedata.normalize('NFC', path)
+
+        repo = get_repo(repo_id)
+        if not repo:
+            return api_error(status.HTTP_404_NOT_FOUND, 'Library not found.')
 
         # Check repo-level permission before probing path existence.
         repo_perm = check_permission(repo_id, request.user.username)
         if not repo_perm or repo_perm == PERMISSION_INVISIBLE:
             return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
-
-        if not path:
-            return api_error(status.HTTP_404_NOT_FOUND, 'File not found')
 
         try:
             file_id = seafile_api.get_file_id_by_path(repo_id, path)
@@ -3466,6 +3468,14 @@ class FileDetailView(APIView):
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
         path = normalize_file_path(path)
+        if not path:
+            error_msg = 'p invalid.'
+            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+        commit_id = request.GET.get('commit_id', None)
+        if commit_id and not re.fullmatch(r'[0-9a-f]{40}', commit_id):
+            error_msg = 'commit_id invalid.'
+            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
         # resource check
         repo = seafile_api.get_repo(repo_id)
@@ -3479,17 +3489,19 @@ class FileDetailView(APIView):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
-        if not path:
-            error_msg = 'File %s not found.' % path
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        commit_id = request.GET.get('commit_id', None)
         try:
             if commit_id:
                 obj_id = seafile_api.get_file_id_by_commit_and_path(repo_id,
                         commit_id, path)
             else:
                 obj_id = seafile_api.get_file_id_by_path(repo_id, path)
+        except SearpcError as e:
+            if commit_id and str(e) == 'bad commit id':
+                error_msg = 'Commit %s not found.' % commit_id
+                return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+            logger.error(e)
+            error_msg = 'Internal Server Error'
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
