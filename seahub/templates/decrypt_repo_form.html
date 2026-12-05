@@ -1,6 +1,8 @@
 {% extends "base_for_small_panel.html" %}
 {% load i18n %}
 
+{% block sub_title %}{{repo.name}} - {% endblock %}
+
 {% block extra_style %}
 {{ block.super }}
 <style type="text/css">
@@ -49,35 +51,43 @@
 
 {% block main_panel %}
 <div class="mt-9 mb-4 mx-auto small-panel">
-  <form action="" method="post" id="repo-decrypt-form" class="lib-decrypt-form text-center">
+  <form action="" method="post" id="repo-decrypt-form" class="lib-decrypt-form text-center" aria-labelledby="repo-decrypt-title repo-decrypt-library-name" novalidate>
     <img class="lock-icon" src="{{MEDIA_URL}}img/lock.png" alt="" aria-hidden="true" />
-    <p class="intro">{% trans "This library is password protected" %}</p>
-    <p class="tip">{% trans "The password will be kept in the server for only 1 hour." %}</p>
+    <h1 id="repo-decrypt-title" class="intro">{% trans "This library is password protected" %}</h1>
+    <span id="repo-decrypt-library-name" hidden>{{ repo.name }}</span>
+    <p id="repo-decrypt-tip" class="tip">{% trans "The password will be kept in the server for only 1 hour." %}</p>
     <label class="visually-hidden" for="password">{% trans "Password" %}</label>
-    <input type="password" name="password" id="password" class="form-control password-input" placeholder="{% trans 'Password' %}" aria-describedby="repo-decrypt-error" autocomplete="off" autofocus />
-    <p id="repo-decrypt-error" class="error text-start hide" role="alert"></p>
+    <input type="password" name="password" id="password" class="form-control password-input" placeholder="{% trans 'Password' %}" aria-describedby="repo-decrypt-tip" autocomplete="off" required />
+    <p id="repo-decrypt-error" class="error text-start hide" role="alert" data-form-error></p>
     <button type="submit" class="btn btn-primary sf-btn-submit submit">{% trans "Submit" %}</button>
   </form>
 </div>
 {% endblock %}
 {% block extra_script %}
+{% trans "Please enter the password." as password_required %}
+{% trans "Failed. Please check the network." as decrypt_failure %}
 <script type="text/javascript">
+  $(function() {
+    formValidation.setup(document.getElementById('repo-decrypt-form'));
+  });
   $('#password').on('input', function() {
-    $('#repo-decrypt-error').addClass('hide').empty();
+    formValidation.clear(this.form);
   });
 
   $('#repo-decrypt-form').on('submit', function() {
-    var $form = $(this),
-        password = $('[name="password"]', $form).val().trim(),
-        $error = $('.error', $form);
+    var $form = $(this);
+    if ($form.attr('aria-busy') === 'true') return false;
 
+    var passwordField = this.elements.namedItem('password');
+    var password = passwordField.value.trim();
     if (!password) {
-        $error.html("{% trans "Please enter the password." %}").removeClass('hide');
-        return false;
+        return formValidation.showError(this, 'password', "{{ password_required|escapejs }}");
     }
 
+    formValidation.clear(this);
     var $submitBtn = $('[type="submit"]', $form);
-    disable($submitBtn);
+    $form.attr('aria-busy', 'true');
+    $submitBtn.attr('aria-disabled', 'true').addClass('btn-disabled');
     $.ajax({
         url: "{% url 'api-v2.1-repo-set-password' repo.id %}",
         type: "POST",
@@ -91,9 +101,18 @@
             location.href = "{{ next|escapejs }}";
         },
         error: function(xhr) {
-            var error_msg = prepareAjaxErrorMsg(xhr);
-            $error.html(error_msg).removeClass('hide');
-            enable($submitBtn);
+            $form.removeAttr('aria-busy');
+            $submitBtn.removeAttr('aria-disabled').removeClass('btn-disabled');
+
+            var fallback = "{{ decrypt_failure|escapejs }}";
+            var message;
+            try {
+                message = prepareAjaxErrorMsg(xhr);
+            } catch (error) {
+                message = fallback;
+            }
+            var keepPasswordFocus = document.activeElement === passwordField;
+            formValidation.showError($form[0], [], message || fallback, { focus: !keepPasswordFocus });
         }
     });
 
