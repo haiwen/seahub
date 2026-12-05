@@ -34,6 +34,12 @@
     data-search-failed="{% trans 'Search failed' %}"
 >
     <div class="wiki2-search-modal__dialog" role="document">
+        <div class="wiki2-search-modal__header">
+            <h2 class="wiki2-search-modal__title">{% trans "Search" %}</h2>
+            <button type="button" class="wiki2-search-modal__close" id="wiki-search-close" aria-label="{% trans 'Close' %}">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
         <div class="wiki2-search-modal__body">
             <div class="wiki2-search-input">
                 <span class="d-flex search-icon-left input-icon-addon" aria-hidden="true">
