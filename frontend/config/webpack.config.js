@@ -251,6 +251,7 @@ module.exports = function (webpackEnv) {
       minimizer: [
         // This is only used in production mode
         new TerserPlugin({
+          parallel: process.env.SEAHUB_BUILD_WORKERS ? Number(process.env.SEAHUB_BUILD_WORKERS) : true,
           terserOptions: {
             parse: {
               // We want terser to parse ecma 8 code. However, we don't want it
@@ -290,7 +291,9 @@ module.exports = function (webpackEnv) {
           },
         }),
         // This is only used in production mode
-        new CssMinimizerPlugin(),
+        new CssMinimizerPlugin({
+          parallel: process.env.SEAHUB_BUILD_WORKERS ? Number(process.env.SEAHUB_BUILD_WORKERS) : true,
+        }),
       ],
       // Automatically split vendor and commons
       // https://twitter.com/wSokra/status/969633336732905474
