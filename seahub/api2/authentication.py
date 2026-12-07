@@ -3,9 +3,9 @@ import datetime
 import logging
 from rest_framework import status
 from rest_framework.authentication import BaseAuthentication, SessionAuthentication
-from rest_framework.exceptions import APIException
+from rest_framework.exceptions import APIException, PermissionDenied
 
-from seaserv import ccnet_api
+from seaserv import ccnet_api, seafile_api
 
 from seahub.auth.models import AnonymousUser
 from seahub.base.accounts import User
@@ -75,6 +75,10 @@ class TokenAuthentication(BaseAuthentication):
         try:
             token = Token.objects.get(key=key)
         except Token.DoesNotExist:
+            if RepoAPITokens.objects.filter(token=key).exists():
+                raise AuthenticationFailed(
+                    'Repo API token cannot be used for account API. Please use /api/v2.1/via-repo-token/ endpoints.'
+                )
             raise AuthenticationFailed('Invalid token')
 
         try:
@@ -177,18 +181,26 @@ class RepoAPITokenAuthentication(BaseAuthentication):
             msg = 'Invalid token header. Token string should not contain spaces.'
             raise AuthenticationFailed(msg)
 
-        rat = RepoAPITokens.objects.filter(token=auth[1]).first()
+        key = auth[1]
+        rat = RepoAPITokens.objects.filter(token=key).first()
+        if not rat and ENABLE_OCM:
+            rat = OCMShare.objects.filter(shared_secret=key).first()
+            if rat:
+                # if is request by remote server through ocm, use from_user instead of app_name
+                rat.app_name = rat.from_user
         if not rat:
-            if not ENABLE_OCM:
-                raise AuthenticationFailed('Token inactive or deleted')
-            rat = OCMShare.objects.filter(shared_secret=auth[1]).first()
-            if not rat:
-                raise AuthenticationFailed('Token inactive or deleted')
-            # if is request by remote server through ocm, use from_user instead of app_name
-            rat.app_name = rat.from_user
+            if TokenV2.objects.filter(key=key).exists() or Token.objects.filter(key=key).exists():
+                raise AuthenticationFailed(
+                    'Account token cannot be used for via-repo-token API. Please use a repo API token.'
+                )
+            raise AuthenticationFailed('Token inactive or deleted')
+
+        repo = seafile_api.get_repo(rat.repo_id)
+        if repo and repo.encrypted:
+            raise PermissionDenied('Encrypted library does not support API tokens.')
         request.repo_api_token_obj = rat
 
-        return AnonymousUser(), auth[1]
+        return AnonymousUser(), key
 
 
 class SdocJWTTokenAuthentication(BaseAuthentication):
