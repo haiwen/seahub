@@ -1,6 +1,7 @@
 # Copyright (c) 2012-2016 Seafile Ltd.
 import logging
 
+from constance import config
 from django.contrib import messages
 from django.http import HttpResponseRedirect, Http404
 from django.shortcuts import get_object_or_404, render
@@ -30,6 +31,10 @@ def token_view(request, token):
     if i.is_expired():
         raise Http404
 
+    context = {
+        'iv': i,
+        'strong_pwd_required': config.USER_STRONG_PASSWORD_REQUIRED,
+    }
     vid = get_virtual_id_by_email(i.accepter)
     if request.method == 'GET':
         try:
@@ -40,7 +45,7 @@ def token_view(request, token):
         except User.DoesNotExist:
             pass
 
-        return render(request, 'invitations/token_view.html', {'iv': i, })
+        return render(request, 'invitations/token_view.html', context)
 
     if request.method == 'POST':
         passwd = request.POST.get('password', '')
@@ -52,13 +57,13 @@ def token_view(request, token):
             if user.is_active is True:
                 # user is active return exist
                 messages.error(request, _('A user with this email already exists.'))
-                return render(request, 'invitations/token_view.html', {'iv': i, })
+                return render(request, 'invitations/token_view.html', context)
             else:
                 # user is inactive
                 # non-guest role user can not accept invitation
                 if user.role != GUEST_USER:
                     messages.error(request, _('An (inactive) regular account already exists for this mail address, can not proceed to accept the invitation.'))
-                    return render(request, 'invitations/token_view.html', {'iv': i, })
+                    return render(request, 'invitations/token_view.html', context)
                 
                 user.set_password(passwd)
                 user.is_active = True
