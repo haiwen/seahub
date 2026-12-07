@@ -17,6 +17,7 @@ from seahub.api2.throttling import UserRateThrottle
 from seahub.api2.utils import api_error
 from seahub.auth.decorators import login_required
 from seahub.organizations.api.permissions import IsOrgAdmin
+from seahub.organizations.api.utils import check_org_admin
 from seahub.organizations.decorators import org_staff_required
 from seahub.settings import ADMIN_LOGS_EXPORT_MAX_DAYS
 
@@ -28,6 +29,7 @@ class OrgLogsExport(APIView):
     permission_classes = (IsOrgAdmin, IsProVersion)
     throttle_classes = (UserRateThrottle,)
 
+    @check_org_admin
     def get(self, request, org_id):
         start = request.GET.get('start', None)
         end = request.GET.get('end', None)
