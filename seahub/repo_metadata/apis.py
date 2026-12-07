@@ -5,6 +5,7 @@ import posixpath
 from datetime import datetime, timezone
 
 from rest_framework.authentication import SessionAuthentication
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
@@ -42,8 +43,21 @@ from seahub.ai.utils import verify_ai_config, verify_chat_ai_config
 logger = logging.getLogger(__name__)
 
 
+class BaseMetadataAPIView(APIView):
+    allow_encrypted_delete = False
 
-class MetadataManage(APIView):
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if 'repo_id' not in kwargs or (self.allow_encrypted_delete and request.method == 'DELETE'):
+            return
+
+        repo = seafile_api.get_repo(kwargs['repo_id'])
+        if repo and repo.encrypted:
+            raise PermissionDenied({'error_msg': 'Encrypted library does not support metadata.'})
+
+
+class MetadataManage(BaseMetadataAPIView):
+    allow_encrypted_delete = True
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated, )
     throttle_classes = (UserRateThrottle, )
@@ -232,7 +246,7 @@ class MetadataManage(APIView):
         return Response({'success': True})
 
 
-class MetadataCheckRecordsLimit(APIView):
+class MetadataCheckRecordsLimit(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated, )
     throttle_classes = (UserRateThrottle, )
@@ -275,7 +289,7 @@ class MetadataCheckRecordsLimit(APIView):
         })
 
 
-class MetadataDetailsSettingsView(APIView):
+class MetadataDetailsSettingsView(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated, )
     throttle_classes = (UserRateThrottle, )
@@ -317,7 +331,7 @@ class MetadataDetailsSettingsView(APIView):
         return Response({'success': True})
 
 
-class MetadataGlobalHiddenColumnsView(APIView):
+class MetadataGlobalHiddenColumnsView(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -347,7 +361,7 @@ class MetadataGlobalHiddenColumnsView(APIView):
         return Response({'success': True})
 
 
-class MetadataRecords(APIView):
+class MetadataRecords(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated, )
     throttle_classes = (UserRateThrottle, )
@@ -533,7 +547,7 @@ class MetadataRecords(APIView):
         return Response({'success': True})
 
 
-class MetadataRecord(APIView):
+class MetadataRecord(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -713,7 +727,7 @@ class MetadataRecord(APIView):
         return Response({'success': True})
 
 
-class MetadataColumns(APIView):
+class MetadataColumns(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -878,7 +892,7 @@ class MetadataColumns(APIView):
         return Response({'success': True})
 
 
-class MetadataBatchRecords(APIView):
+class MetadataBatchRecords(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -978,7 +992,7 @@ class MetadataBatchRecords(APIView):
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
 
-class MetadataFolders(APIView):
+class MetadataFolders(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -1114,7 +1128,7 @@ class MetadataFolders(APIView):
         return Response({'success': True})
 
 
-class MetadataViews(APIView):
+class MetadataViews(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -1304,7 +1318,7 @@ class MetadataViews(APIView):
         return Response({'success': True})
 
 
-class MetadataViewsDuplicateView(APIView):
+class MetadataViewsDuplicateView(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -1357,7 +1371,7 @@ class MetadataViewsDuplicateView(APIView):
         return Response({'view': new_view})
 
 
-class MetadataViewsDetailView(APIView):
+class MetadataViewsDetailView(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -1391,7 +1405,7 @@ class MetadataViewsDetailView(APIView):
         return Response({'view': view})
 
 
-class MetadataViewsMoveView(APIView):
+class MetadataViewsMoveView(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -1466,7 +1480,7 @@ class MetadataViewsMoveView(APIView):
         return Response({'navigation': results['navigation']})
 
 
-class FacesRecords(APIView):
+class FacesRecords(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -1551,7 +1565,7 @@ class FacesRecords(APIView):
         })
 
 
-class FacesRecord(APIView):
+class FacesRecord(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -1624,7 +1638,7 @@ class FacesRecord(APIView):
         return Response({'success': True})
 
 
-class PeoplePhotos(APIView):
+class PeoplePhotos(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -1893,7 +1907,7 @@ class PeoplePhotos(APIView):
         return Response({'success': True})
 
 
-class FaceRecognitionManage(APIView):
+class FaceRecognitionManage(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated, )
     throttle_classes = (UserRateThrottle, )
@@ -2016,7 +2030,7 @@ class FaceRecognitionManage(APIView):
         return Response({'success': True})
 
 
-class MetadataAISummaryStatusManage(APIView):
+class MetadataAISummaryStatusManage(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -2191,7 +2205,7 @@ class MetadataAISummaryStatusManage(APIView):
         return Response({'success': True})
 
 
-class MetadataExtractFileDetails(APIView):
+class MetadataExtractFileDetails(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -2230,7 +2244,7 @@ class MetadataExtractFileDetails(APIView):
         return Response({'details': resp})
 
 
-class MetadataRecognizeFaces(APIView):
+class MetadataRecognizeFaces(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -2271,7 +2285,7 @@ class MetadataRecognizeFaces(APIView):
 
 
 # tags
-class MetadataTagsStatusManage(APIView):
+class MetadataTagsStatusManage(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -2344,7 +2358,7 @@ class MetadataTagsStatusManage(APIView):
         return Response({'success': True})
 
 
-class MetadataTags(APIView):
+class MetadataTags(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -2612,7 +2626,7 @@ class MetadataTags(APIView):
         return Response({'success': True})
 
 
-class MetadataTagsLinks(APIView):
+class MetadataTagsLinks(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -2831,7 +2845,7 @@ class MetadataTagsLinks(APIView):
         return Response({'success': True})
 
 
-class MetadataFileTags(APIView):
+class MetadataFileTags(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -2882,7 +2896,7 @@ class MetadataFileTags(APIView):
         return Response({'success': True })
 
 
-class MetadataTagFiles(APIView):
+class MetadataTagFiles(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -2938,7 +2952,7 @@ class MetadataTagFiles(APIView):
         return Response(tag_files_query)
 
 
-class MetadataTagsFiles(APIView):
+class MetadataTagsFiles(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -3003,7 +3017,7 @@ class MetadataTagsFiles(APIView):
         return Response(tags_files_query)
 
 
-class MetadataMergeTags(APIView):
+class MetadataMergeTags(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -3142,7 +3156,7 @@ class MetadataMergeTags(APIView):
         return Response({'success': True})
 
 
-class PeopleCoverPhoto(APIView):
+class PeopleCoverPhoto(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -3207,7 +3221,7 @@ class PeopleCoverPhoto(APIView):
         return Response({'success': True})
 
 
-class MetadataMigrateTags(APIView):
+class MetadataMigrateTags(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -3397,7 +3411,7 @@ class MetadataMigrateTags(APIView):
         return Response({'success': True})
 
 
-class MetadataExportTags(APIView):
+class MetadataExportTags(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -3453,7 +3467,7 @@ class MetadataExportTags(APIView):
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
 
-class MetadataImportTags(APIView):
+class MetadataImportTags(BaseMetadataAPIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -3631,7 +3645,7 @@ class MetadataImportTags(APIView):
         return Response({'success': True})
 
 
-class MetadataStatistics(APIView):
+class MetadataStatistics(BaseMetadataAPIView):
     """
     API for retrieving library metadata statistics for the statistics view.
     """
