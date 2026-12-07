@@ -1168,8 +1168,8 @@ class Repos(APIView):
                              'Failed to create library.')
         else:
             try:
-                passwd = request.data.get("passwd", None)
-                if not passwd:
+                repo = seafile_api.get_repo(repo_id)
+                if repo and not repo.encrypted:
                     self._enable_metadata_and_tags(repo_id, username)
             except Exception as e:
                 logger.error(e)

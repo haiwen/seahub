@@ -6,6 +6,7 @@ import json
 import time
 import pytest
 import uuid
+from unittest.mock import patch
 import pytest
 pytestmark = pytest.mark.django_db
 
@@ -19,6 +20,7 @@ from tests.api.urls import (
 from tests.common.utils import apiurl, urljoin, randstring
 from tests.common.common import SEAFILE_BASE_URL
 
+from seahub.repo_metadata.models import RepoMetadata
 from seahub.test_utils import BaseTestCase
 
 # TODO: all tests should be run on an encrypted repo
@@ -148,6 +150,8 @@ class NewReposApiTest(BaseTestCase):
 
         self.config.ENABLE_ENCRYPTED_LIBRARY = True
 
+    @patch('seahub.api2.views.ENABLE_METADATA_MANAGEMENT', True)
+    @patch('seahub.api2.views.ENABLE_METADATA_FOR_NEW_LIBRARY', True)
     def test_create_encrypted_repo(self):
         """Test create an encrypted repo with the secure keys generated on client
         side.
@@ -170,6 +174,7 @@ class NewReposApiTest(BaseTestCase):
         assert repo['encrypted']
         assert repo['magic'] == enc_info.magic
         assert repo['random_key'] == enc_info.random_key
+        self.assertFalse(RepoMetadata.objects.filter(repo_id=repo_id).exists())
 
         # validate the password on server
         set_password_url = apiurl('/api2/repos/{}/'.format(repo['repo_id']))
@@ -177,6 +182,20 @@ class NewReposApiTest(BaseTestCase):
 
         # do some file operation
         self.create_file(repo_id=repo['repo_id'], parent_dir='/', filename='repo-test', username=self.admin.username)
+
+    @patch('seahub.api2.views.ENABLE_METADATA_MANAGEMENT', True)
+    @patch('seahub.api2.views.ENABLE_METADATA_FOR_NEW_LIBRARY', True)
+    def test_create_encrypted_repo_with_password_does_not_enable_metadata(self):
+        response = self.client.post(REPOS_URL, data={
+            'name': 'enc-test-' + randstring(6),
+            'passwd': randstring(16),
+        })
+
+        self.assertEqual(200, response.status_code)
+        repo = response.json()
+        self.addCleanup(self.remove_repo, repo['repo_id'])
+        self.assertTrue(repo['encrypted'])
+        self.assertFalse(RepoMetadata.objects.filter(repo_id=repo['repo_id']).exists())
 
     def test_create_encrypted_repo_with_disable_create_enc_library(self):
         """Test create an encrypted repo with the secure keys generated on client

@@ -89,6 +89,68 @@ class MetadataManagerTest(BaseTestCase):
     #     self.assertEqual(400, resp.status_code)
 
 
+class EncryptedRepoMetadataTest(BaseTestCase):
+
+    def setUp(self):
+        self.repo_id = self.create_repo(
+            name='test-encrypted-metadata', desc='',
+            username=self.admin.username, passwd='test-password',
+        )
+        self.management_url = reverse('api-v2.1-metadata', args=[self.repo_id])
+
+    def tearDown(self):
+        self.remove_repo(self.repo_id)
+
+    def test_encrypted_repo_rejects_metadata_requests(self):
+        self.login_as(self.admin)
+        cases = (
+            (self.client.get, self.management_url),
+            (self.client.put, self.management_url),
+            (self.client.get, reverse('api-v2.1-metadata-records', args=[self.repo_id])),
+            (self.client.get, reverse('api-v2.1-metadata-views', args=[self.repo_id])),
+            (self.client.delete, reverse('api-v2.1-metadata-views', args=[self.repo_id])),
+            (self.client.get, reverse('api-v2.1-metadata-tags', args=[self.repo_id])),
+        )
+        for request, url in cases:
+            with self.subTest(method=request.__name__, url=url):
+                response = request(url)
+
+                self.assertEqual(403, response.status_code)
+                self.assertEqual(
+                    {'error_msg': 'Encrypted library does not support metadata.'},
+                    response.json(),
+                )
+
+    def test_unauthenticated_request_fails_before_encrypted_repo_check(self):
+        with patch('seahub.repo_metadata.apis.seafile_api.get_repo') as get_repo:
+            response = self.client.get(self.management_url)
+
+        self.assertEqual(403, response.status_code)
+        self.assertIn('detail', response.json())
+        get_repo.assert_not_called()
+
+    @patch('seahub.repo_metadata.apis.MetadataServerAPI')
+    def test_encrypted_repo_allows_only_repo_admin_to_delete_legacy_metadata(self, metadata_server_api):
+        metadata = RepoMetadata.objects.enable_metadata_and_tags(self.repo_id)
+        RepoMetadataViews.objects.add_view(self.repo_id, 'All files', 'table')
+
+        self.login_as(self.user)
+        response = self.client.delete(self.management_url)
+        self.assertEqual(403, response.status_code)
+        metadata_server_api.assert_not_called()
+
+        self.logout()
+        self.login_as(self.admin)
+        response = self.client.delete(self.management_url)
+
+        self.assertEqual(200, response.status_code)
+        metadata_server_api.return_value.delete_base.assert_called_once_with()
+        metadata.refresh_from_db()
+        self.assertFalse(metadata.enabled)
+        self.assertFalse(metadata.tags_enabled)
+        self.assertFalse(RepoMetadataViews.objects.filter(repo_id=self.repo_id).exists())
+
+
 class MetadataAISummaryStatusTest(BaseTestCase):
     def setUp(self):
         self.login_as(self.user)

@@ -497,7 +497,7 @@ def list_user_admin_reops(request):
     repos_metadata = RepoMetadata.objects.filter(repo_id__in=repo_ids)
     repo_metadata_dict = {repo_metadata.repo_id: repo_metadata.enabled for repo_metadata in repos_metadata}
     for repo in repo_info_list:
-        repo['enable_metadata'] = repo_metadata_dict.get(repo['repo_id'], False)
+        repo['enable_metadata'] = False if repo['encrypted'] else repo_metadata_dict.get(repo['repo_id'], False)
     return repo_info_list
 
 # TODO
