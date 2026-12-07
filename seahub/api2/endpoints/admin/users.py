@@ -620,7 +620,6 @@ class AdminUsers(APIView):
             is_active, role = None, None
 
         start = (page - 1) * per_page
-        limit = per_page + 1
         source = request.GET.get('source', 'DB').lower().strip()
         if source not in ['db', 'ldapimport']:
             # source: 'DB' or 'LDAPImport', default is 'DB'
@@ -667,7 +666,7 @@ class AdminUsers(APIView):
             else:
                 try:
                     ccnet_db = CcnetDB()
-                    users, total_count = ccnet_db.list_eligible_users(start, limit, is_active, role)
+                    users, total_count = ccnet_db.list_eligible_users(start, per_page, is_active, role)
                 except Exception:
                     users = ccnet_api.get_emailusers('DB', start, per_page)
 
