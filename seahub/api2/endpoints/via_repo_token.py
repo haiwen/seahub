@@ -169,8 +169,12 @@ class ViaRepoDirView(APIView):
                 error_msg = 'Internal Server Error'
                 return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
-            response_dict = {}
-            response_dict['dirent_list'] = []
+            response_dict = {
+                'repo_id': repo.id,
+                'repo_name': repo.repo_name,
+                'encrypted': repo.encrypted,
+                'dirent_list': [],
+            }
 
             if request_type == 'f':
                 for item in dir_file_info_list:
@@ -221,7 +225,9 @@ class ViaRepoDirView(APIView):
         response_dict = {}
         response_dict["user_perm"] = permission
         response_dict["dir_id"] = dir_id
+        response_dict["repo_id"] = repo.id
         response_dict["repo_name"] = repo.repo_name
+        response_dict["encrypted"] = repo.encrypted
 
         if request_type == 'f':
             response_dict['dirent_list'] = all_file_info_list
@@ -524,6 +530,7 @@ class RepoInfoView(APIView):
         data = {
             'repo_id': repo.id,
             'repo_name': repo.name,
+            'encrypted': repo.encrypted,
             'size': repo.size,
             'file_count': repo.file_count,
             'last_modified': timestamp_to_isoformat_timestr(repo.last_modify),

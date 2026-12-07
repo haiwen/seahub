@@ -5,10 +5,12 @@ import os
 
 import json
 import uuid
+from unittest.mock import patch
 
 from django.urls import reverse
 from seaserv import seafile_api
 
+from seahub.api2.models import Token, TokenV2
 from seahub.repo_api_tokens.models import RepoAPITokens
 # Face recognition has been removed. Keep the related tests below commented out
 # until legacy metadata cleanup needs to be tested again.
@@ -62,7 +64,85 @@ class ViaRepoDirTest(BaseTestCase):
         token = hmac.new(unique.encode('utf-8'), digestmod=sha1).hexdigest()
         headers = {'HTTP_AUTHORIZATION': 'token ' + token}
         resp = self.client.get(self.url, **headers)
-        assert resp.status_code in (401, 403)
+        self.assertEqual(401, resp.status_code)
+        self.assertEqual({'detail': 'Token inactive or deleted'}, resp.json())
+
+    def test_dir_listing_includes_repo_fields_and_integer_mtime(self):
+        headers = {'HTTP_AUTHORIZATION': 'token ' + self.repo_r_api_token_obj.token}
+        for recursive in ('0', '1'):
+            with self.subTest(recursive=recursive):
+                response = self.client.get(self.url, {'recursive': recursive}, **headers)
+
+                self.assertEqual(200, response.status_code)
+                result = response.json()
+                self.assertEqual(self.repo_id, result['repo_id'])
+                self.assertEqual(self.repo.repo_name, result['repo_name'])
+                self.assertFalse(result['encrypted'])
+                self.assertEqual(
+                    {self.folder_name, self.file_name},
+                    {entry['name'] for entry in result['dirent_list']},
+                )
+                for entry in result['dirent_list']:
+                    self.assertIs(type(entry['mtime']), int)
+
+    def test_repo_info_includes_encrypted(self):
+        headers = {'HTTP_AUTHORIZATION': 'token ' + self.repo_r_api_token_obj.token}
+        response = self.client.get(reverse('via-fetch-repo'), **headers)
+
+        self.assertEqual(200, response.status_code)
+        self.assertFalse(response.json()['encrypted'])
+
+    def test_repo_token_rejected_by_account_api(self):
+        headers = {'HTTP_AUTHORIZATION': 'token ' + self.repo_r_api_token_obj.token}
+        response = self.client.get('/api2/account/info/', **headers)
+
+        self.assertEqual(401, response.status_code)
+        self.assertEqual(
+            {'detail': 'Repo API token cannot be used for account API. Please use /api/v2.1/via-repo-token/ endpoints.'},
+            response.json(),
+        )
+
+    def test_account_tokens_rejected_by_repo_api(self):
+        tokens = (
+            Token.objects.get_or_create(user=self.user.username)[0],
+            TokenV2.objects.create(user=self.user.username, platform='linux', device_id='test-device'),
+        )
+        for token in tokens:
+            with self.subTest(token_type=type(token).__name__):
+                response = self.client.get(self.url, HTTP_AUTHORIZATION='Token ' + token.key)
+
+                self.assertEqual(401, response.status_code)
+                self.assertEqual(
+                    {'detail': 'Account token cannot be used for via-repo-token API. Please use a repo API token.'},
+                    response.json(),
+                )
+
+    def test_legacy_token_for_encrypted_repo_is_rejected(self):
+        token = RepoAPITokens.objects.create_token(
+            'legacy-app', self.enc_repo.id, self.user.username, permission='rw')
+        self.addCleanup(self.remove_repo, self.enc_repo.id)
+        headers = {'HTTP_AUTHORIZATION': 'token ' + token.token}
+        for endpoint in ('via-repo-dir', 'via-upload-link', 'via-fetch-repo'):
+            with self.subTest(endpoint=endpoint):
+                response = self.client.get(reverse(endpoint), {'path': '/'}, **headers)
+
+                self.assertEqual(403, response.status_code)
+                self.assertEqual({'detail': 'Encrypted library does not support API tokens.'}, response.json())
+
+    @patch('seahub.api2.endpoints.internal_api.is_valid_internal_jwt', return_value=True)
+    def test_internal_file_access_rejects_legacy_token_for_encrypted_repo(self, _):
+        token = RepoAPITokens.objects.create_token(
+            'legacy-app', self.enc_repo.id, self.user.username, permission='rw')
+        self.addCleanup(self.remove_repo, self.enc_repo.id)
+        url = reverse('api-v2.1-internal-check-file-op-access', args=[self.enc_repo.id])
+
+        response = self.client.post(url, {'path': '/test.txt', 'op': 'download', 'token': token.token})
+
+        self.assertEqual(403, response.status_code)
+        self.assertEqual(
+            {'error_msg': 'Encrypted library does not support API tokens.'},
+            response.json(),
+        )
 
     def test_mkdir_repo_from_valid_r_token(self):
         data = {
