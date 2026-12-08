@@ -243,8 +243,9 @@ class FileView(APIView):
 
             if empty_file_path:
                 # get file server update url
+                obj_id = json.dumps({'parent_dir': parent_dir})
                 update_token = seafile_api.get_fileserver_access_token(
-                        repo_id, 'dummy', 'update', username)
+                        repo_id, obj_id, 'update', username)
 
                 if not update_token:
                     error_msg = 'Internal Server Error'
