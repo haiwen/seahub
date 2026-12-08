@@ -55,7 +55,7 @@ def thumbnail_create(request, repo_id):
         return HttpResponse(json.dumps({"error": err_msg}), status=403,
                             content_type=content_type)
 
-    size = request.GET.get('size') or THUMBNAIL_DEFAULT_SIZE
+    size = request.GET.get('size', THUMBNAIL_DEFAULT_SIZE)
     size, err_msg = parse_thumbnail_size(size)
     if err_msg:
         return HttpResponse(json.dumps({"error": err_msg}), status=400,
@@ -188,7 +188,7 @@ def share_link_thumbnail_create(request, token):
 
     real_path = get_real_path_by_fs_and_req_path(fileshare, req_path)
 
-    size = request.GET.get('size') or THUMBNAIL_DEFAULT_SIZE
+    size = request.GET.get('size', THUMBNAIL_DEFAULT_SIZE)
     size, err_msg = parse_thumbnail_size(size)
     if err_msg:
         return HttpResponse(json.dumps({"error": err_msg}), status=400,
