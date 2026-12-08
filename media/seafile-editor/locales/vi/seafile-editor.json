@@ -235,5 +235,16 @@
   "Horizontal_align": "Căn chỉnh ngang",
   "Underline": "Gạch chân",
   "Row_number": "Số hàng",
-  "Column_number": "Số cột"
+  "Column_number": "Số cột",
+  "This_link_is_not_verified": "This link is not verified",
+  "This_link_is_not_verified_tip": "Before continuing, please ensure you trust this link. If you do not trust the URL, do not open the link to access the site.",
+  "Copy_link": "Sao chép liên kết",
+  "Display_style": "Display style",
+  "Block": "Hiển thị dưới dạng khối",
+  "Inline": "Hiển thị trong văn bản",
+  "Rendered_formula": "Rendered formula",
+  "No_formula_yet": "No formula yet",
+  "Please_enter_formula": "Please enter formula",
+  "Inline_formula_tip": "Inline formulas cannot contain line breaks. Use Block if you need line breaks",
+  "Inline_formula_line_break_tip": "Inline formulas cannot contain line breaks. Use Block style instead"
 }

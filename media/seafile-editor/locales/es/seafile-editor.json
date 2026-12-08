@@ -235,5 +235,16 @@
   "Horizontal_align": "Alinear horizontalmente",
   "Underline": "Subrayado",
   "Row_number": "Número de fila",
-  "Column_number": "Número de columna"
+  "Column_number": "Número de columna",
+  "This_link_is_not_verified": "Este enlace no está verificado",
+  "This_link_is_not_verified_tip": "El enlace no está verificado",
+  "Copy_link": "Copiar enlace",
+  "Display_style": "Display style",
+  "Block": "Bloque",
+  "Inline": "En línea",
+  "Rendered_formula": "Rendered formula",
+  "No_formula_yet": "No formula yet",
+  "Please_enter_formula": "Please enter formula",
+  "Inline_formula_tip": "Inline formulas cannot contain line breaks. Use Block if you need line breaks",
+  "Inline_formula_line_break_tip": "Inline formulas cannot contain line breaks. Use Block style instead"
 }

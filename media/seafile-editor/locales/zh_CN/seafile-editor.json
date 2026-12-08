@@ -235,5 +235,16 @@
   "Horizontal_align": "水平对齐",
   "Underline": "下划线",
   "Row_number": "行数",
-  "Column_number": "列数"
+  "Column_number": "列数",
+  "This_link_is_not_verified": "此链接未经验证",
+  "This_link_is_not_verified_tip": "在继续之前，请确保你信任此链接。如果你不信任该URL，请不要打开链接以访问该网站。",
+  "Copy_link": "复制链接",
+  "Display_style": "显示样式",
+  "Block": "独占一行",
+  "Inline": "嵌入行内",
+  "Rendered_formula": "公式预览",
+  "No_formula_yet": "暂无公式",
+  "Please_enter_formula": "请输入公式",
+  "Inline_formula_tip": "行内公式不能包含换行。如需换行，请使用块级公式",
+  "Inline_formula_line_break_tip": "行内公式不能包含换行，请改用块级公式"
 }

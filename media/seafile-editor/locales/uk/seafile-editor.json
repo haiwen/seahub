@@ -235,5 +235,16 @@
   "Horizontal_align": "Вирівнювання по горизонталі",
   "Underline": "Підкреслений",
   "Row_number": "Номер рядка",
-  "Column_number": "Номер стовпця"
+  "Column_number": "Номер стовпця",
+  "This_link_is_not_verified": "Це посилання не перевірено",
+  "This_link_is_not_verified_tip": "Перш ніж продовжити, переконайтеся, що ви довіряєте цьому посиланню. Якщо ви не довіряєте URL-адресі, не відкривайте посилання для доступу до сайту.",
+  "Copy_link": "Копіювати посилання",
+  "Display_style": "Display style",
+  "Block": "Блок",
+  "Inline": "Вбудовано",
+  "Rendered_formula": "Rendered formula",
+  "No_formula_yet": "No formula yet",
+  "Please_enter_formula": "Please enter formula",
+  "Inline_formula_tip": "Inline formulas cannot contain line breaks. Use Block if you need line breaks",
+  "Inline_formula_line_break_tip": "Inline formulas cannot contain line breaks. Use Block style instead"
 }

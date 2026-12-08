@@ -14,7 +14,7 @@
   "Unordered_list": "無序列表",
   "Check_list_item": "檢查列表項目",
   "Insert_image": "插入圖片",
-  "Insert_formula": "插入公式",
+  "Insert_formula": "插入數學公式",
   "Formula": "公式",
   "Insert_file": "插入文件",
   "Code": "行內代碼",
@@ -235,5 +235,16 @@
   "Horizontal_align": "水平對齊",
   "Underline": "下劃線",
   "Row_number": "行號",
-  "Column_number": "列號"
+  "Column_number": "列號",
+  "This_link_is_not_verified": "这个链接未验证",
+  "This_link_is_not_verified_tip": "在继续之前，请确保您信任此链接。如果您不信任该URL，请不要打开链接以访问该网站。",
+  "Copy_link": "複製連結",
+  "Display_style": "Display style",
+  "Block": "區塊",
+  "Inline": "內聯",
+  "Rendered_formula": "Rendered formula",
+  "No_formula_yet": "No formula yet",
+  "Please_enter_formula": "Please enter formula",
+  "Inline_formula_tip": "Inline formulas cannot contain line breaks. Use Block if you need line breaks",
+  "Inline_formula_line_break_tip": "Inline formulas cannot contain line breaks. Use Block style instead"
 }
