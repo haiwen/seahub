@@ -182,10 +182,6 @@ function start_seahub () {
     echo
     echo "Seahub is started"
     echo
-
-    if [[ ${CLUSTER_MODE} != "backend" ]]; then
-        bash ${INSTALLPATH}/seahub-monitor.sh &
-    fi
 }
 
 function set_env_config () {
@@ -254,8 +250,6 @@ function clear_sessions () {
 }
 
 function stop_seahub () {
-    pkill -9 -f "seahub-monitor.sh"
-
     local pattern="seahub.wsgi:application"
     local timeout=${SEAHUB_STOP_TIMEOUT:-35}
     local i
