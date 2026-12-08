@@ -1265,6 +1265,10 @@ html, body {
   transform: translateY(-50%) rotate(90deg);
 }
 
+blockquote .sdoc-header-collapse-prefix {
+  display: none;
+}
+
 .sdoc-header-content {
   min-width: 0;
 }
