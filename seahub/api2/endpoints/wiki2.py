@@ -7,6 +7,8 @@ import posixpath
 import datetime
 import uuid
 import re
+import shutil
+import tempfile
 from copy import deepcopy
 from constance import config
 from urllib.parse import quote
@@ -1687,7 +1689,12 @@ class ImportConfluenceView(APIView):
         else:
             wiki_name = filename[:-len('.html.zip')]
             space_key = wiki_name
-        
+
+        if not space_key.strip() or space_key in ('.', '..') or any(c in space_key for c in '/\\\x00'):
+            return api_error(status.HTTP_400_BAD_REQUEST, 'Invalid Confluence space key')
+        if any(c in filename for c in '/\\\x00'):
+            return api_error(status.HTTP_400_BAD_REQUEST, 'Invalid Confluence file name')
+
         # create wiki
         try:
             repo_id = self._create_wiki(group_id, wiki_name, org_id, username)
@@ -1701,20 +1708,21 @@ class ImportConfluenceView(APIView):
         wiki = Wiki.objects.get(wiki_id=repo_id)
         if not wiki:
             return api_error(status.HTTP_404_NOT_FOUND, 'Wiki not found')
-        extract_dir = '/tmp/wiki'
-        space_dir = os.path.join(extract_dir, space_key)
-        if not os.path.exists(space_dir):
-            os.makedirs(space_dir)
+        work_dir = None
         try:
-            tmp_zip_file = os.path.join(space_dir, filename)
+            work_dir = tempfile.mkdtemp(prefix='wiki-import-', dir='/tmp')
+            tmp_zip_file = os.path.join(work_dir, filename)
             with open(tmp_zip_file, 'wb') as f:
                 for chunk in file.chunks():
                     f.write(chunk)
         except Exception as e:
+            if work_dir is not None:
+                shutil.rmtree(work_dir, ignore_errors=True)
             logger.error(e)
             msg = 'Internal Server Error'
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, msg)
 
+        # The asynchronous import worker owns the directory once the upload is staged.
         task_id = import_conflunece_to_wiki({
             'repo_id': repo_id,
             'space_key': space_key,
