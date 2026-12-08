@@ -1458,8 +1458,12 @@ class ViaRepoMetadataRecords(APIView):
             error_msg = 'Metadata view %s not found.' % view_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
+        from seafevents.repo_metadata.view_data_sql import SQLGeneratorOptionInvalidError
+
         try:
             results = list_metadata_view_records(repo_id, username, view, tags_enabled, start, limit)
+        except SQLGeneratorOptionInvalidError as err:
+            return api_error(status.HTTP_400_BAD_REQUEST, str(err))
         except Exception as err:
             logger.error(err)
             error_msg = 'Internal Server Error'

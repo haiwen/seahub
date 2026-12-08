@@ -86,7 +86,11 @@ def list_metadata_view_records(repo_id, user, view, tags_enabled, start=0, limit
                 tags_data = metadata_server_api.query_rows(sql, all_tag_ids)
                 # update tags filter term
                 filter['filter_term'] = all_tag_ids
-    sql = gen_view_data_sql(METADATA_TABLE, columns, view_copy, start, limit, {'tags_data': tags_data, 'username': user})
+    result = gen_view_data_sql(METADATA_TABLE, columns, view_copy, start, limit, {'tags_data': tags_data, 'username': user})
+    if isinstance(result, tuple):
+        sql, sql_params = result
+    else:
+        sql, sql_params = result, []
 
     # Remove face-vectors from the query SQL because they are too large
     query_fields_str = ''
@@ -97,9 +101,9 @@ def list_metadata_view_records(repo_id, user, view, tags_enabled, start=0, limit
         column_name_str = '`%s`, ' % column_name
         query_fields_str += column_name_str
     query_fields_str = query_fields_str.strip(', ')
-    sql = sql.replace('*', query_fields_str)
+    sql = sql.replace('*', query_fields_str, 1)
 
-    response_results = metadata_server_api.query_rows(sql, [])
+    response_results = metadata_server_api.query_rows(sql, sql_params)
     return response_results
 
 
