@@ -242,5 +242,15 @@
   "Zoom_in": "Tuvināt",
   "Zoom_out": "Tālināt",
   "Divider": "Atdalītājs",
-  "Close": "Aizvērt"
+  "Close": "Aizvērt",
+  "Insert_formula": "Ievietot formulu",
+  "Insert_table": "Ievietot tabulu",
+  "Display_style": "Display style",
+  "Block": "Blokā",
+  "Inline": "Rindā",
+  "Rendered_formula": "Rendered formula",
+  "No_formula_yet": "No formula yet",
+  "Please_enter_formula": "Please enter formula",
+  "Inline_formula_tip": "Inline formulas cannot contain line breaks. Use Block if you need line breaks",
+  "Inline_formula_line_break_tip": "Inline formulas cannot contain line breaks. Use Block style instead"
 }

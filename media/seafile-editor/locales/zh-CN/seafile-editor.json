@@ -242,5 +242,15 @@
   "Zoom_in": "放大",
   "Zoom_out": "缩小",
   "Divider": "分隔线",
-  "Close": "关闭"
+  "Close": "关闭",
+  "Insert_formula": "插入公式",
+  "Insert_table": "添加表格",
+  "Display_style": "显示样式",
+  "Block": "独占一行",
+  "Inline": "嵌入行内",
+  "Rendered_formula": "公式预览",
+  "No_formula_yet": "暂无公式",
+  "Please_enter_formula": "请输入公式",
+  "Inline_formula_tip": "行内公式不能包含换行。如需换行，请使用块级公式",
+  "Inline_formula_line_break_tip": "行内公式不能包含换行，请改用块级公式"
 }

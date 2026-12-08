@@ -242,5 +242,15 @@
   "Zoom_in": "Acercar",
   "Zoom_out": "Alejar",
   "Divider": "Divisor",
-  "Close": "Cerrar"
+  "Close": "Cerrar",
+  "Insert_formula": "Insertar fórmula",
+  "Insert_table": "Insertar tabla",
+  "Display_style": "Display style",
+  "Block": "Bloque",
+  "Inline": "En línea",
+  "Rendered_formula": "Rendered formula",
+  "No_formula_yet": "No formula yet",
+  "Please_enter_formula": "Please enter formula",
+  "Inline_formula_tip": "Inline formulas cannot contain line breaks. Use Block if you need line breaks",
+  "Inline_formula_line_break_tip": "Inline formulas cannot contain line breaks. Use Block style instead"
 }
