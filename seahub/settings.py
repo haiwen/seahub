@@ -891,6 +891,7 @@ THUMBNAIL_EXTENSION = 'jpeg'
 THUMBNAIL_DEFAULT_SIZE = 256
 THUMBNAIL_SIZE_FOR_GRID = 512
 THUMBNAIL_SIZE_FOR_ORIGINAL = 1024
+THUMBNAIL_SIZE_LIMIT = None
 
 # size(MB) limit for generate thumbnail
 THUMBNAIL_IMAGE_SIZE_LIMIT = 30
@@ -1192,6 +1193,13 @@ for module in LOGGING_IGNORE_MODULES:
             'level': 'ERROR',
             'propagate': False
         }
+
+if THUMBNAIL_SIZE_LIMIT is None:
+    THUMBNAIL_SIZE_LIMIT = list(dict.fromkeys([
+        THUMBNAIL_DEFAULT_SIZE,
+        THUMBNAIL_SIZE_FOR_GRID,
+        THUMBNAIL_SIZE_FOR_ORIGINAL,
+    ]))
 
 # config in env
 JWT_PRIVATE_KEY = os.environ.get('JWT_PRIVATE_KEY', '') or JWT_PRIVATE_KEY

@@ -13,6 +13,7 @@ try: # Py2 and Py3 compatibility
 except:
     from urllib.request import urlretrieve
 
+from django.conf import settings
 from PIL import Image
 
 from seaserv import get_file_id_by_path, get_repo, get_file_size, \
@@ -38,6 +39,32 @@ LARGE_WIDTH_HEIGHT_THRESHOLD = 2000
 LARGE_AREA_THRESHOLD = 3000000
 # PDF size threshold for detailed page size checking (bytes)
 LARGE_PDF_SIZE_THRESHOLD = 50 * 1024 * 1024  # 50MB
+
+def get_allowed_thumbnail_sizes():
+    return getattr(settings, 'THUMBNAIL_SIZE_LIMIT', [256, 512, 1024])
+
+
+def parse_thumbnail_size(size):
+    """Parse and validate thumbnail size against the configured whitelist.
+
+    Returns (size_int, None) on success, or (None, err_msg) on failure.
+    """
+    allowed_sizes = get_allowed_thumbnail_sizes()
+    err_msg = 'Thumbnail size is invalid, available sizes are %s' % ','.join(
+        str(i) for i in allowed_sizes
+    )
+    if isinstance(size, bool):
+        return None, err_msg
+    try:
+        size = int(size)
+    except (ValueError, TypeError):
+        return None, err_msg
+
+    if size not in allowed_sizes:
+        return None, err_msg
+
+    return size, None
+
 
 def get_thumbnail_src(repo_id, size, path):
     return posixpath.join("thumbnail", repo_id, str(size), path.lstrip('/'))
@@ -96,15 +123,10 @@ def generate_thumbnail(request, repo_id, size, path):
     2. if repo is encrypted: not encrypted;
     """
 
-    try:
-        size = int(size)
-    except ValueError as e:
-        logger.error(e)
+    size, err_msg = parse_thumbnail_size(size)
+    if err_msg:
+        logger.warning(err_msg)
         return (False, 400)
-
-    thumbnail_dir = os.path.join(THUMBNAIL_ROOT, str(size))
-    if not os.path.exists(thumbnail_dir):
-        os.makedirs(thumbnail_dir)
 
     filetype, fileext = get_file_type_and_ext(os.path.basename(path))
 
@@ -115,15 +137,19 @@ def generate_thumbnail(request, repo_id, size, path):
     if not file_id:
         return (False, 400)
 
+    thumbnail_dir = os.path.join(THUMBNAIL_ROOT, str(size))
     thumbnail_file = os.path.join(thumbnail_dir, file_id)
     if os.path.exists(thumbnail_file):
         return (True, 200)
 
     repo = get_repo(repo_id)
+    if not repo:
+        return (False, 400)
     file_size = get_file_size(repo.store_id, repo.version, file_id)
 
     if filetype == PDF:
         # pdf thumbnails
+        os.makedirs(thumbnail_dir, exist_ok=True)
         return create_pdf_thumbnails(repo, file_id, path, size,
                                      thumbnail_file, file_size)
 
@@ -131,6 +157,8 @@ def generate_thumbnail(request, repo_id, size, path):
     # image thumbnails
     if file_size > THUMBNAIL_IMAGE_SIZE_LIMIT * 1024**2:
         return (False, 400)
+
+    os.makedirs(thumbnail_dir, exist_ok=True)
 
     if fileext.lower() == 'psd':
         return create_psd_thumbnails(repo, file_id, path, size,

@@ -19,7 +19,7 @@ from seahub.settings import THUMBNAIL_DEFAULT_SIZE, THUMBNAIL_EXTENSION, \
     THUMBNAIL_ROOT
 import seahub.settings as settings
 from seahub.thumbnail.utils import generate_thumbnail, \
-    get_thumbnail_src, get_share_link_thumbnail_src
+    get_thumbnail_src, get_share_link_thumbnail_src, parse_thumbnail_size
 from seahub.share.models import FileShare, check_share_link_common
 
 # Get an instance of a logger
@@ -55,7 +55,12 @@ def thumbnail_create(request, repo_id):
         return HttpResponse(json.dumps({"error": err_msg}), status=403,
                             content_type=content_type)
 
-    size = request.GET.get('size', THUMBNAIL_DEFAULT_SIZE)
+    size = request.GET.get('size') or THUMBNAIL_DEFAULT_SIZE
+    size, err_msg = parse_thumbnail_size(size)
+    if err_msg:
+        return HttpResponse(json.dumps({"error": err_msg}), status=400,
+                            content_type=content_type)
+
     success, status_code = generate_thumbnail(request, repo_id, size, path)
     if success:
         src = get_thumbnail_src(repo_id, size, path)
@@ -67,6 +72,10 @@ def thumbnail_create(request, repo_id):
                 status=status_code, content_type=content_type)
 
 def latest_entry(request, repo_id, size, path):
+    size, err_msg = parse_thumbnail_size(size)
+    if err_msg:
+        return None
+
     obj_id = get_file_id_by_path(repo_id, path)
     if obj_id:
         try:
@@ -92,6 +101,10 @@ def thumbnail_get(request, repo_id, size, path):
     return thumbnail file to web
     """
 
+    size, err_msg = parse_thumbnail_size(size)
+    if err_msg:
+        return HttpResponse(err_msg, status=400)
+
     repo = get_repo(repo_id)
     obj_id = get_file_id_by_path(repo_id, path)
 
@@ -102,12 +115,6 @@ def thumbnail_get(request, repo_id, size, path):
     # check if is allowed
     if repo.encrypted or \
         check_folder_permission(request, repo_id, path) is None:
-        return HttpResponse()
-
-    try:
-        size = int(size)
-    except ValueError as e:
-        logger.error(e)
         return HttpResponse()
 
     success = True
@@ -181,7 +188,12 @@ def share_link_thumbnail_create(request, token):
 
     real_path = get_real_path_by_fs_and_req_path(fileshare, req_path)
 
-    size = request.GET.get('size', THUMBNAIL_DEFAULT_SIZE)
+    size = request.GET.get('size') or THUMBNAIL_DEFAULT_SIZE
+    size, err_msg = parse_thumbnail_size(size)
+    if err_msg:
+        return HttpResponse(json.dumps({"error": err_msg}), status=400,
+                            content_type=content_type)
+
     success, status_code = generate_thumbnail(request, repo_id, size, real_path)
     if success:
         src = get_share_link_thumbnail_src(token, size, req_path)
@@ -193,6 +205,10 @@ def share_link_thumbnail_create(request, token):
                 status=status_code, content_type=content_type)
 
 def share_link_latest_entry(request, token, size, path):
+    size, err_msg = parse_thumbnail_size(size)
+    if err_msg:
+        return None
+
     fileshare = FileShare.objects.get_valid_file_link_by_token(token)
     if not fileshare:
         return None
@@ -225,11 +241,9 @@ def share_link_thumbnail_get(request, token, size, path):
     return thumbnail file to web
     """
 
-    try:
-        size = int(size)
-    except ValueError as e:
-        logger.error(e)
-        return HttpResponse()
+    size, err_msg = parse_thumbnail_size(size)
+    if err_msg:
+        return HttpResponse(err_msg, status=400)
 
     fileshare = FileShare.objects.get_valid_file_link_by_token(token)
     if not fileshare:
