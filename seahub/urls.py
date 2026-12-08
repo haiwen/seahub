@@ -107,7 +107,6 @@ from seahub.api2.endpoints.auth_token_by_session import AuthTokenBySession
 from seahub.api2.endpoints.repo_tags import RepoTagsView, RepoTagView
 from seahub.api2.endpoints.file_tag import RepoFileTagsView, RepoFileTagView
 from seahub.api2.endpoints.tag_filter_file import TaggedFilesView
-from seahub.api2.endpoints.related_files import RelatedFilesView, RelatedFileView
 from seahub.api2.endpoints.webdav_secret import WebdavSecretView
 from seahub.api2.endpoints.starred_items import StarredItems
 from seahub.api2.endpoints.monitored_repos import MonitoredRepos, MonitoredRepo
@@ -537,10 +536,6 @@ urlpatterns = [
             name='via-repo-token-metadata-merge-tags'),
     re_path(r'^api/v2.1/via-repo-token/recently-changed-files/$', ViaRepoRecentlyChangedFiles.as_view(), name='via-repo-token-recently-changed-files'),
     re_path(r'^api/v2.1/via-repo-token/recently-deleted-files/$', ViaRepoRecentlyDeletedFiles.as_view(), name='via-repo-token-recently-deleted-files'),
-
-    # user::related-files
-    re_path(r'^api/v2.1/related-files/$', RelatedFilesView.as_view(), name='api-v2.1-related-files'),
-    re_path(r'^api/v2.1/related-files/(?P<related_id>\d+)/$', RelatedFileView.as_view(), name='api-v2.1-related-file'),
 
     # user: markdown-lint
     re_path(r'^api/v2.1/markdown-lint/$', MarkdownLintView.as_view(), name='api-v2.1-markdown-lint'),
