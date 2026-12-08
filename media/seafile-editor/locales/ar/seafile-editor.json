@@ -13,7 +13,7 @@
   "Ordered_list": "قائمة مرتبة",
   "Unordered_list": "قائمة غير مرتبة",
   "Check_list_item": "قائمة ",
-  "Insert_image": "أضف صورة",
+  "Insert_image": "إضافة الصورة",
   "Insert_formula": "أضف معادلة",
   "Formula": "المعادلة",
   "Insert_file": "أضف ملف",
@@ -235,5 +235,16 @@
   "Horizontal_align": "محاذاة أفقية",
   "Underline": "تسطير",
   "Row_number": "رقم الصف",
-  "Column_number": "رقم العمود"
+  "Column_number": "رقم العمود",
+  "This_link_is_not_verified": "This link is not verified",
+  "This_link_is_not_verified_tip": "Before continuing, please ensure you trust this link. If you do not trust the URL, do not open the link to access the site.",
+  "Copy_link": "نسخ الرابط",
+  "Display_style": "Display style",
+  "Block": "نص مجمع",
+  "Inline": "نص مضمن",
+  "Rendered_formula": "Rendered formula",
+  "No_formula_yet": "No formula yet",
+  "Please_enter_formula": "Please enter formula",
+  "Inline_formula_tip": "Inline formulas cannot contain line breaks. Use Block if you need line breaks",
+  "Inline_formula_line_break_tip": "Inline formulas cannot contain line breaks. Use Block style instead"
 }
