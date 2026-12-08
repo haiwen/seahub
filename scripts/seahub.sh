@@ -256,7 +256,7 @@ function clear_sessions () {
 function stop_seahub () {
     pkill -9 -f "seahub-monitor.sh"
 
-    local pattern="seahub/thirdpart/bin/gunicorn"
+    local pattern="seahub.wsgi:application"
     local timeout=${SEAHUB_STOP_TIMEOUT:-35}
     local i
 
