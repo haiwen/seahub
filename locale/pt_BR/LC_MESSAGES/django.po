@@ -26,7 +26,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: seahub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 15:29+0800\n"
+"POT-Creation-Date: 2026-12-09 10:52+0800\n"
 "PO-Revision-Date: 2013-10-25 07:03+0000\n"
 "Last-Translator: Fernando Macedo, 2026\n"
 "Language-Team: Portuguese (Brazil) (http://app.transifex.com/haiwen/seahub/language/pt_BR/)\n"
@@ -56,8 +56,8 @@ msgid ""
 msgstr "Falha no login: resposta inválida do serviço ADFS/SAML. Informe o administrador da sua organização."
 
 #: seahub/adfs_auth/views.py:123 seahub/adfs_auth/views.py:139
-#: seahub/api2/endpoints/admin/users.py:788
-#: seahub/api2/endpoints/admin/users.py:1294 seahub/base/accounts.py:1246
+#: seahub/api2/endpoints/admin/users.py:787
+#: seahub/api2/endpoints/admin/users.py:1293 seahub/base/accounts.py:1246
 #: seahub/forms.py:30 seahub/institutions/api_views.py:202
 msgid "The number of users exceeds the limit."
 msgstr "O número de usuários excede o limite."
@@ -130,8 +130,8 @@ msgid "Login id can't be empty"
 msgstr "ID de login não pode estar vazio."
 
 #: seahub/api2/endpoints/admin/account.py:228
-#: seahub/api2/endpoints/admin/users.py:873
-#: seahub/api2/endpoints/admin/users.py:1322
+#: seahub/api2/endpoints/admin/users.py:872
+#: seahub/api2/endpoints/admin/users.py:1321
 #, python-format
 msgid "Login id %s already exists."
 msgstr "ID de login %s já existe."
@@ -145,17 +145,17 @@ msgid "Space quota can't be empty"
 msgstr "A cota do espaço não pode estar vazia"
 
 #: seahub/api2/endpoints/admin/account.py:257
-#: seahub/api2/endpoints/admin/users.py:1370
-#: seahub/api2/endpoints/admin/users.py:1374
-#: seahub/api2/endpoints/admin/users.py:1387
-#: seahub/api2/endpoints/admin/users.py:1391
+#: seahub/api2/endpoints/admin/users.py:1369
+#: seahub/api2/endpoints/admin/users.py:1373
+#: seahub/api2/endpoints/admin/users.py:1386
+#: seahub/api2/endpoints/admin/users.py:1390
 #: seahub/institutions/api_views.py:174
 msgid "Must be an integer that is greater than or equal to 0."
 msgstr "Deve ser um número inteiro superior ou igual a 0."
 
 #: seahub/api2/endpoints/admin/account.py:316
-#: seahub/api2/endpoints/admin/users.py:1402
-#: seahub/api2/endpoints/admin/users.py:1531 seahub/auth/forms.py:166
+#: seahub/api2/endpoints/admin/users.py:1401
+#: seahub/api2/endpoints/admin/users.py:1530 seahub/auth/forms.py:166
 #: seahub/organizations/api/admin/user_set_password.py:55
 #: seahub/views/sysadmin.py:581
 msgid "Unable to reset password."
@@ -165,7 +165,7 @@ msgstr "Não foi possível redefinir a senha."
 #: seahub/api2/endpoints/admin/groups.py:135
 #: seahub/api2/endpoints/admin/groups.py:275
 #: seahub/api2/endpoints/groups.py:237 seahub/api2/endpoints/groups.py:310
-#: seahub/api2/views.py:4652 seahub/group/forms.py:36
+#: seahub/api2/views.py:4654 seahub/group/forms.py:36
 msgid ""
 "Name can only contain letters, numbers, spaces, hyphen, dot, single quote, "
 "brackets or underscore."
@@ -198,7 +198,7 @@ msgstr "Minha Biblioteca"
 #: seahub/api2/endpoints/group_libraries.py:211
 #: seahub/api2/endpoints/group_owned_libraries.py:141
 #: seahub/api2/views.py:1146 seahub/api2/views.py:1389
-#: seahub/api2/views.py:4828
+#: seahub/api2/views.py:4830
 #| msgid "User %s already exists."
 msgid "Library name already exists."
 msgstr ""
@@ -243,8 +243,9 @@ msgstr "Sua equipe {org.org_name} foi desativada."
 
 #: seahub/api2/endpoints/admin/share_links.py:225
 #: seahub/api2/endpoints/repo_share_links.py:155
-#: seahub/api2/endpoints/share_links.py:603
-#: seahub/api2/endpoints/share_links.py:831
+#: seahub/api2/endpoints/share_links.py:604
+#: seahub/api2/endpoints/share_links.py:832
+#: seahub/api2/endpoints/via_repo_token.py:3167
 msgid "There is an associated published library."
 msgstr "Há uma biblioteca publicada associada."
 
@@ -381,91 +382,91 @@ msgstr "Espaço utilizado"
 msgid "Space Quota"
 msgstr "Cota do Armazenamento"
 
-#: seahub/api2/endpoints/admin/users.py:649
-#: seahub/api2/endpoints/admin/users.py:686
+#: seahub/api2/endpoints/admin/users.py:648
+#: seahub/api2/endpoints/admin/users.py:685
 #: seahub/organizations/api/admin/users.py:158
 msgid "There are more than 500 users, and sort is not offered."
 msgstr "Há mais de 500 usuários, ordenação não disponível."
 
-#: seahub/api2/endpoints/admin/users.py:887
+#: seahub/api2/endpoints/admin/users.py:886
 #, python-format
 msgid "Successfully added user %(user)s."
 msgstr "Usuário %(user)s adicionado com sucesso."
 
-#: seahub/api2/endpoints/admin/users.py:891
+#: seahub/api2/endpoints/admin/users.py:890
 #: seahub/api2/endpoints/admin/users_batch.py:392 seahub/views/sysadmin.py:632
 #, python-format
 msgid "You are invited to join %s"
 msgstr "Você foi convidado para entrar %s"
 
-#: seahub/api2/endpoints/admin/users.py:895
+#: seahub/api2/endpoints/admin/users.py:894
 #, python-format
 msgid "Successfully added user %(user)s. An email notification has been sent."
 msgstr "Usuário %(user)s adicionado. Notificação por e-mail enviada."
 
-#: seahub/api2/endpoints/admin/users.py:898
+#: seahub/api2/endpoints/admin/users.py:897
 #, python-format
 msgid ""
 "Successfully added user %(user)s. But email notification can not be sent, "
 "because Email service is not properly configured."
 msgstr "Usuário %(user)s adicionado, mas notificação não enviada: serviço de e-mail mal configurado."
 
-#: seahub/api2/endpoints/admin/users.py:1446
+#: seahub/api2/endpoints/admin/users.py:1445
 msgid "Edit succeeded"
 msgstr "Editado com sucesso"
 
-#: seahub/api2/endpoints/admin/users.py:1452 seahub/views/sysadmin.py:529
+#: seahub/api2/endpoints/admin/users.py:1451 seahub/views/sysadmin.py:529
 #, python-format
 msgid "Your account on %s is activated"
 msgstr "Sua conta em  %s está ativada"
 
-#: seahub/api2/endpoints/admin/users.py:1459
+#: seahub/api2/endpoints/admin/users.py:1458
 msgid "Edit succeeded, an email has been sent."
 msgstr "Editado com sucesso, um e-mail foi enviado."
 
-#: seahub/api2/endpoints/admin/users.py:1463
+#: seahub/api2/endpoints/admin/users.py:1462
 msgid ""
 "Edit succeeded, but failed to send email, please check your email "
 "configuration."
 msgstr "Editado com sucesso, mas falhou ao enviar o e-mail, favor verificar sua configuração de e-mail."
 
-#: seahub/api2/endpoints/admin/users.py:1549 seahub/auth/forms.py:194
+#: seahub/api2/endpoints/admin/users.py:1548 seahub/auth/forms.py:194
 #: seahub/organizations/api/admin/user_set_password.py:80
 #, python-format
 msgid "Reset Password on %s"
 msgstr "Redefinir senha em %s"
 
-#: seahub/api2/endpoints/admin/users.py:1553
+#: seahub/api2/endpoints/admin/users.py:1552
 #: seahub/organizations/api/admin/user_set_password.py:84
 #, python-brace-format
 msgid "A password reset link has been sent to {contact_email}."
 msgstr "Link de redefinição de senha enviado para {contact_email}."
 
-#: seahub/api2/endpoints/admin/users.py:1571 seahub/views/sysadmin.py:570
+#: seahub/api2/endpoints/admin/users.py:1570 seahub/views/sysadmin.py:570
 #, python-format
 msgid "Password has been reset on %s"
 msgstr "A senha foi reconfigurada em %s"
 
-#: seahub/api2/endpoints/admin/users.py:1573
+#: seahub/api2/endpoints/admin/users.py:1572
 #, python-format
 msgid "Successfully reset password, an email has been sent to %(user)s."
 msgstr "Senha redefinida com sucesso. E-mail enviado para %(user)s."
 
-#: seahub/api2/endpoints/admin/users.py:1577 seahub/views/sysadmin.py:604
+#: seahub/api2/endpoints/admin/users.py:1576 seahub/views/sysadmin.py:604
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s, but failed to send email to "
 "%(user)s, please check your email configuration."
 msgstr "Reiniciada com sucesso a senha para %(passwd)s, mas falhou ao enviar um e-mail %(user)s, favor verifique sua configuração de e-mail."
 
-#: seahub/api2/endpoints/admin/users.py:1580
+#: seahub/api2/endpoints/admin/users.py:1579
 #: seahub/organizations/api/admin/user_set_password.py:94
 #: seahub/views/sysadmin.py:608
 #, python-format
 msgid "Successfully reset password to %(passwd)s for user %(user)s."
 msgstr "Reiniciada com sucesso a senha para %(passwd)s para o usuário %(user)s."
 
-#: seahub/api2/endpoints/admin/users.py:1583 seahub/views/sysadmin.py:611
+#: seahub/api2/endpoints/admin/users.py:1582 seahub/views/sysadmin.py:611
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s for user %(user)s. But email "
@@ -491,13 +492,13 @@ msgstr "Arquivo com vírus não encontrado."
 #: seahub/api2/endpoints/repo_share_invitations.py:213
 #: seahub/api2/endpoints/send_upload_link_email.py:126
 #: seahub/api2/endpoints/send_upload_link_email.py:145
-#: seahub/api2/endpoints/share_links.py:616
+#: seahub/api2/endpoints/share_links.py:617
 #: seahub/api2/endpoints/subscription.py:52
 #: seahub/api2/endpoints/subscription.py:92
 #: seahub/api2/endpoints/subscription.py:129
-#: seahub/api2/endpoints/upload_links.py:335
-#: seahub/api2/endpoints/wiki2.py:519 seahub/api2/endpoints/wiki2.py:547
-#: seahub/api2/endpoints/wiki_pages.py:143 seahub/api2/views.py:4155
+#: seahub/api2/endpoints/upload_links.py:336
+#: seahub/api2/endpoints/wiki2.py:521 seahub/api2/endpoints/wiki2.py:549
+#: seahub/api2/endpoints/wiki_pages.py:143 seahub/api2/views.py:4157
 #: seahub/notifications/models.py:628 seahub/notifications/models.py:669
 #: seahub/notifications/models.py:711 seahub/notifications/models.py:762
 #: seahub/notifications/models.py:818 seahub/notifications/models.py:845
@@ -506,7 +507,7 @@ msgstr "Arquivo com vírus não encontrado."
 #: seahub/notifications/models.py:958 seahub/notifications/models.py:984
 #: seahub/notifications/models.py:1008 seahub/notifications/models.py:1025
 #: seahub/notifications/models.py:1042 seahub/notifications/models.py:1071
-#: seahub/seadoc/apis.py:2969 seahub/share/views.py:186
+#: seahub/seadoc/apis.py:2923 seahub/share/views.py:186
 #: seahub/subscription/views.py:90 seahub/utils/__init__.py:176
 #: seahub/views/__init__.py:843 seahub/views/ajax.py:398
 #: seahub/views/ajax.py:402 seahub/views/sysadmin.py:187
@@ -515,26 +516,26 @@ msgstr "Erro interno do servidor"
 
 #: seahub/api2/endpoints/copy_move_task.py:81
 #: seahub/api2/endpoints/move_folder_merge.py:137
-#: seahub/api2/endpoints/via_repo_token.py:1386
+#: seahub/api2/endpoints/via_repo_token.py:1399
 msgid "Destination path is too long."
 msgstr "O caminho destino é muito extenso"
 
 #: seahub/api2/endpoints/copy_move_task.py:91
 #: seahub/api2/endpoints/move_folder_merge.py:133
-#: seahub/api2/endpoints/via_repo_token.py:1382
+#: seahub/api2/endpoints/via_repo_token.py:1395
 msgid "Invalid destination path"
 msgstr "O caminho destino é inválido"
 
 #: seahub/api2/endpoints/copy_move_task.py:148
 #: seahub/api2/endpoints/move_folder_merge.py:176
 #: seahub/api2/endpoints/repos_batch.py:505
-#: seahub/api2/endpoints/wiki2.py:2024 seahub/api2/endpoints/wiki2.py:2071
+#: seahub/api2/endpoints/wiki2.py:2032 seahub/api2/endpoints/wiki2.py:2079
 #: seahub/api2/views.py:2005 seahub/api2/views.py:2045
-#: seahub/api2/views.py:2107 seahub/api2/views.py:2151
-#: seahub/api2/views.py:2197 seahub/api2/views.py:2246
-#: seahub/api2/views.py:2713 seahub/api2/views.py:2821
-#: seahub/seadoc/apis.py:477 seahub/seadoc/apis.py:619
-#: seahub/seadoc/apis.py:720 seahub/seadoc/apis.py:3332
+#: seahub/api2/views.py:2107 seahub/api2/views.py:2152
+#: seahub/api2/views.py:2198 seahub/api2/views.py:2247
+#: seahub/api2/views.py:2715 seahub/api2/views.py:2823
+#: seahub/seadoc/apis.py:431 seahub/seadoc/apis.py:573
+#: seahub/seadoc/apis.py:674 seahub/seadoc/apis.py:3286
 msgid "Out of quota."
 msgstr "Sem cota disponível."
 
@@ -544,13 +545,13 @@ msgid "Can not move folder %(src)s to its subfolder %(des)s"
 msgstr "Não é possível mover a pasta %(src)s para sua subpasta %(des)s."
 
 #: seahub/api2/endpoints/copy_move_task.py:180
-#: seahub/api2/endpoints/file.py:322 seahub/api2/endpoints/file.py:402
-#: seahub/api2/endpoints/file.py:517 seahub/api2/endpoints/file.py:593
-#: seahub/api2/endpoints/file.py:738 seahub/api2/endpoints/file.py:851
-#: seahub/api2/endpoints/file.py:964
-#: seahub/api2/endpoints/via_repo_token.py:1126
-#: seahub/api2/endpoints/via_repo_token.py:1266
-#: seahub/api2/endpoints/wiki2.py:865
+#: seahub/api2/endpoints/file.py:323 seahub/api2/endpoints/file.py:403
+#: seahub/api2/endpoints/file.py:518 seahub/api2/endpoints/file.py:594
+#: seahub/api2/endpoints/file.py:739 seahub/api2/endpoints/file.py:852
+#: seahub/api2/endpoints/file.py:965
+#: seahub/api2/endpoints/via_repo_token.py:1139
+#: seahub/api2/endpoints/via_repo_token.py:1279
+#: seahub/api2/endpoints/wiki2.py:867
 msgid "File is locked"
 msgstr "Arquivo bloqueado"
 
@@ -575,24 +576,24 @@ msgstr "Usuário %s  não encontrado."
 msgid "Library can not be shared with owner"
 msgstr ""
 
-#: seahub/api2/endpoints/file.py:204 seahub/api2/endpoints/upload_links.py:547
-#: seahub/api2/endpoints/via_repo_token.py:966
-#: seahub/api2/endpoints/wiki2.py:657 seahub/api2/views.py:2053
-#: seahub/seadoc/apis.py:3339
+#: seahub/api2/endpoints/file.py:204 seahub/api2/endpoints/upload_links.py:548
+#: seahub/api2/endpoints/via_repo_token.py:978
+#: seahub/api2/endpoints/wiki2.py:659 seahub/api2/views.py:2053
+#: seahub/seadoc/apis.py:3293
 msgid "The number of files in library exceeds the limit"
 msgstr "O número de arquivos na biblioteca excedeu o limite."
 
-#: seahub/api2/endpoints/file.py:310
+#: seahub/api2/endpoints/file.py:311
 #: seahub/api2/endpoints/file_participants.py:113
 #: seahub/api2/endpoints/file_tag.py:203 seahub/api2/endpoints/file_tag.py:216
-#: seahub/api2/endpoints/share_links.py:596
+#: seahub/api2/endpoints/share_links.py:597
 #: seahub/api2/endpoints/subscription.py:36
 #: seahub/api2/endpoints/subscription.py:72
 #: seahub/api2/endpoints/subscription.py:112
-#: seahub/api2/endpoints/upload_links.py:322
-#: seahub/api2/endpoints/wiki2.py:1719 seahub/api2/endpoints/wikis.py:132
+#: seahub/api2/endpoints/upload_links.py:323
+#: seahub/api2/endpoints/wiki2.py:1721 seahub/api2/endpoints/wikis.py:132
 #: seahub/profile/forms.py:24 seahub/profile/views.py:289
-#: seahub/seadoc/apis.py:2953 seahub/seadoc/views.py:37
+#: seahub/seadoc/apis.py:2907 seahub/seadoc/views.py:37
 #: seahub/seadoc/views.py:91 seahub/seadoc/views.py:174
 #: seahub/seadoc/views.py:223 seahub/subscription/views.py:27
 #: seahub/subscription/views.py:43 seahub/thumbnail/views.py:54
@@ -603,27 +604,27 @@ msgstr "O número de arquivos na biblioteca excedeu o limite."
 msgid "Permission denied."
 msgstr "Permissão negada."
 
-#: seahub/api2/endpoints/file.py:333
+#: seahub/api2/endpoints/file.py:334
 msgid "File extension is not in the whitelist"
 msgstr "Extensão de arquivo não está na lista permitida."
 
-#: seahub/api2/endpoints/file.py:636 seahub/api2/endpoints/seahub_io.py:47
+#: seahub/api2/endpoints/file.py:637 seahub/api2/endpoints/seahub_io.py:47
 msgid ""
 "The Word document contains too much uncompressed content to convert. Please "
 "split it into smaller documents and try again."
 msgstr ""
 
-#: seahub/api2/endpoints/file.py:756 seahub/api2/endpoints/file.py:776
-#: seahub/api2/endpoints/file.py:1051
-#: seahub/api2/endpoints/via_repo_token.py:1283
+#: seahub/api2/endpoints/file.py:757 seahub/api2/endpoints/file.py:777
+#: seahub/api2/endpoints/file.py:1052
+#: seahub/api2/endpoints/via_repo_token.py:1296
 msgid "File is not locked."
 msgstr "O arquivo não está bloqueado."
 
-#: seahub/api2/endpoints/file.py:803 seahub/api2/endpoints/share_links.py:913
+#: seahub/api2/endpoints/file.py:804 seahub/api2/endpoints/share_links.py:914
 msgid "You can not refresh this file's lock."
 msgstr "Não é possível atualizar o bloqueio deste arquivo."
 
-#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2960
+#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2914
 msgid "The participant already exists."
 msgstr "O participante já existe."
 
@@ -726,29 +727,29 @@ msgstr "Falha ao enviar e-mail, o serviço de e-mail não está configurado corr
 
 #: seahub/api2/endpoints/multi_share_links.py:121
 #: seahub/api2/endpoints/multi_share_links.py:380
-#: seahub/api2/endpoints/share_links.py:358
-#: seahub/api2/endpoints/upload_links.py:171
+#: seahub/api2/endpoints/share_links.py:359
+#: seahub/api2/endpoints/upload_links.py:172 seahub/share/utils.py:283
 msgid "Password is required."
 msgstr "Senha obrigatoria"
 
 #: seahub/api2/endpoints/multi_share_links.py:126
-#: seahub/api2/endpoints/share_links.py:364
-#: seahub/api2/endpoints/upload_links.py:177
-#: seahub/api2/endpoints/webdav_secret.py:60
+#: seahub/api2/endpoints/share_links.py:365
+#: seahub/api2/endpoints/upload_links.py:178
+#: seahub/api2/endpoints/webdav_secret.py:60 seahub/share/utils.py:289
 msgid "Password is too short."
 msgstr "Senha muito curta."
 
 #: seahub/api2/endpoints/multi_share_links.py:130
-#: seahub/api2/endpoints/share_links.py:368
-#: seahub/api2/endpoints/upload_links.py:181
-#: seahub/api2/endpoints/webdav_secret.py:64
+#: seahub/api2/endpoints/share_links.py:369
+#: seahub/api2/endpoints/upload_links.py:182
+#: seahub/api2/endpoints/webdav_secret.py:64 seahub/share/utils.py:291
 msgid "Password is too weak."
 msgstr "Senha muito fraca."
 
 #: seahub/api2/endpoints/multi_share_links.py:134
-#: seahub/api2/endpoints/share_links.py:372
-#: seahub/api2/endpoints/upload_links.py:185
-#: seahub/api2/endpoints/webdav_secret.py:52
+#: seahub/api2/endpoints/share_links.py:373
+#: seahub/api2/endpoints/upload_links.py:186
+#: seahub/api2/endpoints/webdav_secret.py:52 seahub/share/utils.py:293
 msgid ""
 "Password can only contain number, upper letter, lower letter and other "
 "symbols."
@@ -756,46 +757,48 @@ msgstr "A senha só pode conter números, letras maiúsculas, minúsculas e sím
 
 #: seahub/api2/endpoints/multi_share_links.py:157
 #: seahub/api2/endpoints/multi_share_links.py:403
-#: seahub/api2/endpoints/share_links.py:395
-#: seahub/api2/endpoints/share_links.py:744
-#: seahub/api2/endpoints/upload_links.py:208
-#: seahub/api2/endpoints/upload_links.py:404 seahub/api2/views.py:3715
+#: seahub/api2/endpoints/share_links.py:396
+#: seahub/api2/endpoints/share_links.py:745
+#: seahub/api2/endpoints/upload_links.py:209
+#: seahub/api2/endpoints/upload_links.py:405 seahub/api2/views.py:3717
+#: seahub/share/utils.py:312
 #, python-format
 msgid "Expire days should be greater or equal to %s"
 msgstr "Dias de expiração devem ser maiores ou iguais a %s."
 
 #: seahub/api2/endpoints/multi_share_links.py:162
 #: seahub/api2/endpoints/multi_share_links.py:409
-#: seahub/api2/endpoints/share_links.py:401
-#: seahub/api2/endpoints/share_links.py:750
-#: seahub/api2/endpoints/upload_links.py:214
-#: seahub/api2/endpoints/upload_links.py:410 seahub/api2/views.py:3721
+#: seahub/api2/endpoints/share_links.py:402
+#: seahub/api2/endpoints/share_links.py:751
+#: seahub/api2/endpoints/upload_links.py:215
+#: seahub/api2/endpoints/upload_links.py:411 seahub/api2/views.py:3723
+#: seahub/share/utils.py:314
 #, python-format
 msgid "Expire days should be less than or equal to %s"
 msgstr "Dias de expiração devem ser menores ou iguais a %s."
 
 #: seahub/api2/endpoints/multi_share_links.py:182
 #: seahub/api2/endpoints/multi_share_links.py:431
-#: seahub/api2/endpoints/share_links.py:423
-#: seahub/api2/endpoints/share_links.py:774
-#: seahub/api2/endpoints/upload_links.py:236
-#: seahub/api2/endpoints/upload_links.py:434
+#: seahub/api2/endpoints/share_links.py:424
+#: seahub/api2/endpoints/share_links.py:775
+#: seahub/api2/endpoints/upload_links.py:237
+#: seahub/api2/endpoints/upload_links.py:435 seahub/share/utils.py:335
 #, python-format
 msgid "Expiration time should be later than %s."
 msgstr "O horário de expiração deve ser posterior a %s."
 
 #: seahub/api2/endpoints/multi_share_links.py:191
 #: seahub/api2/endpoints/multi_share_links.py:440
-#: seahub/api2/endpoints/share_links.py:432
-#: seahub/api2/endpoints/share_links.py:783
-#: seahub/api2/endpoints/upload_links.py:245
-#: seahub/api2/endpoints/upload_links.py:443
+#: seahub/api2/endpoints/share_links.py:433
+#: seahub/api2/endpoints/share_links.py:784
+#: seahub/api2/endpoints/upload_links.py:246
+#: seahub/api2/endpoints/upload_links.py:444 seahub/share/utils.py:337
 #, python-format
 msgid "Expiration time should be earlier than %s."
 msgstr "O horário de expiração deve ser anterior a %s."
 
 #: seahub/api2/endpoints/query_copy_move_progress.py:47
-#: seahub/seadoc/apis.py:773
+#: seahub/seadoc/apis.py:727
 #: seahub/templates/remote_user/create_unknown_user_false.html:4
 #: seahub/templates/remote_user/error.html:4
 msgid "Error"
@@ -822,11 +825,11 @@ msgstr "Não é possível redefinir a senha desta biblioteca."
 msgid "New password of library %s"
 msgstr "Nova senha da biblioteca %s."
 
-#: seahub/api2/endpoints/repo_set_password.py:69 seahub/api2/views.py:4152
+#: seahub/api2/endpoints/repo_set_password.py:69 seahub/api2/views.py:4154
 msgid "Wrong password"
 msgstr "Senha incorreta"
 
-#: seahub/api2/endpoints/repo_set_password.py:75 seahub/api2/views.py:4158
+#: seahub/api2/endpoints/repo_set_password.py:75 seahub/api2/views.py:4160
 msgid "Decrypt library error"
 msgstr "Falha ao descriptografar a biblioteca"
 
@@ -912,8 +915,8 @@ msgstr "O e-mail %s já existe."
 msgid "Email %s is invalid."
 msgstr "O e-mail %s é inválido."
 
-#: seahub/api2/endpoints/share_links.py:501
-#: seahub/api2/endpoints/share_links.py:510
+#: seahub/api2/endpoints/share_links.py:502
+#: seahub/api2/endpoints/share_links.py:511
 #, python-format
 msgid "Share link %s already exists."
 msgstr "O link de compartilhamento %s já existe."
@@ -965,25 +968,29 @@ msgid ""
 "%(nb_max_avatars)d."
 msgstr "Você já tem %(nb_avatars)d avatars, e o máximo permitido é %(nb_max_avatars)d."
 
+#: seahub/api2/endpoints/via_repo_token.py:3012 seahub/share/decorators.py:125
+msgid "The number of share link exceeds the limit."
+msgstr "O número de links de compartilhamento excedeu o limite."
+
 #: seahub/api2/endpoints/webdav_secret.py:56
 #| msgid "Length of WebDav password should be less than 30."
 msgid "Length of WebDAV password should be less than 30."
 msgstr "O comprimento da senha WebDAV deve ser inferior a 30 caracteres."
 
-#: seahub/api2/endpoints/wiki2.py:260 seahub/api2/endpoints/wiki2.py:1734
+#: seahub/api2/endpoints/wiki2.py:262 seahub/api2/endpoints/wiki2.py:1736
 #: seahub/api2/endpoints/wikis.py:141
 msgid "Name can only contain letters, numbers, blank, hyphen or underscore."
 msgstr "O nome só pode conter letras, números, espaços, hífens ou sublinhados."
 
-#: seahub/api2/endpoints/wiki2.py:1469
+#: seahub/api2/endpoints/wiki2.py:1471
 msgid "URL is invalid"
 msgstr "URL inválida"
 
-#: seahub/api2/endpoints/wiki2.py:1473
+#: seahub/api2/endpoints/wiki2.py:1475
 msgid "The custom part of URL should have 5-30 characters."
 msgstr "A parte personalizada da URL deve ter de 5 a 30 caracteres."
 
-#: seahub/api2/endpoints/wiki2.py:1500
+#: seahub/api2/endpoints/wiki2.py:1502
 msgid "This custom domain is already in use and cannot be used for your wiki"
 msgstr "Este domínio personalizado já está em uso e não pode ser usado na sua wiki"
 
@@ -2554,15 +2561,11 @@ msgstr "O link não existe."
 msgid "Link is expired."
 msgstr "O link expirou."
 
-#: seahub/share/decorators.py:125
-msgid "The number of share link exceeds the limit."
-msgstr "O número de links de compartilhamento excedeu o limite."
-
-#: seahub/share/models.py:137
+#: seahub/share/models.py:138
 msgid "Password can't be empty"
 msgstr "A senha não pode ser vazia"
 
-#: seahub/share/models.py:144
+#: seahub/share/models.py:145
 msgid "Please enter a correct password."
 msgstr "Por favor insira uma senha correta."
 
@@ -2690,6 +2693,7 @@ msgid "File, Collaboration, Team, Organization"
 msgstr "Arquivo, Colaboração, Equipe, Organização"
 
 #: seahub/templates/base.html:30
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:39
 #: seahub/templates/wiki/wiki_publish_ssr.html:52
 msgid "Close"
 msgstr "Fechar"
@@ -3249,7 +3253,8 @@ msgstr "Alternar seção de navegação"
 #: seahub/templates/wiki/_wiki_publish_ssr_search.html:9
 #: seahub/templates/wiki/_wiki_publish_ssr_search.html:21
 #: seahub/templates/wiki/_wiki_publish_ssr_search.html:30
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:53
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:38
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:59
 #| msgid "Search Files"
 msgid "Search"
 msgstr "Pesquisar"
@@ -3272,22 +3277,22 @@ msgstr "Página atual"
 msgid "Search failed"
 msgstr "Busca falhou"
 
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:61
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:110
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:67
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:116
 msgid "Clear search"
 msgstr "Limpar busca"
 
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:84
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:90
 msgid "Enter characters to start searching"
 msgstr "Digite para buscar"
 
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:94
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:100
 #| msgid "No result found"
 msgid "No result"
 msgstr "Sem resultado"
 
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:99
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:104
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:105
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:110
 msgid "Wiki pages"
 msgstr "Páginas Wiki"
 
@@ -3337,7 +3342,7 @@ msgid "Breadcrumb"
 msgstr "Navegação estrutural (migalhas de pão)"
 
 #: seahub/templates/wiki/wiki_publish_ssr.html:140
-#: seahub/templates/wiki/wiki_publish_ssr.html:707
+#: seahub/templates/wiki/wiki_publish_ssr.html:801
 msgid "Cover"
 msgstr "Capa"
 

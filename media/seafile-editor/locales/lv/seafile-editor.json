@@ -12,7 +12,7 @@
   "Quote": "Citāts",
   "Ordered_list": "Numurēts saraksts",
   "Unordered_list": "Aizzīmju saraksts",
-  "Check_list_item": "Kontrolsaraksta vienums",
+  "Check_list_item": "Kontrolsaraksts",
   "Image": "Attēls",
   "Formula": "Formula",
   "Insert_file": "Ievietot datni",
@@ -138,9 +138,9 @@
   "Clear_format": "Notīrīt formatējumu",
   "Image_address_invalid": "Nederīga attēla adrese",
   "Shortcut_help": "Saīsņu palīdzība",
-  "Link_address_required": "Saites adrese ir jānorāda",
-  "Link_address_invalid": "Nederīga saites adrese",
-  "Link_title_required": "Saites nosaukums ir jānorāda",
+  "Link_address_required": "Saites adrese ir obligāta.",
+  "Link_address_invalid": "Saites adrese nav derīga. Lūdzu, ievadiet pareizu adresi.",
+  "Link_title_required": "Saites nosaukums ir obligāts.",
   "Blank_title_not_allowed": "Tukšs nosaukums nav atļauts",
   "userHelp": {
     "title": "Klaviatūras saīsnes",
@@ -178,8 +178,8 @@
       {
         "shortcutType": "Citāta bloka saīsnes",
         "shortcutData": {
-          "Make_block_quote": "Izveidot bloka citātu",
-          "Escape_block_quote": "Iziet no bloka citāta"
+          "Make_block_quote": "Izveidot citāta bloku",
+          "Escape_block_quote": "Iziet no citāta bloka"
         }
       },
       {
