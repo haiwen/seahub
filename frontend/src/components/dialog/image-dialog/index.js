@@ -14,7 +14,7 @@ import { Utils } from '../../../utils/utils';
 const SIDE_PANEL_COLLAPSED_WIDTH = 10;
 const SIDE_PANEL_EXPANDED_WIDTH = 300;
 
-const ImageDialog = ({ repoID, repoInfo, enableRotate: oldEnableRotate = true, imageItems, imageIndex, closeImagePopup, moveToPrevImage, moveToNextImage, onDeleteImage, onRotateImage, isCustomPermission }) => {
+const ImageDialog = ({ repoID, repoInfo, enableRotate: oldEnableRotate, imageItems, imageIndex, closeImagePopup, moveToPrevImage, moveToNextImage, onDeleteImage, onRotateImage, isCustomPermission }) => {
   const [expanded, setExpanded] = useState(false);
 
   const { enableMetadata, canModify, onOCRByImageDialog } = useMetadataAIOperations();
@@ -40,6 +40,19 @@ const ImageDialog = ({ repoID, repoInfo, enableRotate: oldEnableRotate = true, i
   const prevImg = imageItems[(imageIndex + imageItemsLength - 1) % imageItemsLength];
 
   let enableRotate = oldEnableRotate;
+  if (enableRotate === undefined) {
+    const repoPermission = repoInfo && repoInfo.permission;
+    if (repoPermission) {
+      const { isCustomPermission: isRepoCustomPermission, customPermission } = Utils.getUserPermission(repoPermission);
+      if (isRepoCustomPermission && customPermission) {
+        enableRotate = Boolean(customPermission.permission.modify);
+      } else {
+        enableRotate = ['rw', 'admin', 'cloud-edit'].includes(repoPermission);
+      }
+    } else {
+      enableRotate = false;
+    }
+  }
   if (enableRotate === true) {
     // The backend server does not support rotating HEIC, GIF, SVG images
     const urlParts = mainImg.src.split('?')[0].split('.');
@@ -47,8 +60,8 @@ const ImageDialog = ({ repoID, repoInfo, enableRotate: oldEnableRotate = true, i
     if (suffix === 'heic' || suffix === 'svg' || suffix === 'gif') {
       enableRotate = false;
     }
-    // disable rotate when repo has no write permission or is encrypted
-    else if (repoInfo && (repoInfo.encrypted || (!isCustomPermission && !['rw', 'admin', 'cloud-edit'].includes(repoInfo.permission)))) {
+    // disable rotate when repo is encrypted
+    else if (repoInfo && repoInfo.encrypted) {
       enableRotate = false;
     }
     // disable rotate when file is locked
