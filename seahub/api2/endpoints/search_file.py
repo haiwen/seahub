@@ -1,5 +1,7 @@
 # Copyright (c) 2012-2016 Seafile Ltd.
 
+import posixpath
+
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -46,7 +48,8 @@ class SearchFile(APIView):
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
         # resource check
-        if not seafile_api.get_repo(repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
             error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
@@ -63,15 +66,23 @@ class SearchFile(APIView):
         org_id = request.user.org.org_id if is_org_context(request) else None
         repo_id_to_invisible_paths = get_invisible_repos_info_by_username(username, org_id)
 
+        origin_repo_id = repo.origin_repo_id or repo_id
+        origin_path = repo.origin_path.rstrip('/') if repo.origin_path else ''
+
         for searched_file in searched_files:
             # {'path': '/123.docx', 'size': 19446, 'mtime': 1604130882, 'is_dir': False}
+            check_path = searched_file.path
+            if repo.origin_repo_id and origin_path:
+                rel_path = searched_file.path.lstrip('/')
+                check_path = posixpath.join(origin_path, rel_path) if rel_path else origin_path
+
+            if is_invisible_path(repo_id_to_invisible_paths, origin_repo_id, check_path):
+                continue
+
             dirent_info = {}
             dirent_info['path'] = searched_file.path
             dirent_info['size'] = searched_file.size
             dirent_info['mtime'] = timestamp_to_isoformat_timestr(searched_file.mtime)
-
-            if is_invisible_path(repo_id_to_invisible_paths, repo_id, searched_file.path):
-                    continue
 
             if searched_file.is_dir:
                 dirent_info['type'] = 'folder'
