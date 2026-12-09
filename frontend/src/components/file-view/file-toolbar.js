@@ -128,9 +128,11 @@ class FileToolbar extends React.Component {
     }
 
     const { isCustomPermission, customPermission } = this;
-    if (isCustomPermission) {
-      const { download_external_link } = customPermission.permission;
+    let canRotateImage = ['rw', 'admin', 'cloud-edit'].includes(filePerm);
+    if (isCustomPermission && customPermission) {
+      const { download_external_link, modify } = customPermission.permission;
       showShareBtn = download_external_link;
+      canRotateImage = modify;
     }
 
     const shortcutMain = Utils.isMac() ? '⌘ + ' : 'Ctrl + ';
@@ -145,7 +147,7 @@ class FileToolbar extends React.Component {
                 setImageScale={this.props.setImageScale}
                 setDefaultPageFitScale={this.props.setDefaultPageFitScale}
               />
-              {['psd', 'heic'].indexOf(fileExt) == -1 && (
+              {canRotateImage && ['psd', 'heic'].indexOf(fileExt) == -1 && (
                 <IconButton
                   id="rotate-image"
                   icon="rotate"

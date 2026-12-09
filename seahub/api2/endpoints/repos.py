@@ -1,6 +1,6 @@
 # Copyright (c) 2012-2016 Seafile Ltd.
 import logging
-import os
+import posixpath
 import datetime
 from io import BytesIO
 import json
@@ -27,10 +27,10 @@ from seahub.views import check_folder_permission, list_inner_pub_repos
 from seahub.share.models import ExtraSharePermission
 from seahub.group.utils import group_id_to_name
 from seahub.utils import is_org_context, is_pro_version, gen_inner_file_get_url, gen_file_upload_url, \
-    get_file_type_and_ext, file_types
+    get_file_type_and_ext, file_types, normalize_file_path
 from seahub.utils.timeutils import timestamp_to_isoformat_timestr
 from seahub.utils.repo import get_repo_owner, is_repo_admin, \
-        repo_has_been_shared_out, normalize_repo_status_code
+        repo_has_been_shared_out, normalize_repo_status_code, parse_repo_perm
 from seahub.avatar.templatetags.avatar_tags import api_avatar_url
 
 from seahub.settings import ENABLE_STORAGE_CLASSES
@@ -563,9 +563,14 @@ class RepoImageRotateView(APIView):
     def post(self, request, repo_id):
         # arguments check
         path = request.data.get('path')
-        if not path:
+        if not path or not isinstance(path, str):
             error_msg = 'path is invalid.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+        path = posixpath.normpath(normalize_file_path(path))
+        if path in ('.', '/'):
+            error_msg = 'path is invalid.'
+            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
         angle = request.data.get('angle')
         if not angle or angle not in ('90', '180', '270'):
             error_msg = 'angle is invalid.'
@@ -577,25 +582,26 @@ class RepoImageRotateView(APIView):
             error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        parent_dir = os.path.dirname(path)
+        parent_dir = posixpath.dirname(path)
+        username = request.user.username
+
+        # permission check
+        permission = check_folder_permission(request, repo_id, parent_dir)
+        if not permission or not parse_repo_perm(permission).can_edit_on_web:
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
         asset_path = path
         asset_id = seafile_api.get_file_id_by_path(repo_id, asset_path)
         if not asset_id:
             error_msg = 'Picture %s not found.' % (path,)
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-        asset_name = os.path.basename(path)
+        asset_name = posixpath.basename(path)
         file_type, _ = get_file_type_and_ext(asset_name)
 
         if file_type != file_types.IMAGE:
             error_msg = '%s is not a picture.' % (path,)
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
-        # permission check
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission is None:
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-        username = request.user.username
         # get token
         try:
             token = seafile_api.get_fileserver_access_token(

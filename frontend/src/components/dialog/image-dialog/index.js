@@ -47,8 +47,8 @@ const ImageDialog = ({ repoID, repoInfo, enableRotate: oldEnableRotate = true, i
     if (suffix === 'heic' || suffix === 'svg' || suffix === 'gif') {
       enableRotate = false;
     }
-    // disable rotate when repo is read-only or encrypted
-    else if (repoInfo && (repoInfo.permission === 'r' || repoInfo.encrypted)) {
+    // disable rotate when repo has no write permission or is encrypted
+    else if (repoInfo && (repoInfo.encrypted || (!isCustomPermission && !['rw', 'admin', 'cloud-edit'].includes(repoInfo.permission)))) {
       enableRotate = false;
     }
     // disable rotate when file is locked
