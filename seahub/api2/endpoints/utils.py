@@ -227,14 +227,14 @@ def get_user_quota_usage_and_total(email, org_id=''):
     return quota_usage, quota_total
 
 
-def convert_file_gen_headers():
-    payload = {'exp': int(time.time()) + 300, }
+def convert_file_gen_headers(**claims):
+    payload = {'exp': int(time.time()) + 300, **claims}
     token = jwt.encode(payload, SEADOC_PRIVATE_KEY, algorithm='HS256')
     return {"Authorization": "Token %s" % token}
 
 
 def convert_file(path, username, doc_uuid, download_url, upload_url, src_type, dst_type):
-    headers = convert_file_gen_headers()
+    headers = convert_file_gen_headers(purpose='file-convert', username=username, file_uuid=doc_uuid)
     params = {
         'path': path,
         'username': username,
