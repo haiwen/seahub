@@ -12,7 +12,7 @@
   "Quote": "Cita",
   "Ordered_list": "Lista ordenada",
   "Unordered_list": "Lista desordenada",
-  "Check_list_item": "Elemento de lista de verificación",
+  "Check_list_item": "Lista de verificación",
   "Image": "Imagen",
   "Formula": "Fórmula",
   "Insert_file": "Insertar archivo",
@@ -30,7 +30,7 @@
   "Cancel": "Cancelar",
   "Switch_to_plain_text_editor": "Cambiar a editor de texto sin formato",
   "Switch_to_rich_text_editor": "Cambiar a editor de texto enriquecido",
-  "Switch_to_viewer": "Cambiar a visor",
+  "Switch_to_viewer": "Cambiar a visualizador Markdown",
   "Help": "Ayuda",
   "Delete_table": "Eliminar tabla",
   "Column": "Columna",
@@ -49,8 +49,8 @@
   "Right": "derecha",
   "File_saved": "Archivo guardado",
   "File_failed_to_save": "Fallo al guardar archivo",
-  "Star": "Add star",
-  "Unstar": "Remove star",
+  "Star": "Marcar",
+  "Unstar": "Desmarcar",
   "Back_to_parent_directory": "Volver a la carpeta superior",
   "Edit": "Editar",
   "Copy": "Copiar",
@@ -84,7 +84,7 @@
   "Add_link": "Agregar enlace",
   "File_history": "Historial de archivo",
   "History_version": "Versión del historial",
-  "Back_to_viewer": "Volver al Visualizador",
+  "Back_to_viewer": "Volver a la vista previa",
   "Link_title": "Título del enlace",
   "Local_draft": "Borrador local",
   "Use_draft": "Usar borrador",
@@ -99,7 +99,7 @@
   "Comments": "Comentarios",
   "Add_a_comment": "Agregar un comentario...",
   "No_comment_yet": "No hay comentarios.",
-  "Mark_as_resolved": "Marcar como resuelto",
+  "Mark_as_resolved": "Marcar como Resuelto",
   "Ask_for_review": "Solicitar revisión",
   "Review_already_exists": "La revisión ya existe",
   "View_review": "Ver revisión",
@@ -109,8 +109,8 @@
   "This_file_is_in_review_stage": "Este archivo está en estado de revisión.",
   "This_file_has_been_updated": "Este archivo ha sido actualizado.",
   "Refresh": "Refrescar",
-  "Related_files": "archivos relacionados",
-  "Related_file": "archivo relacionado",
+  "Related_files": "Archivos relacionados",
+  "Related_file": "Archivo relacionado",
   "No_tags": "Sin etiquetas",
   "Date": "Fecha",
   "Participants": "Participantes",
@@ -138,9 +138,9 @@
   "Clear_format": "Limpiar formato",
   "Image_address_invalid": "Dirección de imagen no válida",
   "Shortcut_help": "Ayuda de atajos",
-  "Link_address_required": "Se requiere dirección de enlace",
-  "Link_address_invalid": "Dirección de enlace no válida",
-  "Link_title_required": "Se requiere título de enlace",
+  "Link_address_required": "Se requiere la dirección del enlace",
+  "Link_address_invalid": "La dirección del enlace no es válida",
+  "Link_title_required": "Se requiere el título del enlace",
   "Blank_title_not_allowed": "No se permite título en blanco",
   "userHelp": {
     "title": "Atajos de teclado",
@@ -178,8 +178,8 @@
       {
         "shortcutType": "Block quote shortcuts",
         "shortcutData": {
-          "Make_block_quote": "Crear citación en bloque",
-          "Escape_block_quote": "Escape block quote"
+          "Make_block_quote": "Make Block quote",
+          "Escape_block_quote": "Escape Block quote"
         }
       },
       {
@@ -192,7 +192,7 @@
       {
         "shortcutType": "Atajos de fórmula",
         "shortcutData": {
-          "Insert_formula": "Insertar fórmula"
+          "Insert_formula": "Insertar Fórmula"
         }
       },
       {
@@ -200,7 +200,7 @@
         "shortcutData": {
           "Bold": "Negrita",
           "Italic": "Itálica",
-          "Italic_bold": "Itálica y negrita",
+          "Italic_bold": "Negrita itálica",
           "Inline_code": "Inline code"
         }
       },
@@ -222,7 +222,7 @@
   "Select_field": "Seleccionar campo",
   "Font_style": "Estilo de fuente",
   "Open_link": "Abrir enlace",
-  "Image_is_uploading": "La imagen se está cargando",
+  "Image_is_uploading": "La imagen se está subiendo",
   "Image_loading_failed": "La carga de la imagen falló",
   "Expand_editor": "Expandir editor",
   "Insert_below": "Insertar debajo",
@@ -232,7 +232,7 @@
   "Row(s)": "Fila(s)",
   "Column(s)": "Columna(s)",
   "Insert": "Insertar",
-  "Horizontal_align": "Alinear horizontalmente",
+  "Horizontal_align": "Alineación horizontal",
   "Underline": "Subrayado",
   "Row_number": "Número de fila",
   "Column_number": "Número de columna",

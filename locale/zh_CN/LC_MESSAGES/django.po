@@ -29,7 +29,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: seahub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 15:29+0800\n"
+"POT-Creation-Date: 2026-12-09 10:52+0800\n"
 "PO-Revision-Date: 2013-10-25 07:03+0000\n"
 "Last-Translator: Seafile Info <info@seafile.com>, 2023-2026\n"
 "Language-Team: Chinese (China) (http://app.transifex.com/haiwen/seahub/language/zh_CN/)\n"
@@ -59,8 +59,8 @@ msgid ""
 msgstr "登录失败：ADFS/SAML 服务返回消息异常。请联系你的团队（公司）管理员。"
 
 #: seahub/adfs_auth/views.py:123 seahub/adfs_auth/views.py:139
-#: seahub/api2/endpoints/admin/users.py:788
-#: seahub/api2/endpoints/admin/users.py:1294 seahub/base/accounts.py:1246
+#: seahub/api2/endpoints/admin/users.py:787
+#: seahub/api2/endpoints/admin/users.py:1293 seahub/base/accounts.py:1246
 #: seahub/forms.py:30 seahub/institutions/api_views.py:202
 msgid "The number of users exceeds the limit."
 msgstr "用户数量超过限制。"
@@ -133,8 +133,8 @@ msgid "Login id can't be empty"
 msgstr "登录 ID 不能为空"
 
 #: seahub/api2/endpoints/admin/account.py:228
-#: seahub/api2/endpoints/admin/users.py:873
-#: seahub/api2/endpoints/admin/users.py:1322
+#: seahub/api2/endpoints/admin/users.py:872
+#: seahub/api2/endpoints/admin/users.py:1321
 #, python-format
 msgid "Login id %s already exists."
 msgstr "登录 ID %s 已存在。"
@@ -148,17 +148,17 @@ msgid "Space quota can't be empty"
 msgstr "存储空间配额不能为空"
 
 #: seahub/api2/endpoints/admin/account.py:257
-#: seahub/api2/endpoints/admin/users.py:1370
-#: seahub/api2/endpoints/admin/users.py:1374
-#: seahub/api2/endpoints/admin/users.py:1387
-#: seahub/api2/endpoints/admin/users.py:1391
+#: seahub/api2/endpoints/admin/users.py:1369
+#: seahub/api2/endpoints/admin/users.py:1373
+#: seahub/api2/endpoints/admin/users.py:1386
+#: seahub/api2/endpoints/admin/users.py:1390
 #: seahub/institutions/api_views.py:174
 msgid "Must be an integer that is greater than or equal to 0."
 msgstr "必须是大于等于 0 的整数。"
 
 #: seahub/api2/endpoints/admin/account.py:316
-#: seahub/api2/endpoints/admin/users.py:1402
-#: seahub/api2/endpoints/admin/users.py:1531 seahub/auth/forms.py:166
+#: seahub/api2/endpoints/admin/users.py:1401
+#: seahub/api2/endpoints/admin/users.py:1530 seahub/auth/forms.py:166
 #: seahub/organizations/api/admin/user_set_password.py:55
 #: seahub/views/sysadmin.py:581
 msgid "Unable to reset password."
@@ -168,7 +168,7 @@ msgstr "无法重置密码。"
 #: seahub/api2/endpoints/admin/groups.py:135
 #: seahub/api2/endpoints/admin/groups.py:275
 #: seahub/api2/endpoints/groups.py:237 seahub/api2/endpoints/groups.py:310
-#: seahub/api2/views.py:4652 seahub/group/forms.py:36
+#: seahub/api2/views.py:4654 seahub/group/forms.py:36
 msgid ""
 "Name can only contain letters, numbers, spaces, hyphen, dot, single quote, "
 "brackets or underscore."
@@ -201,7 +201,7 @@ msgstr "私人资料库"
 #: seahub/api2/endpoints/group_libraries.py:211
 #: seahub/api2/endpoints/group_owned_libraries.py:141
 #: seahub/api2/views.py:1146 seahub/api2/views.py:1389
-#: seahub/api2/views.py:4828
+#: seahub/api2/views.py:4830
 #| msgid "User %s already exists."
 msgid "Library name already exists."
 msgstr "资料库名称已存在。"
@@ -246,8 +246,9 @@ msgstr "你的团队 {org.org_name} 已被停用"
 
 #: seahub/api2/endpoints/admin/share_links.py:225
 #: seahub/api2/endpoints/repo_share_links.py:155
-#: seahub/api2/endpoints/share_links.py:603
-#: seahub/api2/endpoints/share_links.py:831
+#: seahub/api2/endpoints/share_links.py:604
+#: seahub/api2/endpoints/share_links.py:832
+#: seahub/api2/endpoints/via_repo_token.py:3167
 msgid "There is an associated published library."
 msgstr "有一个相关联的已发布资料库。"
 
@@ -384,91 +385,91 @@ msgstr "已用空间"
 msgid "Space Quota"
 msgstr "容量"
 
-#: seahub/api2/endpoints/admin/users.py:649
-#: seahub/api2/endpoints/admin/users.py:686
+#: seahub/api2/endpoints/admin/users.py:648
+#: seahub/api2/endpoints/admin/users.py:685
 #: seahub/organizations/api/admin/users.py:158
 msgid "There are more than 500 users, and sort is not offered."
 msgstr "用户数超过了 500，不提供排序。"
 
-#: seahub/api2/endpoints/admin/users.py:887
+#: seahub/api2/endpoints/admin/users.py:886
 #, python-format
 msgid "Successfully added user %(user)s."
 msgstr "成功添加用户 %(user)s。"
 
-#: seahub/api2/endpoints/admin/users.py:891
+#: seahub/api2/endpoints/admin/users.py:890
 #: seahub/api2/endpoints/admin/users_batch.py:392 seahub/views/sysadmin.py:632
 #, python-format
 msgid "You are invited to join %s"
 msgstr "你被邀请加入 %s"
 
-#: seahub/api2/endpoints/admin/users.py:895
+#: seahub/api2/endpoints/admin/users.py:894
 #, python-format
 msgid "Successfully added user %(user)s. An email notification has been sent."
 msgstr "成功添加用户 %(user)s。通知邮件已发送。"
 
-#: seahub/api2/endpoints/admin/users.py:898
+#: seahub/api2/endpoints/admin/users.py:897
 #, python-format
 msgid ""
 "Successfully added user %(user)s. But email notification can not be sent, "
 "because Email service is not properly configured."
 msgstr "成功添加用户 %(user)s。但由于邮件服务未正确配置，通知邮件无法发送。"
 
-#: seahub/api2/endpoints/admin/users.py:1446
+#: seahub/api2/endpoints/admin/users.py:1445
 msgid "Edit succeeded"
 msgstr "权限修改成功"
 
-#: seahub/api2/endpoints/admin/users.py:1452 seahub/views/sysadmin.py:529
+#: seahub/api2/endpoints/admin/users.py:1451 seahub/views/sysadmin.py:529
 #, python-format
 msgid "Your account on %s is activated"
 msgstr "你的 %s 账号已激活。"
 
-#: seahub/api2/endpoints/admin/users.py:1459
+#: seahub/api2/endpoints/admin/users.py:1458
 msgid "Edit succeeded, an email has been sent."
 msgstr "编辑成功，一封邮件已发送。"
 
-#: seahub/api2/endpoints/admin/users.py:1463
+#: seahub/api2/endpoints/admin/users.py:1462
 msgid ""
 "Edit succeeded, but failed to send email, please check your email "
 "configuration."
 msgstr "编辑成功，但发送邮件失败，请检查你的邮件配置。"
 
-#: seahub/api2/endpoints/admin/users.py:1549 seahub/auth/forms.py:194
+#: seahub/api2/endpoints/admin/users.py:1548 seahub/auth/forms.py:194
 #: seahub/organizations/api/admin/user_set_password.py:80
 #, python-format
 msgid "Reset Password on %s"
 msgstr "%s 密码重置"
 
-#: seahub/api2/endpoints/admin/users.py:1553
+#: seahub/api2/endpoints/admin/users.py:1552
 #: seahub/organizations/api/admin/user_set_password.py:84
 #, python-brace-format
 msgid "A password reset link has been sent to {contact_email}."
 msgstr "密码重置链接已发送到 {contact_email}。"
 
-#: seahub/api2/endpoints/admin/users.py:1571 seahub/views/sysadmin.py:570
+#: seahub/api2/endpoints/admin/users.py:1570 seahub/views/sysadmin.py:570
 #, python-format
 msgid "Password has been reset on %s"
 msgstr "%s 密码已重置"
 
-#: seahub/api2/endpoints/admin/users.py:1573
+#: seahub/api2/endpoints/admin/users.py:1572
 #, python-format
 msgid "Successfully reset password, an email has been sent to %(user)s."
 msgstr "密码已重置，通知邮件已发送给 %(user)s。"
 
-#: seahub/api2/endpoints/admin/users.py:1577 seahub/views/sysadmin.py:604
+#: seahub/api2/endpoints/admin/users.py:1576 seahub/views/sysadmin.py:604
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s, but failed to send email to "
 "%(user)s, please check your email configuration."
 msgstr "成功将用户密码重置为 %(passwd)s，但发送通知邮件到 %(user)s 失败，请检查你的邮件配置。"
 
-#: seahub/api2/endpoints/admin/users.py:1580
+#: seahub/api2/endpoints/admin/users.py:1579
 #: seahub/organizations/api/admin/user_set_password.py:94
 #: seahub/views/sysadmin.py:608
 #, python-format
 msgid "Successfully reset password to %(passwd)s for user %(user)s."
 msgstr "成功将用户 %(user)s 的密码重置为 %(passwd)s。"
 
-#: seahub/api2/endpoints/admin/users.py:1583 seahub/views/sysadmin.py:611
+#: seahub/api2/endpoints/admin/users.py:1582 seahub/views/sysadmin.py:611
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s for user %(user)s. But email "
@@ -494,13 +495,13 @@ msgstr "病毒文件未找到。"
 #: seahub/api2/endpoints/repo_share_invitations.py:213
 #: seahub/api2/endpoints/send_upload_link_email.py:126
 #: seahub/api2/endpoints/send_upload_link_email.py:145
-#: seahub/api2/endpoints/share_links.py:616
+#: seahub/api2/endpoints/share_links.py:617
 #: seahub/api2/endpoints/subscription.py:52
 #: seahub/api2/endpoints/subscription.py:92
 #: seahub/api2/endpoints/subscription.py:129
-#: seahub/api2/endpoints/upload_links.py:335
-#: seahub/api2/endpoints/wiki2.py:519 seahub/api2/endpoints/wiki2.py:547
-#: seahub/api2/endpoints/wiki_pages.py:143 seahub/api2/views.py:4155
+#: seahub/api2/endpoints/upload_links.py:336
+#: seahub/api2/endpoints/wiki2.py:521 seahub/api2/endpoints/wiki2.py:549
+#: seahub/api2/endpoints/wiki_pages.py:143 seahub/api2/views.py:4157
 #: seahub/notifications/models.py:628 seahub/notifications/models.py:669
 #: seahub/notifications/models.py:711 seahub/notifications/models.py:762
 #: seahub/notifications/models.py:818 seahub/notifications/models.py:845
@@ -509,7 +510,7 @@ msgstr "病毒文件未找到。"
 #: seahub/notifications/models.py:958 seahub/notifications/models.py:984
 #: seahub/notifications/models.py:1008 seahub/notifications/models.py:1025
 #: seahub/notifications/models.py:1042 seahub/notifications/models.py:1071
-#: seahub/seadoc/apis.py:2969 seahub/share/views.py:186
+#: seahub/seadoc/apis.py:2923 seahub/share/views.py:186
 #: seahub/subscription/views.py:90 seahub/utils/__init__.py:176
 #: seahub/views/__init__.py:843 seahub/views/ajax.py:398
 #: seahub/views/ajax.py:402 seahub/views/sysadmin.py:187
@@ -518,26 +519,26 @@ msgstr "服务器内部错误"
 
 #: seahub/api2/endpoints/copy_move_task.py:81
 #: seahub/api2/endpoints/move_folder_merge.py:137
-#: seahub/api2/endpoints/via_repo_token.py:1386
+#: seahub/api2/endpoints/via_repo_token.py:1399
 msgid "Destination path is too long."
 msgstr "目标路径过长"
 
 #: seahub/api2/endpoints/copy_move_task.py:91
 #: seahub/api2/endpoints/move_folder_merge.py:133
-#: seahub/api2/endpoints/via_repo_token.py:1382
+#: seahub/api2/endpoints/via_repo_token.py:1395
 msgid "Invalid destination path"
 msgstr "目标路径无效"
 
 #: seahub/api2/endpoints/copy_move_task.py:148
 #: seahub/api2/endpoints/move_folder_merge.py:176
 #: seahub/api2/endpoints/repos_batch.py:505
-#: seahub/api2/endpoints/wiki2.py:2024 seahub/api2/endpoints/wiki2.py:2071
+#: seahub/api2/endpoints/wiki2.py:2032 seahub/api2/endpoints/wiki2.py:2079
 #: seahub/api2/views.py:2005 seahub/api2/views.py:2045
-#: seahub/api2/views.py:2107 seahub/api2/views.py:2151
-#: seahub/api2/views.py:2197 seahub/api2/views.py:2246
-#: seahub/api2/views.py:2713 seahub/api2/views.py:2821
-#: seahub/seadoc/apis.py:477 seahub/seadoc/apis.py:619
-#: seahub/seadoc/apis.py:720 seahub/seadoc/apis.py:3332
+#: seahub/api2/views.py:2107 seahub/api2/views.py:2152
+#: seahub/api2/views.py:2198 seahub/api2/views.py:2247
+#: seahub/api2/views.py:2715 seahub/api2/views.py:2823
+#: seahub/seadoc/apis.py:431 seahub/seadoc/apis.py:573
+#: seahub/seadoc/apis.py:674 seahub/seadoc/apis.py:3286
 msgid "Out of quota."
 msgstr "空间已超"
 
@@ -547,13 +548,13 @@ msgid "Can not move folder %(src)s to its subfolder %(des)s"
 msgstr "不能把目录 %(src)s 移动到它的子目录 %(des)s 中"
 
 #: seahub/api2/endpoints/copy_move_task.py:180
-#: seahub/api2/endpoints/file.py:322 seahub/api2/endpoints/file.py:402
-#: seahub/api2/endpoints/file.py:517 seahub/api2/endpoints/file.py:593
-#: seahub/api2/endpoints/file.py:738 seahub/api2/endpoints/file.py:851
-#: seahub/api2/endpoints/file.py:964
-#: seahub/api2/endpoints/via_repo_token.py:1126
-#: seahub/api2/endpoints/via_repo_token.py:1266
-#: seahub/api2/endpoints/wiki2.py:865
+#: seahub/api2/endpoints/file.py:323 seahub/api2/endpoints/file.py:403
+#: seahub/api2/endpoints/file.py:518 seahub/api2/endpoints/file.py:594
+#: seahub/api2/endpoints/file.py:739 seahub/api2/endpoints/file.py:852
+#: seahub/api2/endpoints/file.py:965
+#: seahub/api2/endpoints/via_repo_token.py:1139
+#: seahub/api2/endpoints/via_repo_token.py:1279
+#: seahub/api2/endpoints/wiki2.py:867
 msgid "File is locked"
 msgstr "文件已锁定"
 
@@ -578,24 +579,24 @@ msgstr "未找到用户 %s。"
 msgid "Library can not be shared with owner"
 msgstr "资料库不能分享给所有者"
 
-#: seahub/api2/endpoints/file.py:204 seahub/api2/endpoints/upload_links.py:547
-#: seahub/api2/endpoints/via_repo_token.py:966
-#: seahub/api2/endpoints/wiki2.py:657 seahub/api2/views.py:2053
-#: seahub/seadoc/apis.py:3339
+#: seahub/api2/endpoints/file.py:204 seahub/api2/endpoints/upload_links.py:548
+#: seahub/api2/endpoints/via_repo_token.py:978
+#: seahub/api2/endpoints/wiki2.py:659 seahub/api2/views.py:2053
+#: seahub/seadoc/apis.py:3293
 msgid "The number of files in library exceeds the limit"
 msgstr "该资料库中的文件数量已超过限制"
 
-#: seahub/api2/endpoints/file.py:310
+#: seahub/api2/endpoints/file.py:311
 #: seahub/api2/endpoints/file_participants.py:113
 #: seahub/api2/endpoints/file_tag.py:203 seahub/api2/endpoints/file_tag.py:216
-#: seahub/api2/endpoints/share_links.py:596
+#: seahub/api2/endpoints/share_links.py:597
 #: seahub/api2/endpoints/subscription.py:36
 #: seahub/api2/endpoints/subscription.py:72
 #: seahub/api2/endpoints/subscription.py:112
-#: seahub/api2/endpoints/upload_links.py:322
-#: seahub/api2/endpoints/wiki2.py:1719 seahub/api2/endpoints/wikis.py:132
+#: seahub/api2/endpoints/upload_links.py:323
+#: seahub/api2/endpoints/wiki2.py:1721 seahub/api2/endpoints/wikis.py:132
 #: seahub/profile/forms.py:24 seahub/profile/views.py:289
-#: seahub/seadoc/apis.py:2953 seahub/seadoc/views.py:37
+#: seahub/seadoc/apis.py:2907 seahub/seadoc/views.py:37
 #: seahub/seadoc/views.py:91 seahub/seadoc/views.py:174
 #: seahub/seadoc/views.py:223 seahub/subscription/views.py:27
 #: seahub/subscription/views.py:43 seahub/thumbnail/views.py:54
@@ -606,27 +607,27 @@ msgstr "该资料库中的文件数量已超过限制"
 msgid "Permission denied."
 msgstr "没有权限"
 
-#: seahub/api2/endpoints/file.py:333
+#: seahub/api2/endpoints/file.py:334
 msgid "File extension is not in the whitelist"
 msgstr "文件扩展名不在白名单中"
 
-#: seahub/api2/endpoints/file.py:636 seahub/api2/endpoints/seahub_io.py:47
+#: seahub/api2/endpoints/file.py:637 seahub/api2/endpoints/seahub_io.py:47
 msgid ""
 "The Word document contains too much uncompressed content to convert. Please "
 "split it into smaller documents and try again."
 msgstr "Word 文档包含太多未压缩的内容，无法转换。请将其拆分为较小的文档后重试。"
 
-#: seahub/api2/endpoints/file.py:756 seahub/api2/endpoints/file.py:776
-#: seahub/api2/endpoints/file.py:1051
-#: seahub/api2/endpoints/via_repo_token.py:1283
+#: seahub/api2/endpoints/file.py:757 seahub/api2/endpoints/file.py:777
+#: seahub/api2/endpoints/file.py:1052
+#: seahub/api2/endpoints/via_repo_token.py:1296
 msgid "File is not locked."
 msgstr "文件没有被锁定。"
 
-#: seahub/api2/endpoints/file.py:803 seahub/api2/endpoints/share_links.py:913
+#: seahub/api2/endpoints/file.py:804 seahub/api2/endpoints/share_links.py:914
 msgid "You can not refresh this file's lock."
 msgstr "不能刷新文件锁。"
 
-#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2960
+#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2914
 msgid "The participant already exists."
 msgstr "该参与者已存在。"
 
@@ -729,29 +730,29 @@ msgstr "邮件发送失败，邮箱服务未配置好，请联系管理员。"
 
 #: seahub/api2/endpoints/multi_share_links.py:121
 #: seahub/api2/endpoints/multi_share_links.py:380
-#: seahub/api2/endpoints/share_links.py:358
-#: seahub/api2/endpoints/upload_links.py:171
+#: seahub/api2/endpoints/share_links.py:359
+#: seahub/api2/endpoints/upload_links.py:172 seahub/share/utils.py:283
 msgid "Password is required."
 msgstr "密码为必填项。"
 
 #: seahub/api2/endpoints/multi_share_links.py:126
-#: seahub/api2/endpoints/share_links.py:364
-#: seahub/api2/endpoints/upload_links.py:177
-#: seahub/api2/endpoints/webdav_secret.py:60
+#: seahub/api2/endpoints/share_links.py:365
+#: seahub/api2/endpoints/upload_links.py:178
+#: seahub/api2/endpoints/webdav_secret.py:60 seahub/share/utils.py:289
 msgid "Password is too short."
 msgstr "密码长度太短。"
 
 #: seahub/api2/endpoints/multi_share_links.py:130
-#: seahub/api2/endpoints/share_links.py:368
-#: seahub/api2/endpoints/upload_links.py:181
-#: seahub/api2/endpoints/webdav_secret.py:64
+#: seahub/api2/endpoints/share_links.py:369
+#: seahub/api2/endpoints/upload_links.py:182
+#: seahub/api2/endpoints/webdav_secret.py:64 seahub/share/utils.py:291
 msgid "Password is too weak."
 msgstr "密码太弱。"
 
 #: seahub/api2/endpoints/multi_share_links.py:134
-#: seahub/api2/endpoints/share_links.py:372
-#: seahub/api2/endpoints/upload_links.py:185
-#: seahub/api2/endpoints/webdav_secret.py:52
+#: seahub/api2/endpoints/share_links.py:373
+#: seahub/api2/endpoints/upload_links.py:186
+#: seahub/api2/endpoints/webdav_secret.py:52 seahub/share/utils.py:293
 msgid ""
 "Password can only contain number, upper letter, lower letter and other "
 "symbols."
@@ -759,46 +760,48 @@ msgstr "密码只能包含数字，大写字母，小写字母和其他字符。
 
 #: seahub/api2/endpoints/multi_share_links.py:157
 #: seahub/api2/endpoints/multi_share_links.py:403
-#: seahub/api2/endpoints/share_links.py:395
-#: seahub/api2/endpoints/share_links.py:744
-#: seahub/api2/endpoints/upload_links.py:208
-#: seahub/api2/endpoints/upload_links.py:404 seahub/api2/views.py:3715
+#: seahub/api2/endpoints/share_links.py:396
+#: seahub/api2/endpoints/share_links.py:745
+#: seahub/api2/endpoints/upload_links.py:209
+#: seahub/api2/endpoints/upload_links.py:405 seahub/api2/views.py:3717
+#: seahub/share/utils.py:312
 #, python-format
 msgid "Expire days should be greater or equal to %s"
 msgstr "过期天数需要大于等于 %s"
 
 #: seahub/api2/endpoints/multi_share_links.py:162
 #: seahub/api2/endpoints/multi_share_links.py:409
-#: seahub/api2/endpoints/share_links.py:401
-#: seahub/api2/endpoints/share_links.py:750
-#: seahub/api2/endpoints/upload_links.py:214
-#: seahub/api2/endpoints/upload_links.py:410 seahub/api2/views.py:3721
+#: seahub/api2/endpoints/share_links.py:402
+#: seahub/api2/endpoints/share_links.py:751
+#: seahub/api2/endpoints/upload_links.py:215
+#: seahub/api2/endpoints/upload_links.py:411 seahub/api2/views.py:3723
+#: seahub/share/utils.py:314
 #, python-format
 msgid "Expire days should be less than or equal to %s"
 msgstr "过期天数需要小于等于 %s"
 
 #: seahub/api2/endpoints/multi_share_links.py:182
 #: seahub/api2/endpoints/multi_share_links.py:431
-#: seahub/api2/endpoints/share_links.py:423
-#: seahub/api2/endpoints/share_links.py:774
-#: seahub/api2/endpoints/upload_links.py:236
-#: seahub/api2/endpoints/upload_links.py:434
+#: seahub/api2/endpoints/share_links.py:424
+#: seahub/api2/endpoints/share_links.py:775
+#: seahub/api2/endpoints/upload_links.py:237
+#: seahub/api2/endpoints/upload_links.py:435 seahub/share/utils.py:335
 #, python-format
 msgid "Expiration time should be later than %s."
 msgstr "过期时间应晚于 %s。"
 
 #: seahub/api2/endpoints/multi_share_links.py:191
 #: seahub/api2/endpoints/multi_share_links.py:440
-#: seahub/api2/endpoints/share_links.py:432
-#: seahub/api2/endpoints/share_links.py:783
-#: seahub/api2/endpoints/upload_links.py:245
-#: seahub/api2/endpoints/upload_links.py:443
+#: seahub/api2/endpoints/share_links.py:433
+#: seahub/api2/endpoints/share_links.py:784
+#: seahub/api2/endpoints/upload_links.py:246
+#: seahub/api2/endpoints/upload_links.py:444 seahub/share/utils.py:337
 #, python-format
 msgid "Expiration time should be earlier than %s."
 msgstr "过期时间应早于 %s。"
 
 #: seahub/api2/endpoints/query_copy_move_progress.py:47
-#: seahub/seadoc/apis.py:773
+#: seahub/seadoc/apis.py:727
 #: seahub/templates/remote_user/create_unknown_user_false.html:4
 #: seahub/templates/remote_user/error.html:4
 msgid "Error"
@@ -825,11 +828,11 @@ msgstr "无法重置这个资料库的密码。"
 msgid "New password of library %s"
 msgstr "资料库 %s 的新密码"
 
-#: seahub/api2/endpoints/repo_set_password.py:69 seahub/api2/views.py:4152
+#: seahub/api2/endpoints/repo_set_password.py:69 seahub/api2/views.py:4154
 msgid "Wrong password"
 msgstr "密码错误"
 
-#: seahub/api2/endpoints/repo_set_password.py:75 seahub/api2/views.py:4158
+#: seahub/api2/endpoints/repo_set_password.py:75 seahub/api2/views.py:4160
 msgid "Decrypt library error"
 msgstr "解密资料库出错"
 
@@ -915,8 +918,8 @@ msgstr "邮箱 %s 已存在。"
 msgid "Email %s is invalid."
 msgstr "邮箱 %s 无效。"
 
-#: seahub/api2/endpoints/share_links.py:501
-#: seahub/api2/endpoints/share_links.py:510
+#: seahub/api2/endpoints/share_links.py:502
+#: seahub/api2/endpoints/share_links.py:511
 #, python-format
 msgid "Share link %s already exists."
 msgstr "共享链接 \"%s\" 已存在。"
@@ -968,25 +971,29 @@ msgid ""
 "%(nb_max_avatars)d."
 msgstr "你已经有 %(nb_avatars)d 个头像，最多允许拥有 %(nb_max_avatars)d 个。"
 
+#: seahub/api2/endpoints/via_repo_token.py:3012 seahub/share/decorators.py:125
+msgid "The number of share link exceeds the limit."
+msgstr "外链的数量超过了限制。"
+
 #: seahub/api2/endpoints/webdav_secret.py:56
 #| msgid "Length of WebDav password should be less than 30."
 msgid "Length of WebDAV password should be less than 30."
 msgstr "WebDAV 的密码长度应该小于 30"
 
-#: seahub/api2/endpoints/wiki2.py:260 seahub/api2/endpoints/wiki2.py:1734
+#: seahub/api2/endpoints/wiki2.py:262 seahub/api2/endpoints/wiki2.py:1736
 #: seahub/api2/endpoints/wikis.py:141
 msgid "Name can only contain letters, numbers, blank, hyphen or underscore."
 msgstr "名称只能包含字母、数字、空格、中划线或下划线。"
 
-#: seahub/api2/endpoints/wiki2.py:1469
+#: seahub/api2/endpoints/wiki2.py:1471
 msgid "URL is invalid"
 msgstr "URL无效"
 
-#: seahub/api2/endpoints/wiki2.py:1473
+#: seahub/api2/endpoints/wiki2.py:1475
 msgid "The custom part of URL should have 5-30 characters."
 msgstr "URL 的自定义部分应包含 5-30 个字符。"
 
-#: seahub/api2/endpoints/wiki2.py:1500
+#: seahub/api2/endpoints/wiki2.py:1502
 msgid "This custom domain is already in use and cannot be used for your wiki"
 msgstr "此自定义域已在使用中，无法用于你的知识库"
 
@@ -2543,15 +2550,11 @@ msgstr "该外链不存在。"
 msgid "Link is expired."
 msgstr "该外链已过期。"
 
-#: seahub/share/decorators.py:125
-msgid "The number of share link exceeds the limit."
-msgstr "外链的数量超过了限制。"
-
-#: seahub/share/models.py:137
+#: seahub/share/models.py:138
 msgid "Password can't be empty"
 msgstr "密码不能为空"
 
-#: seahub/share/models.py:144
+#: seahub/share/models.py:145
 msgid "Please enter a correct password."
 msgstr "请输入正确的密码。"
 
@@ -2679,6 +2682,7 @@ msgid "File, Collaboration, Team, Organization"
 msgstr "文件，合作，团队，机构"
 
 #: seahub/templates/base.html:30
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:39
 #: seahub/templates/wiki/wiki_publish_ssr.html:52
 msgid "Close"
 msgstr "关闭"
@@ -3238,7 +3242,8 @@ msgstr "切换导航部分"
 #: seahub/templates/wiki/_wiki_publish_ssr_search.html:9
 #: seahub/templates/wiki/_wiki_publish_ssr_search.html:21
 #: seahub/templates/wiki/_wiki_publish_ssr_search.html:30
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:53
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:38
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:59
 #| msgid "Search Files"
 msgid "Search"
 msgstr "搜索"
@@ -3261,22 +3266,22 @@ msgstr "当前页面"
 msgid "Search failed"
 msgstr "搜索失败"
 
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:61
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:110
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:67
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:116
 msgid "Clear search"
 msgstr "清空搜索"
 
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:84
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:90
 msgid "Enter characters to start searching"
 msgstr "输入字符开始搜索"
 
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:94
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:100
 #| msgid "No result found"
 msgid "No result"
 msgstr "没有结果"
 
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:99
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:104
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:105
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:110
 msgid "Wiki pages"
 msgstr "知识库页面"
 
@@ -3326,7 +3331,7 @@ msgid "Breadcrumb"
 msgstr "面包屑导航"
 
 #: seahub/templates/wiki/wiki_publish_ssr.html:140
-#: seahub/templates/wiki/wiki_publish_ssr.html:707
+#: seahub/templates/wiki/wiki_publish_ssr.html:801
 msgid "Cover"
 msgstr "封面"
 

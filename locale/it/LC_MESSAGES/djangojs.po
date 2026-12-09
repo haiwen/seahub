@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: seahub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 15:35+0800\n"
+"POT-Creation-Date: 2026-12-09 10:52+0800\n"
 "PO-Revision-Date: 2015-05-09 05:28+0000\n"
 "Last-Translator: Seafile Info <info@seafile.com>, 2026\n"
 "Language-Team: Italian (http://app.transifex.com/haiwen/seahub/language/it/)\n"
@@ -169,7 +169,7 @@ msgstr "Rinomina"
 #: frontend/src/components/group-members.js:170
 #: frontend/src/components/library-op-menu.js:163
 #: frontend/src/components/search/search-filters/filter-by-date.js:249
-#: frontend/src/components/search/search-filters/user-item.js:16
+#: frontend/src/components/search/search-filters/user-item.js:26
 #: frontend/src/components/search/search-result-item.js:82
 #: frontend/src/components/share-link-panel/link-authenticated-emails.js:59
 #: frontend/src/components/share-link-panel/link-authenticated-users.js:66
@@ -585,7 +585,7 @@ msgid "icon"
 msgstr "icona"
 
 #: frontend/src/components/admin/layout/main-panel-topbar.js:22
-#: frontend/src/pages/wiki2/main-panel.js:405
+#: frontend/src/pages/wiki2/main-panel.js:526
 msgid "Side Nav Menu"
 msgstr "Menu laterale di navigazione"
 
@@ -795,7 +795,7 @@ msgstr "Dettagli"
 #: frontend/src/components/admin/statistics/ai-statistics/index.js:176
 #: frontend/src/components/dialog/repo-share-admin/share-links.js:264
 #: frontend/src/components/dirent-detail/lib-details.js:20
-#: frontend/src/components/search/search-filters/filter-by-creator.js:108
+#: frontend/src/components/search/search-filters/filter-by-creator.js:137
 #: frontend/src/features/library-view/dir-history-view/filters/creator-filter.js:90
 #: frontend/src/features/library-view/dir-list-view/table-headers.js:145
 #: frontend/src/features/metadata/utils/column/index.js:174
@@ -1202,6 +1202,8 @@ msgstr "Indietro"
 #: frontend/src/components/manage-members-dialog.js:219
 #: frontend/src/components/notification/user-notifications/index.js:174
 #: frontend/src/components/popover/user-select-popover/index.js:54
+#: frontend/src/components/search/search-filters/filter-by-creator.js:169
+#: frontend/src/components/search/search-filters/filter-by-creator.js:170
 #: frontend/src/components/search/search-filters/filter-by-suffix.js:79
 #: frontend/src/components/search/search-filters/filter-by-suffix.js:82
 #: frontend/src/features/library-view/dir-trash-view/file-suffix-filter/index.js:82
@@ -1225,7 +1227,7 @@ msgstr "Modalità chiara"
 
 #: frontend/src/components/customize-select/index.js:119
 #: frontend/src/components/user-item/index.js:57
-#: frontend/src/features/metadata/components/cell-editors/collaborator-editor/delete-collaborator/index.js:33
+#: frontend/src/features/metadata/components/cell-editors/collaborator-editor/delete-collaborator/index.js:34
 #: frontend/src/features/metadata/components/cell-editors/multiple-select-editor/delete-options/index.js:41
 #: frontend/src/features/metadata/components/cell-editors/tags-editor/delete-tags/index.js:28
 #: frontend/src/features/metadata/components/cell-editors/tags-editor/delete-tags/index.js:29
@@ -1247,8 +1249,9 @@ msgstr "Rimuovi"
 #: frontend/src/components/dir-chat/components/selector/sync-selector.js:48
 #: frontend/src/components/group-select/select-option-group.js:144
 #: frontend/src/components/option-editor/tip/index.js:20
+#: frontend/src/components/search/search-filters/filter-by-creator.js:201
 #: frontend/src/components/select/seahub-select.js:94
-#: frontend/src/components/user-select/index.js:351
+#: frontend/src/components/user-select/index.js:350
 #: frontend/src/features/metadata/components/popover/filter-popover/advanced-filters/filter-item/index.js:610
 #: frontend/src/features/metadata/components/popover/groupbys-popover/groupbys/groupby-item.js:194
 #: frontend/src/features/metadata/components/popover/sort-popover/index.js:224
@@ -2885,7 +2888,7 @@ msgstr "Ripristino della libreria {library_name} riuscito."
 #: frontend/src/components/dialog/my-deleted-repos-dialog/repo-item.js:52
 #: frontend/src/components/group-members.js:96
 #: frontend/src/components/shared-repo-list-view/shared-repo-list-item.js:257
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1376
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1403
 #: frontend/src/pages/app/main-panel/my-libs/mylib-repo-list-item.js:289
 #: frontend/src/pages/org-admin/libraries/org-trash-repos.js:157
 #: frontend/src/pages/org-admin/org-groups/org-group-repos.js:153
@@ -3157,17 +3160,17 @@ msgstr "Permesso negato."
 #: frontend/src/components/wiki-card-view/constants-utils.js:74
 #: frontend/src/features/metadata/store/server-operator.js:491
 #: frontend/src/features/metadata/store/server-operator.js:509
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:433
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1244
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1297
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1388
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1671
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1687
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1723
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1752
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1890
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1976
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1997
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:438
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1271
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1324
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1415
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1698
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1714
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1750
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1779
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1917
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:2003
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:2024
 #: frontend/src/pages/app/main-panel/my-libs/my-libs-deleted.js:147
 #: frontend/src/pages/app/main-panel/my-libs/mylib-repo-list-item.js:271
 #: frontend/src/pages/app/main-panel/my-libs/mylib-repo-list-item.js:293
@@ -3186,7 +3189,7 @@ msgid "Error"
 msgstr "Errore"
 
 #: frontend/src/components/dialog/repo-api-token-dialog/index.js:222
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:431
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:436
 #: frontend/src/pages/sys-admin/abuse-reports/index.js:47
 #: frontend/src/pages/wiki2/wiki-trash-dialog/index.js:250
 #: frontend/src/repo-folder-trash.js:144 frontend/src/repo-folder-trash.js:350
@@ -3926,10 +3929,11 @@ msgstr "Dipartimento non trovato"
 #: frontend/src/components/dialog/sysadmin-dialog/sysadmin-move-group-dialog.js:196
 #: frontend/src/components/file-chooser/repo-list-wrapper.js:69
 #: frontend/src/components/option-editor/tip/index.js:28
+#: frontend/src/components/search/search-filters/filter-by-creator.js:195
 #: frontend/src/components/search/search.js:799
 #: frontend/src/components/search/wiki2-global-search.js:229
 #: frontend/src/components/search/wiki2-search.js:238
-#: frontend/src/components/user-select/index.js:351
+#: frontend/src/components/user-select/index.js:350
 #: frontend/src/pages/sys-admin/sys-logs/log-selector/log-repo-selector.js:169
 #: frontend/src/pages/sys-admin/sys-logs/log-selector/log-user-selector.js:178
 msgid "Enter characters to start searching"
@@ -4504,7 +4508,7 @@ msgstr "Ora dell'ultima modifica"
 #: frontend/src/components/search/search.js:996
 #: frontend/src/features/library-view/cur-dir-path/dir-path.js:465
 #: frontend/src/features/library-view/cur-dir-path/dir-path.js:471
-#: frontend/src/features/library-view/dir-files.js:372
+#: frontend/src/features/library-view/dir-files.js:404
 #: frontend/src/features/metadata/views/statistics/charts/summary-cards.js:13
 #: frontend/src/features/metadata/views/statistics/charts/summary-cards.js:14
 #: frontend/src/features/metadata/views/statistics/charts/summary-cards.js:18
@@ -5568,7 +5572,7 @@ msgstr "La libreria non esiste"
 msgid "Search files"
 msgstr "Ricerca files"
 
-#: frontend/src/components/search/search-filters/filter-by-creator.js:127
+#: frontend/src/components/search/search-filters/filter-by-creator.js:157
 #: frontend/src/features/library-view/dir-history-view/filters/creator-filter.js:124
 #| msgid "Search users"
 msgid "Search user"
@@ -6140,7 +6144,7 @@ msgid "QR Code"
 msgstr "Codice QR"
 
 #: frontend/src/components/share-link-panel/link-list.js:71
-#: frontend/src/pages/wiki2/main-panel.js:381
+#: frontend/src/pages/wiki2/main-panel.js:502
 #: frontend/src/utils/text-translation.js:118
 msgid "Export"
 msgstr "Esportare"
@@ -6268,7 +6272,7 @@ msgstr ""
 msgid "Search wiki pages"
 msgstr ""
 
-#: frontend/src/components/user-select/index.js:335
+#: frontend/src/components/user-select/index.js:334
 #| msgid "Select a user"
 msgid "Select users"
 msgstr "Seleziona utenti"
@@ -6449,7 +6453,7 @@ msgstr "Cestino"
 #: frontend/src/features/library-view/dir-settings-view/lib-history-setting-panel.js:120
 #: frontend/src/pages/markdown-editor/header-toolbar/more-menu.js:57
 #: frontend/src/pages/sys-admin/repos/repos.js:248
-#: frontend/src/pages/wiki2/main-panel.js:375
+#: frontend/src/pages/wiki2/main-panel.js:496
 #: frontend/src/utils/text-translation.js:146
 msgid "History"
 msgstr "Cronologia"
@@ -6856,17 +6860,17 @@ msgstr "Il percorso è stato copiato negli appunti"
 msgid "Copy path"
 msgstr "Copia percorso"
 
-#: frontend/src/features/metadata/components/cell-editors/collaborator-editor/index.js:220
+#: frontend/src/features/metadata/components/cell-editors/collaborator-editor/index.js:221
 #: frontend/src/pages/app/main-panel/files-activities/user-selector.js:108
 msgid "No collaborators available"
 msgstr "Nessun collaboratore disponibile"
 
-#: frontend/src/features/metadata/components/cell-editors/collaborator-editor/index.js:220
+#: frontend/src/features/metadata/components/cell-editors/collaborator-editor/index.js:221
 #: frontend/src/features/metadata/components/popover/filter-popover/advanced-filters/filter-item/collaborator-filter/index.js:98
 msgid "No collaborators"
 msgstr "Nessun collaboratore"
 
-#: frontend/src/features/metadata/components/cell-editors/collaborator-editor/index.js:256
+#: frontend/src/features/metadata/components/cell-editors/collaborator-editor/index.js:257
 #: frontend/src/features/metadata/components/popover/filter-popover/advanced-filters/filter-item/collaborator-filter/index.js:96
 msgid "Search collaborators"
 msgstr "Cerca collaboratori"
@@ -7990,8 +7994,8 @@ msgstr "Eliminati con successo {name} e altri {n} elementi"
 
 #: frontend/src/features/metadata/hooks/metadata-view.js:243
 #: frontend/src/features/metadata/views/face-recognition/person-photos/index.js:101
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1713
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1741
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1740
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1768
 #: frontend/src/pages/org-admin/libraries/org-all-repos.js:338
 #: frontend/src/pages/org-admin/org-groups/org-groups-search-groups.js:216
 #: frontend/src/pages/org-admin/org-groups/org-groups.js:130
@@ -8152,8 +8156,8 @@ msgstr "Modifica tag fallita"
 
 #: frontend/src/features/metadata/store/server-operator.js:492
 #: frontend/src/features/metadata/store/server-operator.js:510
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1673
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1689
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1700
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1716
 msgid "Renaming {name} failed"
 msgstr "Ridenominazione {name} fallita"
 
@@ -8499,7 +8503,7 @@ msgid "New child tag"
 msgstr "Nuovo tag figlio"
 
 #: frontend/src/features/tag/views/tag-files/index.js:110
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:2017
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:2044
 msgid "Converting, please wait..."
 msgstr "Conversione in corso, attendere prego..."
 
@@ -8773,97 +8777,97 @@ msgid ""
 "in the dropdown menu."
 msgstr "Non hai ancora invitato nessun guest. Un guest può accedere alle librerie condivise tramite l'interfaccia web, consentendo modi più efficienti per collaborare rispetto ai link. Puoi invitare un guest cliccando sull'item \"Invita Guest\" nel menu a tendina."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1045
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1072
 msgid "Failed to move files to another library."
 msgstr "Impossibile spostare i file in un'altra libreria."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1047
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1074
 #: frontend/src/shared-dir-view.js:410
 msgid "Failed to copy files to another library."
 msgstr "Impossibile copiare i file in un'altra libreria."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1097
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1124
 msgid "Successfully moved files to another library."
 msgstr "I file sono stati spostati con successo in un'altra libreria."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1099
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1126
 #: frontend/src/shared-dir-view.js:435
 msgid "Successfully copied files to another library."
 msgstr "I file sono stati copiati con successo in un'altra libreria."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1341
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1368
 msgid "Restored {name} and {n} other items"
 msgstr "I {name} e gli altri {n} elementi sono stati ripristinati."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1342
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1369
 msgid "Restored {name}"
 msgstr "Il {name} è stato ripristinato."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1349
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1376
 msgid "Failed to restore {name} and {n} other items"
 msgstr "Impossibile ripristinare {name} e gli altri {n} elementi."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1350
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1377
 msgid "Failed to restore {name}"
 msgstr "Impossibile ripristinare {name}."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1372
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1399
 msgid "Successfully deleted {name} and {n} other items."
 msgstr "I {name} e gli altri {n} elementi sono stati eliminati."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1382
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1717
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1745
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1409
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1744
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1772
 #: frontend/src/pages/wiki2/common-undo-tool/index.js:22
 msgid "Undo"
 msgstr "Annulla"
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1389
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1416
 msgid "Failed to delete {name} and {n} other items."
 msgstr "Impossibile eliminare {name} e gli altri {n} elementi."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1725
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1754
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1752
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1781
 msgid "Failed to delete {name}"
 msgstr "Impossibile eliminare {name}."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1858
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1885
 #| msgid "Successfully deleted {name} and {n} other items"
 msgid "Successfully moved {name} and {n} other items"
 msgstr "I {name} e gli altri {n} elementi sono stati spostati."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1862
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1889
 msgid "Successfully moved {name}."
 msgstr "Il {name} è stato spostato."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1891
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1918
 msgid "Failed to move {name}."
 msgstr "Non è stato possibile spostare {name}."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1948
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1975
 #| msgid "Successfully deleted {name} and {n} other items"
 msgid "Successfully copied {name} and {n} other items"
 msgstr "I {name} e gli altri {n} elementi sono stati copiati."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1952
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1979
 #: frontend/src/pages/sdoc-file-history/side-panel.js:137
 #: frontend/src/utils/utils.js:1653
 msgid "Successfully copied %(name)s."
 msgstr "%(name)sCopiato con successo."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1977
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:2004
 msgid "Failed to copy %(name)s"
 msgstr "Impossibile copiare %(name)s"
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:1999
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:2026
 msgid "Failed to convert {name}."
 msgstr "Impossibile convertire {name}."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:2010
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:2037
 msgid "Successfully converted the file."
 msgstr "Il file è stato convertito con successo."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:3043
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:3070
 #: frontend/src/pages/app/main-panel/ocm-via-webdav/ocm-via-webdav.js:278
 #: frontend/src/pages/app/main-panel/share-with-ocm/shared-with-ocm.js:186
 #: frontend/src/pages/app/main-panel/share-with-ocm/shared-with-ocm.js:223
@@ -8873,13 +8877,13 @@ msgstr "Il file è stato convertito con successo."
 msgid "Leave Share"
 msgstr "Lascia Condivisione"
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:3137
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:3164
 msgid "This library has been set to read-only by admin and cannot be updated."
 msgstr "Questa libreria è stata impostata su sola lettura da amministratore e non può essere aggiornata."
 
-#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:3327
+#: frontend/src/pages/app/main-panel/lib-content-view/lib-content-view.js:3355
 #: frontend/src/pages/wiki/main-panel.js:83
-#: frontend/src/pages/wiki2/main-panel.js:438
+#: frontend/src/pages/wiki2/main-panel.js:559
 msgid "Folder does not exist."
 msgstr "La cartella non esiste."
 
@@ -11533,18 +11537,18 @@ msgstr "Sei sicuro di voler eliminare questa pagina?"
 msgid "Modify name"
 msgstr "Modifica nome"
 
-#: frontend/src/pages/wiki2/main-panel.js:358
+#: frontend/src/pages/wiki2/main-panel.js:479
 #: frontend/src/utils/text-translation.js:114
 #| msgid "Delete page"
 msgid "Freeze page"
 msgstr "Congela pagina"
 
-#: frontend/src/pages/wiki2/main-panel.js:383
+#: frontend/src/pages/wiki2/main-panel.js:504
 #| msgid "Export as docx"
 msgid "Export as sdoc"
 msgstr "Esporta come sdoc"
 
-#: frontend/src/pages/wiki2/main-panel.js:384
+#: frontend/src/pages/wiki2/main-panel.js:505
 #: frontend/src/utils/text-translation.js:142
 #| msgid "Export as docx"
 msgid "Export as Markdown"
