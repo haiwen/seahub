@@ -536,6 +536,7 @@ AVATAR_MAX_AVATARS_PER_USER = 1
 AVATAR_CACHE_TIMEOUT = 14 * 24 * 60 * 60
 AVATAR_DEFAULT_SIZE = 256
 # Group avatar
+GROUP_AVATAR_DEFAULT_SIZE = 48
 GROUP_AVATAR_STORAGE_DIR = 'avatars/groups'
 GROUP_AVATAR_DEFAULT_URL = 'avatars/groups/default.png'
 AUTO_GENERATE_GROUP_AVATAR_SIZES = (20, 24, 32, 36, 48, 56)
@@ -891,6 +892,8 @@ THUMBNAIL_EXTENSION = 'jpeg'
 THUMBNAIL_DEFAULT_SIZE = 256
 THUMBNAIL_SIZE_FOR_GRID = 512
 THUMBNAIL_SIZE_FOR_ORIGINAL = 1024
+# Shared by file thumbnails and avatars. Explicit overrides must include the
+# sizes used by both features.
 THUMBNAIL_SIZE_LIMIT = None
 
 # size(MB) limit for generate thumbnail
@@ -1195,11 +1198,20 @@ for module in LOGGING_IGNORE_MODULES:
         }
 
 if THUMBNAIL_SIZE_LIMIT is None:
-    THUMBNAIL_SIZE_LIMIT = list(dict.fromkeys([
+    THUMBNAIL_SIZE_LIMIT = sorted({
         THUMBNAIL_DEFAULT_SIZE,
         THUMBNAIL_SIZE_FOR_GRID,
         THUMBNAIL_SIZE_FOR_ORIGINAL,
-    ]))
+        AVATAR_DEFAULT_SIZE,
+        AVATAR_DEFAULT_SIZE * 2,  # The avatar template tag requests a 2x image.
+        GROUP_AVATAR_DEFAULT_SIZE,
+        *AUTO_GENERATE_GROUP_AVATAR_SIZES,
+        32,  # File diff avatar (16px displayed at 2x resolution).
+        36,  # Legacy group list API.
+        64,  # Group member list client.
+        80,  # Address book member avatars.
+        256,  # Profile avatar (128px displayed at 2x resolution).
+    })
 
 # config in env
 JWT_PRIVATE_KEY = os.environ.get('JWT_PRIVATE_KEY', '') or JWT_PRIVATE_KEY
@@ -1394,5 +1406,3 @@ if ENABLE_LDAP:
 # ]
 
 # settings.py
-
-

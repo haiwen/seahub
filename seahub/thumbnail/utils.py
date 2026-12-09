@@ -13,7 +13,6 @@ try: # Py2 and Py3 compatibility
 except:
     from urllib.request import urlretrieve
 
-from django.conf import settings
 from PIL import Image
 
 from seaserv import get_file_id_by_path, get_repo, get_file_size, \
@@ -24,6 +23,7 @@ from seahub.utils.file_types import VIDEO, PDF, SVG
 from seahub.settings import THUMBNAIL_IMAGE_SIZE_LIMIT, \
     THUMBNAIL_EXTENSION, THUMBNAIL_ROOT, THUMBNAIL_IMAGE_ORIGINAL_SIZE_LIMIT,\
     ENABLE_VIDEO_THUMBNAIL, THUMBNAIL_VIDEO_FRAME_TIME
+from seahub.thumbnail.sizes import parse_thumbnail_size
 try:
     from pillow_heif import register_heif_opener
     register_heif_opener()
@@ -39,32 +39,6 @@ LARGE_WIDTH_HEIGHT_THRESHOLD = 2000
 LARGE_AREA_THRESHOLD = 3000000
 # PDF size threshold for detailed page size checking (bytes)
 LARGE_PDF_SIZE_THRESHOLD = 50 * 1024 * 1024  # 50MB
-
-def get_allowed_thumbnail_sizes():
-    return getattr(settings, 'THUMBNAIL_SIZE_LIMIT', [256, 512, 1024])
-
-
-def parse_thumbnail_size(size):
-    """Parse and validate thumbnail size against the configured whitelist.
-
-    Returns (size_int, None) on success, or (None, err_msg) on failure.
-    """
-    allowed_sizes = get_allowed_thumbnail_sizes()
-    err_msg = 'Thumbnail size is invalid, available sizes are %s' % ','.join(
-        str(i) for i in allowed_sizes
-    )
-    if isinstance(size, bool):
-        return None, err_msg
-    try:
-        size = int(size)
-    except (ValueError, TypeError):
-        return None, err_msg
-
-    if size not in allowed_sizes:
-        return None, err_msg
-
-    return size, None
-
 
 def get_thumbnail_src(repo_id, size, path):
     return posixpath.join("thumbnail", repo_id, str(size), path.lstrip('/'))

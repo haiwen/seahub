@@ -19,7 +19,8 @@ from seahub.settings import THUMBNAIL_DEFAULT_SIZE, THUMBNAIL_EXTENSION, \
     THUMBNAIL_ROOT
 import seahub.settings as settings
 from seahub.thumbnail.utils import generate_thumbnail, \
-    get_thumbnail_src, get_share_link_thumbnail_src, parse_thumbnail_size
+    get_thumbnail_src, get_share_link_thumbnail_src
+from seahub.thumbnail.sizes import parse_thumbnail_size
 from seahub.share.models import FileShare, check_share_link_common
 
 # Get an instance of a logger

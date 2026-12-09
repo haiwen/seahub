@@ -1,7 +1,7 @@
 # Copyright (c) 2012-2016 Seafile Ltd.
 # encoding: utf-8
 from django.core.cache import cache
-from django.http import HttpResponseRedirect, Http404
+from django.http import HttpResponseBadRequest, HttpResponseRedirect, Http404
 from django.shortcuts import render
 from django.utils.translation import gettext as _
 from django.conf import settings
@@ -14,6 +14,7 @@ from seahub.avatar.settings import AVATAR_MAX_AVATARS_PER_USER, AVATAR_DEFAULT_S
 from seahub.avatar.signals import avatar_updated
 from seahub.avatar.util import get_primary_avatar, get_default_avatar_url, \
     invalidate_cache, invalidate_group_cache
+from seahub.thumbnail.sizes import parse_thumbnail_size
 from seahub.utils import render_error, render_permission_error
 
 from seahub.auth.decorators import login_required
@@ -161,7 +162,9 @@ def delete(request, extra_context=None, next_override=None, *args, **kwargs):
     )
 
 def render_primary(request, extra_context={}, user=None, size=AVATAR_DEFAULT_SIZE, *args, **kwargs):
-    size = int(size)
+    size, err_msg = parse_thumbnail_size(size)
+    if err_msg:
+        return HttpResponseBadRequest(err_msg)
     avatar = get_primary_avatar(user, size=size)
     if avatar:
         # FIXME: later, add an option to render the resized avatar dynamically
