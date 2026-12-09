@@ -1715,22 +1715,21 @@ class ImportConfluenceView(APIView):
             with open(tmp_zip_file, 'wb') as f:
                 for chunk in file.chunks():
                     f.write(chunk)
+            # The asynchronous import worker owns the directory once the task is queued.
+            task_id = import_conflunece_to_wiki({
+                'repo_id': repo_id,
+                'space_key': space_key,
+                'file_path': tmp_zip_file,
+                'tmp_zip_file': tmp_zip_file,
+                'username': username,
+                'seafile_server_url': seafile_server_url
+            })
         except Exception as e:
             if work_dir is not None:
                 shutil.rmtree(work_dir, ignore_errors=True)
             logger.error(e)
             msg = 'Internal Server Error'
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, msg)
-
-        # The asynchronous import worker owns the directory once the upload is staged.
-        task_id = import_conflunece_to_wiki({
-            'repo_id': repo_id,
-            'space_key': space_key,
-            'file_path': tmp_zip_file,
-            'tmp_zip_file': tmp_zip_file,
-            'username': username,
-            'seafile_server_url': seafile_server_url
-        })
 
         return Response({'task_id': task_id})
     
@@ -1788,6 +1787,9 @@ class Wiki2ImportPageView(APIView):
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
         
         filename = file.name
+        if not filename or filename in ('.', '..') or any(c in filename for c in '/\\\x00'):
+            error_msg = 'file invalid.'
+            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
         extension = filename.split('.')[-1].lower()
         if extension not in  ['docx', 'md']:
             error_msg = 'file invalid.'
@@ -1807,14 +1809,6 @@ class Wiki2ImportPageView(APIView):
         repo_id = wiki_id
         if check_quota(repo_id) < 0:
             return api_error(443, _("Out of quota."))
-
-        tmp_wiki_path = '/tmp/wiki/page'
-        if not os.path.exists(tmp_wiki_path):
-            os.makedirs(tmp_wiki_path)
-
-        local_file_path = os.path.join(tmp_wiki_path, filename)
-        with open(local_file_path, 'wb') as f:
-            f.write(file.read())
 
         wiki_config = get_wiki_config(repo_id, username)
         navigation = wiki_config.get('navigation', [])
@@ -1839,16 +1833,30 @@ class Wiki2ImportPageView(APIView):
         
         sdoc_file_path = os.path.join(parent_dir, sdoc_filename)
 
-        task_id = import_wiki_page({
-            'repo_id': repo_id,
-            'file_path': local_file_path,
-            'username': username,
-            'page_id': new_page_id,
-            'page_name': page_name,
-            'sdoc_uuid_str': sdoc_uuid_str,
-            'parent_dir': parent_dir,
-            'from_page_id': from_page_id,
-        })
+        work_dir = None
+        try:
+            work_dir = tempfile.mkdtemp(prefix='wiki-page-import-', dir='/tmp')
+            local_file_path = os.path.join(work_dir, filename)
+            with open(local_file_path, 'wb') as f:
+                for chunk in file.chunks():
+                    f.write(chunk)
+
+            # The asynchronous import worker owns the directory once the task is queued.
+            task_id = import_wiki_page({
+                'repo_id': repo_id,
+                'file_path': local_file_path,
+                'username': username,
+                'page_id': new_page_id,
+                'page_name': page_name,
+                'sdoc_uuid_str': sdoc_uuid_str,
+                'parent_dir': parent_dir,
+                'from_page_id': from_page_id,
+            })
+        except Exception as e:
+            if work_dir is not None:
+                shutil.rmtree(work_dir, ignore_errors=True)
+            logger.error(e)
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
 
         return Response({
             'page_id': new_page_id,
