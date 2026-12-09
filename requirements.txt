@@ -27,6 +27,6 @@ python-ldap==3.4.*
 pypinyin==0.55.*
 dnspython==2.9.*
 pillow-heif==1.8.*
-redis==7.1.*
+redis==8.2.*
 cairosvg==2.9.*
 pyyaml==6.0.*
