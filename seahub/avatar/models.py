@@ -31,6 +31,7 @@ from seahub.avatar.settings import (AVATAR_STORAGE_DIR, AVATAR_RESIZE_METHOD,
                              AVATAR_HASH_USERDIRNAMES, AVATAR_HASH_FILENAMES,
                              AVATAR_THUMB_QUALITY, AVATAR_DEFAULT_SIZE,
                              GROUP_AVATAR_STORAGE_DIR)
+from seahub.thumbnail.sizes import parse_thumbnail_size
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -86,6 +87,10 @@ class AvatarBase(object):
         return self.avatar.storage.exists(self.avatar_name(size))
 
     def create_thumbnail(self, size, quality=None):
+        size, err_msg = parse_thumbnail_size(size)
+        if err_msg:
+            return
+
         # invalidate the cache of the thumbnail with the given size first
         if isinstance(self, Avatar):
             invalidate_cache(self.emailuser, size)
@@ -179,4 +184,3 @@ def create_default_thumbnails(instance=None, created=False, **kwargs):
         instance.create_thumbnail(AVATAR_DEFAULT_SIZE)
 
 signals.post_save.connect(create_default_thumbnails, sender=Avatar, dispatch_uid="create_default_thumbnails")
-

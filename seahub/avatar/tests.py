@@ -1,7 +1,8 @@
 # Copyright (c) 2012-2016 Seafile Ltd.
 import os.path
+from unittest.mock import Mock, patch
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.conf import settings
 
@@ -9,7 +10,8 @@ from seahub.base.accounts import User
 
 from seahub.avatar.settings import AVATAR_DEFAULT_URL, AVATAR_MAX_AVATARS_PER_USER
 from seahub.avatar.util import get_primary_avatar
-from seahub.avatar.models import Avatar
+from seahub.avatar.models import Avatar, AvatarBase
+from seahub.avatar.views import render_primary
 from seahub.test_utils import Fixtures
 
 try:
@@ -26,6 +28,28 @@ def upload_helper(o, filename):
     }, follow=True)
     f.close()
     return response
+
+
+@override_settings(THUMBNAIL_SIZE_LIMIT=[80, 256])
+class AvatarSizeTests(SimpleTestCase):
+    @patch('seahub.avatar.views.get_primary_avatar')
+    def test_render_primary_uses_shared_size_list(self, get_primary_avatar):
+        get_primary_avatar.return_value.avatar_url.return_value = '/avatar.png'
+
+        response = render_primary(None, user='user@example.com', size='080')
+        self.assertEqual(response.status_code, 302)
+        get_primary_avatar.assert_called_once_with('user@example.com', size=80)
+
+        get_primary_avatar.reset_mock()
+        response = render_primary(None, user='user@example.com', size='128')
+        self.assertEqual(response.status_code, 400)
+        get_primary_avatar.assert_not_called()
+
+    def test_generation_rejects_unlisted_size_before_reading_avatar(self):
+        avatar = Mock()
+        AvatarBase.create_thumbnail(avatar, 128)
+        avatar.avatar.storage.open.assert_not_called()
+
 
 class AvatarTestCase(TestCase, Fixtures):
     """

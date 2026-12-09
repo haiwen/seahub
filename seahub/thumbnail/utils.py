@@ -23,6 +23,7 @@ from seahub.utils.file_types import VIDEO, PDF, SVG
 from seahub.settings import THUMBNAIL_IMAGE_SIZE_LIMIT, \
     THUMBNAIL_EXTENSION, THUMBNAIL_ROOT, THUMBNAIL_IMAGE_ORIGINAL_SIZE_LIMIT,\
     ENABLE_VIDEO_THUMBNAIL, THUMBNAIL_VIDEO_FRAME_TIME
+from seahub.thumbnail.sizes import parse_thumbnail_size
 try:
     from pillow_heif import register_heif_opener
     register_heif_opener()
@@ -96,15 +97,10 @@ def generate_thumbnail(request, repo_id, size, path):
     2. if repo is encrypted: not encrypted;
     """
 
-    try:
-        size = int(size)
-    except ValueError as e:
-        logger.error(e)
+    size, err_msg = parse_thumbnail_size(size)
+    if err_msg:
+        logger.warning(err_msg)
         return (False, 400)
-
-    thumbnail_dir = os.path.join(THUMBNAIL_ROOT, str(size))
-    if not os.path.exists(thumbnail_dir):
-        os.makedirs(thumbnail_dir)
 
     filetype, fileext = get_file_type_and_ext(os.path.basename(path))
 
@@ -115,15 +111,19 @@ def generate_thumbnail(request, repo_id, size, path):
     if not file_id:
         return (False, 400)
 
+    thumbnail_dir = os.path.join(THUMBNAIL_ROOT, str(size))
     thumbnail_file = os.path.join(thumbnail_dir, file_id)
     if os.path.exists(thumbnail_file):
         return (True, 200)
 
     repo = get_repo(repo_id)
+    if not repo:
+        return (False, 400)
     file_size = get_file_size(repo.store_id, repo.version, file_id)
 
     if filetype == PDF:
         # pdf thumbnails
+        os.makedirs(thumbnail_dir, exist_ok=True)
         return create_pdf_thumbnails(repo, file_id, path, size,
                                      thumbnail_file, file_size)
 
@@ -131,6 +131,8 @@ def generate_thumbnail(request, repo_id, size, path):
     # image thumbnails
     if file_size > THUMBNAIL_IMAGE_SIZE_LIMIT * 1024**2:
         return (False, 400)
+
+    os.makedirs(thumbnail_dir, exist_ok=True)
 
     if fileext.lower() == 'psd':
         return create_psd_thumbnails(repo, file_id, path, size,
