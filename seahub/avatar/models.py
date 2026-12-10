@@ -92,7 +92,7 @@ class AvatarBase(object):
 
         try:
             orig = self.avatar.storage.open(self.avatar.name, 'rb').read()
-            image = Image.open(BytesIO(orig))
+            image = Image.open(BytesIO(orig), formats=['JPEG', 'PNG', 'GIF', 'ICO', 'BMP', 'TIFF', 'WEBP', 'HEIF'])
 
             quality = quality or AVATAR_THUMB_QUALITY
             (w, h) = image.size

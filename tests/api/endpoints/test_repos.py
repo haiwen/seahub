@@ -1,8 +1,11 @@
 from io import BytesIO
 import json
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from PIL import Image
+from django.test import SimpleTestCase
 from django.urls import reverse
+from seahub.api2.endpoints.repos import RepoImageRotateView
 from seaserv import seafile_api
 from seahub.share.models import CustomSharePermissions
 from seahub.test_utils import BaseTestCase
@@ -126,7 +129,22 @@ class RepoViewTest(BaseTestCase):
         self.assertEqual(403, resp.status_code)
 
 
-class RepoImageRotateViewTest(BaseTestCase):
+class RotateImageResponses:
+    @staticmethod
+    def _make_image_bytes(image_format='PNG'):
+        buf = BytesIO()
+        Image.new('RGB', (4, 2), color='red').save(buf, format=image_format)
+        return buf.getvalue()
+
+    @staticmethod
+    def _download_response(*chunks):
+        response = MagicMock(status_code=200)
+        response.__enter__.return_value = response
+        response.iter_content.return_value = iter(chunks)
+        return response
+
+
+class RepoImageRotateViewTest(RotateImageResponses, BaseTestCase):
 
     def setUp(self):
         self.user_name = self.user.username
@@ -144,11 +162,6 @@ class RepoImageRotateViewTest(BaseTestCase):
 
     def tearDown(self):
         self.remove_repo()
-
-    def _make_png_bytes(self):
-        buf = BytesIO()
-        Image.new('RGB', (4, 2), color='red').save(buf, format='PNG')
-        return buf.getvalue()
 
     def test_rotate_with_no_permission(self):
         self.login_as(self.admin)
@@ -228,7 +241,7 @@ class RepoImageRotateViewTest(BaseTestCase):
         )
         self.login_as(self.admin)
 
-        get_resp = MagicMock(status_code=200, content=self._make_png_bytes(), headers={'Content-Type': 'image/png'})
+        get_resp = self._download_response(self._make_image_bytes())
         post_resp = MagicMock(status_code=200)
 
         with patch('seahub.api2.endpoints.repos.check_folder_permission',
@@ -251,7 +264,7 @@ class RepoImageRotateViewTest(BaseTestCase):
     def test_rotate_with_rw_permission_success(self):
         self.login_as(self.user)
 
-        get_resp = MagicMock(status_code=200, content=self._make_png_bytes(), headers={'Content-Type': 'image/png'})
+        get_resp = self._download_response(self._make_image_bytes())
         post_resp = MagicMock(status_code=200)
 
         with patch('seahub.api2.endpoints.repos.requests.get', return_value=get_resp), \
@@ -262,4 +275,80 @@ class RepoImageRotateViewTest(BaseTestCase):
             self.assertEqual(200, resp.status_code)
             mock_post.assert_called_once()
             self.assertEqual(mock_post.call_args[1]['data']['parent_dir'], '/')
+            _, payload, content_type = mock_post.call_args.kwargs['files']['file']
+            self.assertEqual(content_type, 'image/png')
+            with Image.open(BytesIO(payload), formats=['PNG']) as image:
+                self.assertEqual(image.size, (2, 4))
             mock_rm_thumb.assert_called_once()
+
+class RepoImageRotateSafeguardsTest(RotateImageResponses, SimpleTestCase):
+    def setUp(self):
+        self.repo_id = 'repo-id'
+        self.user_name = 'user@example.com'
+        self.image_path = '/sample.png'
+        self.api = self.enterContext(patch('seahub.api2.endpoints.repos.seafile_api'))
+        self.api.get_file_size.return_value = 10
+        self.api.get_fileserver_access_token.return_value = 'token'
+        self.enterContext(patch('seahub.utils.get_conf_text_ext', return_value=()))
+        self.enterContext(patch('seahub.api2.endpoints.repos.gen_inner_file_get_url', return_value='http://files/image'))
+        self.enterContext(patch('seahub.api2.endpoints.repos.gen_file_upload_url', return_value='http://files/upload'))
+        self.enterContext(patch('seahub.api2.endpoints.repos.check_folder_permission', return_value='rw'))
+        self.enterContext(patch('seahub.api2.endpoints.repos.check_file_lock', return_value=(False, False)))
+
+    def rotate(self):
+        request = SimpleNamespace(user=SimpleNamespace(username=self.user_name),
+                                  data={'path': self.image_path, 'angle': '90'})
+        return RepoImageRotateView().post(request, self.repo_id)
+
+    def test_rotate_rejects_file_locked_by_another_user_before_download(self):
+        with patch('seahub.api2.endpoints.repos.check_file_lock', return_value=(True, False)) as lock, \
+                patch('seahub.api2.endpoints.repos.requests.get') as download:
+            resp = self.rotate()
+            self.assertEqual(423, resp.status_code)
+            lock.assert_called_once_with(self.repo_id, self.image_path, self.user_name)
+            download.assert_not_called()
+
+    def test_rotate_rechecks_lock_before_upload(self):
+        with patch('seahub.api2.endpoints.repos.check_file_lock', side_effect=[(False, False), (True, False)]), \
+                patch('seahub.api2.endpoints.repos.requests.get', return_value=self._download_response(self._make_image_bytes())), \
+                patch('seahub.api2.endpoints.repos.requests.post') as upload:
+            resp = self.rotate()
+            self.assertEqual(423, resp.status_code)
+            upload.assert_not_called()
+
+    def test_rotate_rejects_oversized_file_before_download(self):
+        self.api.get_file_size.return_value = 1024 ** 3
+        with patch('seahub.api2.endpoints.repos.requests.get') as download:
+            resp = self.rotate()
+            self.assertEqual(413, resp.status_code)
+            download.assert_not_called()
+
+    def test_rotate_bounds_download_and_rejects_invalid_images(self):
+        for data, expected_status in ((b'x' * 65, 413), (b'not an image', 400),
+                                      (self._make_image_bytes('PPM'), 400)):
+            with self.subTest(status=expected_status), \
+                    patch('seahub.api2.endpoints.repos.THUMBNAIL_IMAGE_SIZE_LIMIT', 64 / 1024**2), \
+                    patch('seahub.api2.endpoints.repos.requests.get', return_value=self._download_response(data)), \
+                    patch('seahub.api2.endpoints.repos.requests.post') as upload:
+                resp = self.rotate()
+                self.assertEqual(expected_status, resp.status_code)
+                upload.assert_not_called()
+
+    def test_rotate_rejects_images_over_pixel_limit(self):
+        with patch('seahub.api2.endpoints.repos.THUMBNAIL_IMAGE_ORIGINAL_SIZE_LIMIT', 0), \
+                patch('seahub.api2.endpoints.repos.requests.get', return_value=self._download_response(self._make_image_bytes())), \
+                patch('seahub.api2.endpoints.repos.requests.post') as upload:
+            resp = self.rotate()
+            self.assertEqual(413, resp.status_code)
+            upload.assert_not_called()
+
+    def test_rotate_allows_lock_owner_and_keeps_image_format(self):
+        with patch('seahub.api2.endpoints.repos.check_file_lock', return_value=(True, True)), \
+                patch('seahub.api2.endpoints.repos.requests.get', return_value=self._download_response(self._make_image_bytes())), \
+                patch('seahub.api2.endpoints.repos.requests.post', return_value=MagicMock(status_code=200)) as upload, \
+                patch('seahub.api2.endpoints.repos.remove_thumbnail_by_id'):
+            self.assertEqual(200, self.rotate().status_code)
+        _, data, mime_type = upload.call_args.kwargs['files']['file']
+        self.assertEqual('image/png', mime_type)
+        with Image.open(BytesIO(data), formats=['PNG']) as image:
+            self.assertEqual((2, 4), image.size)
