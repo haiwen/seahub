@@ -222,9 +222,10 @@ class GroupLibraries(APIView):
             org_id = request.user.org.org_id
             disable_encrypted_library = OrgAdminSettings.objects.filter(org_id=org_id,
                                                                         key=DISABLE_ORG_ENCRYPTED_LIBRARY).first()
-            if (disable_encrypted_library is not None) and int(disable_encrypted_library.value):
-                return None, api_error(status.HTTP_403_FORBIDDEN,
-                                       'NOT allow to create encrypted library.')
+            if (password and disable_encrypted_library is not None
+                    and int(disable_encrypted_library.value)):
+                return api_error(status.HTTP_403_FORBIDDEN,
+                                 'NOT allow to create encrypted library.')
             
             repo_id = seafile_api.create_org_repo(repo_name, '', username, org_id, password,
                                                   enc_version=settings.ENCRYPTED_LIBRARY_VERSION,
