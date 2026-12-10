@@ -314,9 +314,16 @@ def create_video_thumbnails(repo, file_id, path, size, thumbnail_file, file_size
         return (False, 500)
     
     
+def _skip_svg_resource(_url, resource_type):
+    # Never decode embedded images or load external resources for thumbnails.
+    if resource_type == 'image/svg+xml':
+        return b'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
+    return b''
+
+
 def create_svg_thumbnails(repo, file_id, path, size, thumbnail_file, file_size):
     try:
-        import cairosvg
+        from cairosvg.surface import PNGSurface
     except ImportError:
         logger.error("Could not find cairosvg installed. "
                      "Please install by 'pip install cairosvg' (requires system cairo library)")
@@ -330,15 +337,13 @@ def create_svg_thumbnails(repo, file_id, path, size, thumbnail_file, file_size):
         return (False, 500)
 
     inner_path = gen_inner_file_get_url(token, os.path.basename(path))
-    tmp_png_path = os.path.join(tempfile.gettempdir(), f"{file_id}.png")
-
     try:
-        svg_file = urllib.request.urlopen(inner_path)
-        svg_file_content = svg_file.read()
+        with urllib.request.urlopen(inner_path) as svg_file:
+            svg_file_content = svg_file.read()
         t1 = timeit.default_timer()
-        cairosvg.svg2png(
+        png_content = PNGSurface.convert(
             bytestring=svg_file_content,
-            write_to=tmp_png_path,
+            url_fetcher=_skip_svg_resource,
             dpi=200,
             output_width=1024,
             output_height=1024
@@ -347,13 +352,10 @@ def create_svg_thumbnails(repo, file_id, path, size, thumbnail_file, file_size):
         t2 = timeit.default_timer()
         logger.debug(f"Convert SVG [{path}] to PNG takes: {t2 - t1:.2f}s")
 
-        ret = _create_thumbnail_common(tmp_png_path, thumbnail_file, size)
-        os.unlink(tmp_png_path)
-        return ret
+        return _create_thumbnail_common(BytesIO(png_content), thumbnail_file, size)
 
     except Exception as e:
         logger.error(f"Failed to generate SVG thumbnail for {path}: {str(e)}")
-        os.unlink(tmp_png_path)
         return (False, 500)
 
 def _create_thumbnail_common(fp, thumbnail_file, size):
