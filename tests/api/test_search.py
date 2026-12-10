@@ -111,11 +111,19 @@ class SearchTest(BaseTestCase):
     ):
         from seahub.search.utils import search_files as real_search_files
 
-        with patch('seahub.api2.views.search_files', side_effect=real_search_files, create=True):
+        search_returns = []
+
+        def wrapped_search_files(*args, **kwargs):
+            res = real_search_files(*args, **kwargs)
+            search_returns.append(res)
+            return res
+
+        with patch('seahub.api2.views.search_files', side_effect=wrapped_search_files, create=True):
             self.login_as(self.user)
             resp = self.client.get(self.url + '?q=secret&search_repo=public')
 
         self.assertEqual(200, resp.status_code)
         json_resp = json.loads(resp.content)
         assert json_resp == {'total': 0, 'results': [], 'has_more': False}
+        assert search_returns == [([], 0)]
         mock_es_search.assert_not_called()
