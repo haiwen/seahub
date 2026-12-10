@@ -606,17 +606,13 @@ class RepoImageRotateView(APIView):
 
         max_bytes = THUMBNAIL_IMAGE_SIZE_LIMIT * 1024**2
         try:
-            is_locked, locked_by_me = check_file_lock(repo_id, asset_path, username)
-            if is_locked and not locked_by_me:
-                return api_error(status.HTTP_423_LOCKED, 'File is locked.')
-
             file_size = seafile_api.get_file_size(repo.store_id, repo.version, asset_id)
             if file_size is None or file_size < 0:
                 return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
             if file_size > max_bytes:
                 return api_error(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, 'Image file is too large.')
         except Exception:
-            logger.exception('Failed to check image size or file lock')
+            logger.exception('Failed to check image file size')
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
 
         # get token
@@ -660,7 +656,7 @@ class RepoImageRotateView(APIView):
         # get upload link
         obj_id = json.dumps({'parent_dir': parent_dir})
         try:
-            # Recheck just before uploading to narrow the window for lock changes.
+            # Check after processing so locks acquired during rotation are respected.
             is_locked, locked_by_me = check_file_lock(repo_id, asset_path, username)
             if is_locked and not locked_by_me:
                 return api_error(status.HTTP_423_LOCKED, 'File is locked.')

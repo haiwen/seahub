@@ -300,20 +300,13 @@ class RepoImageRotateSafeguardsTest(RotateImageResponses, SimpleTestCase):
                                   data={'path': self.image_path, 'angle': '90'})
         return RepoImageRotateView().post(request, self.repo_id)
 
-    def test_rotate_rejects_file_locked_by_another_user_before_download(self):
+    def test_rotate_rejects_file_locked_by_another_user_before_upload(self):
         with patch('seahub.api2.endpoints.repos.check_file_lock', return_value=(True, False)) as lock, \
-                patch('seahub.api2.endpoints.repos.requests.get') as download:
-            resp = self.rotate()
-            self.assertEqual(423, resp.status_code)
-            lock.assert_called_once_with(self.repo_id, self.image_path, self.user_name)
-            download.assert_not_called()
-
-    def test_rotate_rechecks_lock_before_upload(self):
-        with patch('seahub.api2.endpoints.repos.check_file_lock', side_effect=[(False, False), (True, False)]), \
                 patch('seahub.api2.endpoints.repos.requests.get', return_value=self._download_response(self._make_image_bytes())), \
                 patch('seahub.api2.endpoints.repos.requests.post') as upload:
             resp = self.rotate()
             self.assertEqual(423, resp.status_code)
+            lock.assert_called_once_with(self.repo_id, self.image_path, self.user_name)
             upload.assert_not_called()
 
     def test_rotate_rejects_oversized_file_before_download(self):
