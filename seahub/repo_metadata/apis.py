@@ -22,7 +22,10 @@ from seahub.repo_metadata.utils import add_init_metadata_task, recognize_faces, 
     extract_file_details, get_table_by_name, remove_faces_table, FACES_SAVE_PATH, \
     init_tags, init_tag_self_link_columns, remove_tags_table, add_init_face_recognition_task, \
     get_update_record, update_people_cover_photo
-from seahub.repo_metadata.metadata_server_api import MetadataServerAPI, list_metadata_view_records
+from seahub.repo_metadata.metadata_server_api import (
+    InvalidMetadataColumnName, MetadataServerAPI, list_metadata_view_records, quote_metadata_column_name,
+    validate_metadata_column_name,
+)
 from seahub.utils.repo import is_repo_admin, is_repo_owner
 from seahub.share.utils import check_invisible_folder
 from seaserv import seafile_api
@@ -402,8 +405,12 @@ class MetadataRecords(APIView):
             error_msg = 'Metadata view %s not found.' % view_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
+        from seafevents.repo_metadata.view_data_sql import SQLGeneratorOptionInvalidError
+
         try:
             results = list_metadata_view_records(repo_id, request.user.username, view, tags_enabled, start, limit)
+        except (InvalidMetadataColumnName, SQLGeneratorOptionInvalidError) as err:
+            return api_error(status.HTTP_400_BAD_REQUEST, str(err))
         except Exception as err:
             logger.error(err)
             error_msg = 'Internal Server Error'
@@ -700,9 +707,10 @@ class MetadataColumns(APIView):
         column_key = request.data.get('column_key', '')
         column_data = request.data.get('column_data', '')
 
-        if not column_name:
-            error_msg = 'column_name invalid.'
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+        try:
+            validate_metadata_column_name(column_name)
+        except InvalidMetadataColumnName as err:
+            return api_error(status.HTTP_400_BAD_REQUEST, str(err))
 
         record = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not record or not record.enabled:
@@ -765,6 +773,12 @@ class MetadataColumns(APIView):
         if not column_name and not column_data:
             error_msg = 'params invalid.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+        if column_name != '':
+            try:
+                validate_metadata_column_name(column_name)
+            except InvalidMetadataColumnName as err:
+                return api_error(status.HTTP_400_BAD_REQUEST, str(err))
 
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not metadata or not metadata.enabled:
@@ -1113,6 +1127,11 @@ class MetadataViews(APIView):
             error_msg = 'view name is invalid.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
+        if isinstance(view_data, dict) and 'filter_conjunction' in view_data:
+            filter_conjunction = view_data['filter_conjunction']
+            if not isinstance(filter_conjunction, str) or filter_conjunction.strip().lower() not in ('and', 'or'):
+                return api_error(status.HTTP_400_BAD_REQUEST, 'filter_conjunction invalid.')
+
         # check folder exist
         if folder_id:
             if not metadata_views:
@@ -1167,6 +1186,11 @@ class MetadataViews(APIView):
         if not view_data:
             error_msg = 'view_data is invalid.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+        if isinstance(view_data, dict) and 'filter_conjunction' in view_data:
+            filter_conjunction = view_data['filter_conjunction']
+            if not isinstance(filter_conjunction, str) or filter_conjunction.strip().lower() not in ('and', 'or'):
+                return api_error(status.HTTP_400_BAD_REQUEST, 'filter_conjunction invalid.')
 
         record = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not record or not record.enabled:
@@ -1543,9 +1567,9 @@ class FacesRecord(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, 'faces table not found')
         faces_table_id = faces_table['id']
 
-        sql = f'SELECT * FROM `{FACES_TABLE.name}` WHERE `{FACES_TABLE.columns.id.name}` = "{record_id}"'
+        sql = f'SELECT * FROM `{FACES_TABLE.name}` WHERE `{FACES_TABLE.columns.id.name}` = ?'
         try:
-            results = metadata_server_api.query_rows(sql).get('results', [])
+            results = metadata_server_api.query_rows(sql, [record_id]).get('results', [])
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
@@ -1610,10 +1634,10 @@ class PeoplePhotos(APIView):
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
         from seafevents.repo_metadata.constants import METADATA_TABLE, FACES_TABLE
 
-        sql = f'SELECT `{FACES_TABLE.columns.photo_links.name}`, `{FACES_TABLE.columns.excluded_photo_links.name}`, `{FACES_TABLE.columns.included_photo_links.name}` FROM `{FACES_TABLE.name}` WHERE `{FACES_TABLE.columns.id.name}` = "{people_id}"'
+        sql = f'SELECT `{FACES_TABLE.columns.photo_links.name}`, `{FACES_TABLE.columns.excluded_photo_links.name}`, `{FACES_TABLE.columns.included_photo_links.name}` FROM `{FACES_TABLE.name}` WHERE `{FACES_TABLE.columns.id.name}` = ?'
 
         try:
-            query_result = metadata_server_api.query_rows(sql)
+            query_result = metadata_server_api.query_rows(sql, [people_id])
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
@@ -1635,9 +1659,12 @@ class PeoplePhotos(APIView):
 
         from seafevents.repo_metadata.utils import gen_sorts_sql
         from seafevents.repo_metadata.constants import PrivatePropertyKeys
+        from seafevents.repo_metadata.view_data_sql import SQLGeneratorOptionInvalidError
         try:
             columns = metadata_server_api.list_columns(METADATA_TABLE.id).get('columns')
             order_sql = gen_sorts_sql(METADATA_TABLE, columns, view.get('sorts'))
+        except SQLGeneratorOptionInvalidError as err:
+            return api_error(status.HTTP_400_BAD_REQUEST, str(err))
         except Exception as e:
             logger.exception(e)
             error_msg = 'Internal Server Error'
@@ -1647,7 +1674,10 @@ class PeoplePhotos(APIView):
         select_columns = f'`{METADATA_TABLE.columns.id.name}`, `{METADATA_TABLE.columns.parent_dir.name}`, `{METADATA_TABLE.columns.file_name.name}`, `{METADATA_TABLE.columns.file_ctime.name}`, `{METADATA_TABLE.columns.file_mtime.name}`, `{METADATA_TABLE.columns.obj_id.name}`'
         capture_time_column_name = next((column.get('name') for column in columns if column.get('key') == PrivatePropertyKeys.CAPTURE_TIME), None)
         if capture_time_column_name:
-            select_columns = f'{select_columns}, `{capture_time_column_name}`'
+            try:
+                select_columns += f', {quote_metadata_column_name(capture_time_column_name)}'
+            except InvalidMetadataColumnName as err:
+                return api_error(status.HTTP_400_BAD_REQUEST, str(err))
 
         try:
             excluded_record_ids = [item['row_id'] for item in faces_record.get(FACES_TABLE.columns.excluded_photo_links.name, [])]
@@ -1658,9 +1688,9 @@ class PeoplePhotos(APIView):
             if not record_ids:
                 return Response({'metadata': [], 'results': []})
 
-            record_ids_str = ', '.join(["'%s'" % id for id in record_ids])
-            sql = f'SELECT {select_columns} FROM `{METADATA_TABLE.name}` WHERE `{METADATA_TABLE.columns.id.name}` IN ({record_ids_str}) {order_sql} LIMIT {start}, {limit}'
-            people_photos = metadata_server_api.query_rows(sql)
+            placeholders = ', '.join(['?'] * len(record_ids))
+            sql = f'SELECT {select_columns} FROM `{METADATA_TABLE.name}` WHERE `{METADATA_TABLE.columns.id.name}` IN ({placeholders}) {order_sql} LIMIT {start}, {limit}'
+            people_photos = metadata_server_api.query_rows(sql, record_ids)
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
@@ -1796,9 +1826,9 @@ class PeoplePhotos(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, 'faces table not found')
         faces_table_id = faces_table['id']
 
-        sql = f'SELECT `{FACES_TABLE.columns.included_photo_links.name}` FROM `{FACES_TABLE.name}` WHERE `{FACES_TABLE.columns.id.name}` = "{people_id}"'
+        sql = f'SELECT `{FACES_TABLE.columns.included_photo_links.name}` FROM `{FACES_TABLE.name}` WHERE `{FACES_TABLE.columns.id.name}` = ?'
         try:
-            query_result = metadata_server_api.query_rows(sql).get('results')
+            query_result = metadata_server_api.query_rows(sql, [people_id]).get('results')
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
@@ -2169,7 +2199,7 @@ class MetadataTags(APIView):
     def post(self, request, repo_id):
         tags_data = request.data.get('tags_data', [])
 
-        if not tags_data:
+        if not isinstance(tags_data, list) or not tags_data:
             error_msg = 'Tags data is required.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
@@ -2204,11 +2234,11 @@ class MetadataTags(APIView):
         exist_tags = []
         new_tags = []
         tags_names = [tag_data.get(TAGS_TABLE.columns.name.name, '') for tag_data in tags_data]
-        tags_names_str = ', '.join([f'"{tag_name}"' for tag_name in tags_names])
-        sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.name.name}` in ({tags_names_str})'
+        placeholders = ', '.join(['?'] * len(tags_names))
+        sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.name.name}` in ({placeholders})'
 
         try:
-            exist_rows = metadata_server_api.query_rows(sql)
+            exist_rows = metadata_server_api.query_rows(sql, tags_names)
             exist_tags = exist_rows.get('results', [])
         except Exception as e:
             logger.exception(e)
@@ -2235,10 +2265,13 @@ class MetadataTags(APIView):
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
         row_ids = resp.get('row_ids', [])
-        row_ids_str = ', '.join([f'"{id}"' for id in row_ids])
-        sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.id.name}` in ({row_ids_str})'
+        if not row_ids:
+            return Response({'tags': tags})
+
+        placeholders = ', '.join(['?'] * len(row_ids))
+        sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.id.name}` in ({placeholders})'
         try:
-            query_new_rows = metadata_server_api.query_rows(sql)
+            query_new_rows = metadata_server_api.query_rows(sql, row_ids)
             new_tags_data = query_new_rows.get('results', [])
             tags.extend(new_tags_data)
         except Exception as e:
@@ -2670,9 +2703,9 @@ class MetadataTagFiles(APIView):
 
         from seafevents.repo_metadata.constants import TAGS_TABLE, METADATA_TABLE
 
-        tag_files_record_sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.id.name}` = "{tag_id}"'
+        tag_files_record_sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.id.name}` = ?'
         try:
-            tag_query = metadata_server_api.query_rows(tag_files_record_sql)
+            tag_query = metadata_server_api.query_rows(tag_files_record_sql, [tag_id])
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
@@ -2682,17 +2715,18 @@ class MetadataTagFiles(APIView):
         if not tag_files_records:
             return Response({'metadata': [], 'results': []})
 
-        tag_files_record_ids = tag_files_records[0].get(TAGS_TABLE.columns.file_links.name, [])
-        if not tag_files_record_ids:
+        tag_files_record_ids = tag_files_records[0].get(TAGS_TABLE.columns.file_links.name) or []
+        row_ids = [item.get('row_id') for item in tag_files_record_ids if item.get('row_id')]
+        if not row_ids:
             return Response({'metadata': [], 'results': []})
 
+        placeholders = ', '.join(['?'] * len(row_ids))
         tag_files_sql = 'SELECT `%s`, `%s`, `%s`, `%s`, `%s`, `%s` FROM %s WHERE `%s` IN (%s)' % (METADATA_TABLE.columns.id.name, METADATA_TABLE.columns.file_name.name, \
                                                                                     METADATA_TABLE.columns.parent_dir.name, METADATA_TABLE.columns.size.name, \
                                                                                     METADATA_TABLE.columns.file_mtime.name, METADATA_TABLE.columns.tags.name, \
-                                                                                    METADATA_TABLE.name, METADATA_TABLE.columns.id.name, \
-                                                                                    ', '.join(["'%s'" % id.get('row_id') for id in tag_files_record_ids]))
+                                                                                    METADATA_TABLE.name, METADATA_TABLE.columns.id.name, placeholders)
         try:
-            tag_files_query = metadata_server_api.query_rows(tag_files_sql)
+            tag_files_query = metadata_server_api.query_rows(tag_files_sql, row_ids)
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
@@ -2709,7 +2743,7 @@ class MetadataTagsFiles(APIView):
     def post(self, request, repo_id):
         tags_ids = request.data.get('tags_ids', None)
 
-        if not tags_ids:
+        if not isinstance(tags_ids, list) or not tags_ids:
             return api_error(status.HTTP_400_BAD_REQUEST, 'tags_ids is invalid.')
 
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
@@ -2730,10 +2764,10 @@ class MetadataTagsFiles(APIView):
 
         from seafevents.repo_metadata.constants import TAGS_TABLE, METADATA_TABLE
 
-        tags_ids_str = ', '.join([f'"{id}"' for id in tags_ids])
-        sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.id.name}` in ({tags_ids_str})'
+        placeholders = ', '.join(['?'] * len(tags_ids))
+        sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.id.name}` in ({placeholders})'
         try:
-            query_new_rows = metadata_server_api.query_rows(sql)
+            query_new_rows = metadata_server_api.query_rows(sql, tags_ids)
             found_tags = query_new_rows.get('results', [])
         except Exception as e:
             logger.error(e)
@@ -2747,16 +2781,17 @@ class MetadataTagsFiles(APIView):
         for tag in found_tags:
             tags_files_ids.extend(tag.get(TAGS_TABLE.columns.file_links.name, []))
 
-        if not tags_files_ids:
+        row_ids = [item.get('row_id') for item in tags_files_ids if item.get('row_id')]
+        if not row_ids:
             return Response([])
 
+        placeholders = ', '.join(['?'] * len(row_ids))
         tags_files_sql = 'SELECT `%s`, `%s`, `%s`, `%s`, `%s`, `%s` FROM %s WHERE `%s` IN (%s)' % (METADATA_TABLE.columns.id.name, METADATA_TABLE.columns.file_name.name, \
                                                                                     METADATA_TABLE.columns.parent_dir.name, METADATA_TABLE.columns.size.name, \
                                                                                     METADATA_TABLE.columns.file_mtime.name, METADATA_TABLE.columns.tags.name, \
-                                                                                    METADATA_TABLE.name, METADATA_TABLE.columns.id.name, \
-                                                                                    ', '.join(["'%s'" % id.get('row_id') for id in tags_files_ids]))
+                                                                                    METADATA_TABLE.name, METADATA_TABLE.columns.id.name, placeholders)
         try:
-            tags_files_query = metadata_server_api.query_rows(tags_files_sql)
+            tags_files_query = metadata_server_api.query_rows(tags_files_sql, row_ids)
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
@@ -2777,7 +2812,7 @@ class MetadataMergeTags(APIView):
         if not target_tag_id:
             return api_error(status.HTTP_400_BAD_REQUEST, 'target_tag_id invalid')
 
-        if not merged_tags_ids:
+        if not isinstance(merged_tags_ids, list) or not merged_tags_ids:
             return api_error(status.HTTP_400_BAD_REQUEST, 'merged_tags_ids invalid')
 
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
@@ -2820,10 +2855,10 @@ class MetadataMergeTags(APIView):
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
         op_tags_ids = [target_tag_id] + merged_tags_ids
-        op_tags_ids_str = ', '.join([f'"{id}"' for id in op_tags_ids])
-        sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.id.name}` in ({op_tags_ids_str})'
+        placeholders = ', '.join(['?'] * len(op_tags_ids))
+        sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.id.name}` in ({placeholders})'
         try:
-            query_new_rows = metadata_server_api.query_rows(sql)
+            query_new_rows = metadata_server_api.query_rows(sql, op_tags_ids)
             op_tags = query_new_rows.get('results', [])
         except Exception as e:
             logger.error(e)
@@ -2938,10 +2973,10 @@ class PeopleCoverPhoto(APIView):
 
         from seafevents.repo_metadata.constants import METADATA_TABLE
 
-        sql = f'SELECT `{METADATA_TABLE.columns.obj_id.name}`, `{METADATA_TABLE.columns.parent_dir.name}`, `{METADATA_TABLE.columns.file_name.name}` FROM `{METADATA_TABLE.name}` WHERE `{METADATA_TABLE.columns.id.name}` = "{record_id}"'
+        sql = f'SELECT `{METADATA_TABLE.columns.obj_id.name}`, `{METADATA_TABLE.columns.parent_dir.name}`, `{METADATA_TABLE.columns.file_name.name}` FROM `{METADATA_TABLE.name}` WHERE `{METADATA_TABLE.columns.id.name}` = ?'
 
         try:
-            query_result = metadata_server_api.query_rows(sql).get('results')
+            query_result = metadata_server_api.query_rows(sql, [record_id]).get('results')
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
@@ -3176,7 +3211,7 @@ class MetadataExportTags(APIView):
 
     def post(self, request, repo_id):
         tags_ids = request.data.get('tags_ids', None)
-        if not tags_ids:
+        if not isinstance(tags_ids, list) or not tags_ids:
             return api_error(status.HTTP_400_BAD_REQUEST, 'tags_ids invalid')
 
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
@@ -3198,10 +3233,10 @@ class MetadataExportTags(APIView):
 
 
         export_data = []
-        tags_ids_str = ', '.join([f'"{id}"' for id in tags_ids])
-        sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.id.name}` in ({tags_ids_str})'
+        placeholders = ', '.join(['?'] * len(tags_ids))
+        sql = f'SELECT * FROM {TAGS_TABLE.name} WHERE `{TAGS_TABLE.columns.id.name}` in ({placeholders})'
         try:
-            query_result = metadata_server_api.query_rows(sql).get('results')
+            query_result = metadata_server_api.query_rows(sql, tags_ids).get('results')
             for tag in query_result:
                 tag_parent_links = tag.get(TAGS_TABLE.columns.parent_links.key, [])
                 tag_sub_links = tag.get(TAGS_TABLE.columns.sub_links.key, [])
@@ -3269,10 +3304,13 @@ class MetadataImportTags(APIView):
         return child_links_map
 
     def _get_existing_tags(self, metadata_server_api, tag_names, tags_table):
-        tag_names_str = ', '.join([f'"{tag_name}"' for tag_name in tag_names])
-        sql = f'SELECT * FROM {tags_table.name} WHERE `{tags_table.columns.name.name}` in ({tag_names_str})'
+        if not tag_names:
+            return []
 
-        exist_rows = metadata_server_api.query_rows(sql)
+        placeholders = ', '.join(['?'] * len(tag_names))
+        sql = f'SELECT * FROM {tags_table.name} WHERE `{tags_table.columns.name.name}` in ({placeholders})'
+
+        exist_rows = metadata_server_api.query_rows(sql, tag_names)
         existing_tags = exist_rows.get('results', [])
 
         for item in existing_tags:

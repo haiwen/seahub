@@ -2,6 +2,21 @@ import requests, jwt, time
 from seahub.settings import METADATA_SERVER_URL, JWT_PRIVATE_KEY
 
 
+class InvalidMetadataColumnName(ValueError):
+    pass
+
+
+def validate_metadata_column_name(name):
+    # The metadata server does not unescape doubled backticks in identifiers.
+    if not isinstance(name, str) or not name or '`' in name:
+        raise InvalidMetadataColumnName('column_name invalid.')
+
+
+def quote_metadata_column_name(name):
+    validate_metadata_column_name(name)
+    return f'`{name}`'
+
+
 def list_metadata_records(repo_id, user, parent_dir=None, name=None, is_dir=None, start=0, limit=1000, order_by=None):
     from seafevents.repo_metadata.constants import METADATA_TABLE
     sql = f'SELECT * FROM `{METADATA_TABLE.name}`'
@@ -86,20 +101,21 @@ def list_metadata_view_records(repo_id, user, view, tags_enabled, start=0, limit
                 tags_data = metadata_server_api.query_rows(sql, all_tag_ids)
                 # update tags filter term
                 filter['filter_term'] = all_tag_ids
-    sql = gen_view_data_sql(METADATA_TABLE, columns, view_copy, start, limit, {'tags_data': tags_data, 'username': user})
+    result = gen_view_data_sql(METADATA_TABLE, columns, view_copy, start, limit, {'tags_data': tags_data, 'username': user})
+    if isinstance(result, tuple):
+        sql, sql_params = result
+    else:
+        sql, sql_params = result, []
 
     # Remove face-vectors from the query SQL because they are too large
-    query_fields_str = ''
-    for column in columns:
-        column_name = column.get('name')
-        if column_name == METADATA_TABLE.columns.face_vectors.name:
-            continue
-        column_name_str = '`%s`, ' % column_name
-        query_fields_str += column_name_str
-    query_fields_str = query_fields_str.strip(', ')
-    sql = sql.replace('*', query_fields_str)
+    query_fields = ', '.join(
+        quote_metadata_column_name(column.get('name'))
+        for column in columns
+        if column.get('name') != METADATA_TABLE.columns.face_vectors.name
+    )
+    sql = sql.replace('*', query_fields, 1)
 
-    response_results = metadata_server_api.query_rows(sql, [])
+    response_results = metadata_server_api.query_rows(sql, sql_params)
     return response_results
 
 
