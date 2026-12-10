@@ -22,7 +22,10 @@ from seahub.repo_metadata.utils import add_init_metadata_task, recognize_faces, 
     extract_file_details, get_table_by_name, remove_faces_table, FACES_SAVE_PATH, \
     init_tags, init_tag_self_link_columns, remove_tags_table, add_init_face_recognition_task, \
     get_update_record, update_people_cover_photo
-from seahub.repo_metadata.metadata_server_api import MetadataServerAPI, list_metadata_view_records
+from seahub.repo_metadata.metadata_server_api import (
+    InvalidMetadataColumnName, MetadataServerAPI, list_metadata_view_records, quote_metadata_column_name,
+    validate_metadata_column_name,
+)
 from seahub.utils.repo import is_repo_admin, is_repo_owner
 from seahub.share.utils import check_invisible_folder
 from seaserv import seafile_api
@@ -406,7 +409,7 @@ class MetadataRecords(APIView):
 
         try:
             results = list_metadata_view_records(repo_id, request.user.username, view, tags_enabled, start, limit)
-        except SQLGeneratorOptionInvalidError as err:
+        except (InvalidMetadataColumnName, SQLGeneratorOptionInvalidError) as err:
             return api_error(status.HTTP_400_BAD_REQUEST, str(err))
         except Exception as err:
             logger.error(err)
@@ -704,9 +707,10 @@ class MetadataColumns(APIView):
         column_key = request.data.get('column_key', '')
         column_data = request.data.get('column_data', '')
 
-        if not column_name:
-            error_msg = 'column_name invalid.'
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+        try:
+            validate_metadata_column_name(column_name)
+        except InvalidMetadataColumnName as err:
+            return api_error(status.HTTP_400_BAD_REQUEST, str(err))
 
         record = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not record or not record.enabled:
@@ -769,6 +773,12 @@ class MetadataColumns(APIView):
         if not column_name and not column_data:
             error_msg = 'params invalid.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+        if column_name != '':
+            try:
+                validate_metadata_column_name(column_name)
+            except InvalidMetadataColumnName as err:
+                return api_error(status.HTTP_400_BAD_REQUEST, str(err))
 
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not metadata or not metadata.enabled:
@@ -1649,9 +1659,12 @@ class PeoplePhotos(APIView):
 
         from seafevents.repo_metadata.utils import gen_sorts_sql
         from seafevents.repo_metadata.constants import PrivatePropertyKeys
+        from seafevents.repo_metadata.view_data_sql import SQLGeneratorOptionInvalidError
         try:
             columns = metadata_server_api.list_columns(METADATA_TABLE.id).get('columns')
             order_sql = gen_sorts_sql(METADATA_TABLE, columns, view.get('sorts'))
+        except SQLGeneratorOptionInvalidError as err:
+            return api_error(status.HTTP_400_BAD_REQUEST, str(err))
         except Exception as e:
             logger.exception(e)
             error_msg = 'Internal Server Error'
@@ -1661,7 +1674,10 @@ class PeoplePhotos(APIView):
         select_columns = f'`{METADATA_TABLE.columns.id.name}`, `{METADATA_TABLE.columns.parent_dir.name}`, `{METADATA_TABLE.columns.file_name.name}`, `{METADATA_TABLE.columns.file_ctime.name}`, `{METADATA_TABLE.columns.file_mtime.name}`, `{METADATA_TABLE.columns.obj_id.name}`'
         capture_time_column_name = next((column.get('name') for column in columns if column.get('key') == PrivatePropertyKeys.CAPTURE_TIME), None)
         if capture_time_column_name:
-            select_columns = f'{select_columns}, `{capture_time_column_name}`'
+            try:
+                select_columns += f', {quote_metadata_column_name(capture_time_column_name)}'
+            except InvalidMetadataColumnName as err:
+                return api_error(status.HTTP_400_BAD_REQUEST, str(err))
 
         try:
             excluded_record_ids = [item['row_id'] for item in faces_record.get(FACES_TABLE.columns.excluded_photo_links.name, [])]

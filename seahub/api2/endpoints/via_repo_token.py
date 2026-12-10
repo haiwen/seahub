@@ -21,7 +21,9 @@ from seahub.repo_api_tokens.utils import get_dir_file_info_list
 from seahub.api2.throttling import UserRateThrottle
 from seahub.api2.utils import api_error, to_python_boolean
 from seahub.repo_metadata.constants import METADATA_RECORD_UPDATE_LIMIT
-from seahub.repo_metadata.metadata_server_api import list_metadata_view_records, MetadataServerAPI
+from seahub.repo_metadata.metadata_server_api import (
+    InvalidMetadataColumnName, MetadataServerAPI, list_metadata_view_records,
+)
 from seahub.repo_metadata.models import RepoMetadata, RepoMetadataViews
 from seahub.repo_metadata.utils import get_update_record, get_unmodifiable_columns, can_read_metadata, \
     remove_tags_table, init_tags, get_table_by_name
@@ -1462,7 +1464,7 @@ class ViaRepoMetadataRecords(APIView):
 
         try:
             results = list_metadata_view_records(repo_id, username, view, tags_enabled, start, limit)
-        except SQLGeneratorOptionInvalidError as err:
+        except (InvalidMetadataColumnName, SQLGeneratorOptionInvalidError) as err:
             return api_error(status.HTTP_400_BAD_REQUEST, str(err))
         except Exception as err:
             logger.error(err)
