@@ -1,6 +1,6 @@
 # Copyright (c) 2012-2016 Seafile Ltd.
 import logging
-import os
+import posixpath
 import datetime
 from io import BytesIO
 import json
@@ -27,13 +27,14 @@ from seahub.views import check_folder_permission, list_inner_pub_repos
 from seahub.share.models import ExtraSharePermission
 from seahub.group.utils import group_id_to_name
 from seahub.utils import is_org_context, is_pro_version, gen_inner_file_get_url, gen_file_upload_url, \
-    get_file_type_and_ext, file_types
+    get_file_type_and_ext, file_types, normalize_file_path
+from seahub.utils.file_op import check_file_lock
 from seahub.utils.timeutils import timestamp_to_isoformat_timestr
 from seahub.utils.repo import get_repo_owner, is_repo_admin, \
-        repo_has_been_shared_out, normalize_repo_status_code
+        repo_has_been_shared_out, normalize_repo_status_code, parse_repo_perm
 from seahub.avatar.templatetags.avatar_tags import api_avatar_url
 
-from seahub.settings import ENABLE_STORAGE_CLASSES
+from seahub.settings import ENABLE_STORAGE_CLASSES, THUMBNAIL_IMAGE_SIZE_LIMIT, THUMBNAIL_IMAGE_ORIGINAL_SIZE_LIMIT
 
 from seaserv import seafile_api
 from seahub.views.file import get_office_feature_by_repo
@@ -563,9 +564,14 @@ class RepoImageRotateView(APIView):
     def post(self, request, repo_id):
         # arguments check
         path = request.data.get('path')
-        if not path:
+        if not path or not isinstance(path, str):
             error_msg = 'path is invalid.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+        path = posixpath.normpath(normalize_file_path(path))
+        if path in ('.', '/'):
+            error_msg = 'path is invalid.'
+            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
         angle = request.data.get('angle')
         if not angle or angle not in ('90', '180', '270'):
             error_msg = 'angle is invalid.'
@@ -577,25 +583,38 @@ class RepoImageRotateView(APIView):
             error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        parent_dir = os.path.dirname(path)
+        parent_dir = posixpath.dirname(path)
+        username = request.user.username
+
+        # permission check
+        permission = check_folder_permission(request, repo_id, parent_dir)
+        if not permission or not parse_repo_perm(permission).can_edit_on_web:
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
         asset_path = path
         asset_id = seafile_api.get_file_id_by_path(repo_id, asset_path)
         if not asset_id:
             error_msg = 'Picture %s not found.' % (path,)
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-        asset_name = os.path.basename(path)
+        asset_name = posixpath.basename(path)
         file_type, _ = get_file_type_and_ext(asset_name)
 
         if file_type != file_types.IMAGE:
             error_msg = '%s is not a picture.' % (path,)
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-        # permission check
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission is None:
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-        username = request.user.username
+        max_bytes = THUMBNAIL_IMAGE_SIZE_LIMIT * 1024**2
+        try:
+            file_size = seafile_api.get_file_size(repo.store_id, repo.version, asset_id)
+            if file_size is None or file_size < 0:
+                return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
+            if file_size > max_bytes:
+                return api_error(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, 'Image file is too large.')
+        except Exception:
+            logger.exception('Failed to check image file size')
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
+
         # get token
         try:
             token = seafile_api.get_fileserver_access_token(
@@ -607,23 +626,40 @@ class RepoImageRotateView(APIView):
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
         asset_url = gen_inner_file_get_url(token, asset_name)
 
-        # request pic
+        # Bound the actual download, independently of the reported file size.
         try:
-            response = requests.get(asset_url)
-            if response.status_code != 200:
-                logger.error('request asset url: %s response code: %s', asset_url, response.status_code)
-                error_msg = 'Internal Server Error'
-                return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
-        except Exception as e:
-            logger.error('request: %s error: %s', asset_url, e)
-            error_msg = 'Internal Server Error'
-            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
-        img = response.content
+            with BytesIO() as source, BytesIO() as output:
+                with requests.get(asset_url, stream=True, timeout=30) as response:
+                    if response.status_code != 200:
+                        logger.error('Image download failed with status %s', response.status_code)
+                        return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
+                    for chunk in response.iter_content(chunk_size=64 * 1024):
+                        if source.tell() + len(chunk) > max_bytes:
+                            return api_error(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, 'Image file is too large.')
+                        source.write(chunk)
+                with Image.open(source, formats=['JPEG', 'PNG', 'BMP', 'TIFF', 'WEBP']) as image:
+                    if image.width * image.height * 4 > THUMBNAIL_IMAGE_ORIGINAL_SIZE_LIMIT * 1024**2:
+                        return api_error(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, 'Image dimensions exceed the limit.')
+                    image_format = image.format
+                    content_type = image.get_format_mimetype() or 'application/octet-stream'
+                    with image.transpose(angle) as rotated:
+                        rotated.save(output, image_format)
+                rotated_image = output.getvalue()
+        except requests.RequestException as e:
+            logger.error('Image download failed: %s', type(e).__name__)
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
+        except Image.DecompressionBombError:
+            return api_error(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, 'Image dimensions exceed the limit.')
+        except (OSError, ValueError, SyntaxError):
+            return api_error(status.HTTP_400_BAD_REQUEST, 'Invalid or unsupported image.')
 
         # get upload link
-        old_img = Image.open(BytesIO(img))
         obj_id = json.dumps({'parent_dir': parent_dir})
         try:
+            # Check after processing so locks acquired during rotation are respected.
+            is_locked, locked_by_me = check_file_lock(repo_id, asset_path, username)
+            if is_locked and not locked_by_me:
+                return api_error(status.HTTP_423_LOCKED, 'File is locked.')
             token = seafile_api.get_fileserver_access_token(repo_id, obj_id, 'upload',
                                                             username, use_onetime=False)
         except Exception as e:
@@ -634,19 +670,15 @@ class RepoImageRotateView(APIView):
 
         # upload
         try:
-            # rotate and save to fp
-            fp = BytesIO()
-            content_type = response.headers['Content-Type']
-            old_img.transpose(angle).save(fp, content_type.split('/')[1])
             response = requests.post(upload_link, data={'parent_dir': parent_dir, 'replace': 1}, files={
-                'file': (asset_name, fp.getvalue(), content_type)
-            })
+                'file': (asset_name, rotated_image, content_type)
+            }, timeout=30)
             if response.status_code != 200:
-                logger.error('upload: %s status code: %s', upload_link, response.status_code)
+                logger.error('Rotated image upload failed with status %s', response.status_code)
                 error_msg = 'Internal Server Error'
                 return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
         except Exception as e:
-            logger.error('upload rotated image error: %s', e)
+            logger.error('Rotated image upload failed: %s', type(e).__name__)
             error_msg = 'Internal Server Error'
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
