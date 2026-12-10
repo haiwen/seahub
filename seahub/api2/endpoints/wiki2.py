@@ -9,6 +9,7 @@ import uuid
 import re
 import shutil
 import tempfile
+import requests
 from copy import deepcopy
 from constance import config
 from urllib.parse import quote
@@ -1715,7 +1716,15 @@ class ImportConfluenceView(APIView):
             with open(tmp_zip_file, 'wb') as f:
                 for chunk in file.chunks():
                     f.write(chunk)
-            # The asynchronous import worker owns the directory once the task is queued.
+        except Exception as e:
+            if work_dir is not None:
+                shutil.rmtree(work_dir, ignore_errors=True)
+            logger.error(e)
+            msg = 'Internal Server Error'
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, msg)
+
+        try:
+            # The asynchronous import worker owns the directory once submission may have been accepted.
             task_id = import_conflunece_to_wiki({
                 'repo_id': repo_id,
                 'space_key': space_key,
@@ -1724,12 +1733,14 @@ class ImportConfluenceView(APIView):
                 'username': username,
                 'seafile_server_url': seafile_server_url
             })
-        except Exception as e:
-            if work_dir is not None:
-                shutil.rmtree(work_dir, ignore_errors=True)
+        except (requests.exceptions.ConnectTimeout, requests.exceptions.HTTPError) as e:
+            shutil.rmtree(work_dir, ignore_errors=True)
             logger.error(e)
-            msg = 'Internal Server Error'
-            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, msg)
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
+        except Exception as e:
+            # Submission outcome is unknown (e.g. read timeout); leave work_dir for the worker to clean up.
+            logger.error(e)
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
 
         return Response({'task_id': task_id})
     
@@ -1840,8 +1851,14 @@ class Wiki2ImportPageView(APIView):
             with open(local_file_path, 'wb') as f:
                 for chunk in file.chunks():
                     f.write(chunk)
+        except Exception as e:
+            if work_dir is not None:
+                shutil.rmtree(work_dir, ignore_errors=True)
+            logger.error(e)
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
 
-            # The asynchronous import worker owns the directory once the task is queued.
+        try:
+            # The asynchronous import worker owns the directory once submission may have been accepted.
             task_id = import_wiki_page({
                 'repo_id': repo_id,
                 'file_path': local_file_path,
@@ -1852,9 +1869,12 @@ class Wiki2ImportPageView(APIView):
                 'parent_dir': parent_dir,
                 'from_page_id': from_page_id,
             })
+        except (requests.exceptions.ConnectTimeout, requests.exceptions.HTTPError) as e:
+            shutil.rmtree(work_dir, ignore_errors=True)
+            logger.error(e)
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
         except Exception as e:
-            if work_dir is not None:
-                shutil.rmtree(work_dir, ignore_errors=True)
+            # Submission outcome is unknown (e.g. read timeout); leave work_dir for the worker to clean up.
             logger.error(e)
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
 
