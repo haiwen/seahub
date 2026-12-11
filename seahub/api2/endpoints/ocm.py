@@ -376,14 +376,9 @@ class OCMSharesPrepareView(APIView):
         path = request.data.get('path', '/')
 
         # TODO
-        # 1. folder check
-        # 2. encrypted repo check
-        #
+        # folder check
         # if seafile_api.get_dir_id_by_path(repo.id, path) is None:
         #     return api_error(status.HTTP_404_NOT_FOUND, 'Folder %s not found.' % path)
-        #
-        # if repo.encrypted and path != '/':
-        #     return api_error(status.HTTP_400_BAD_REQUEST, 'Folder invalid.')
 
         permission = request.data.get('permission', PERMISSION_READ)
         if permission not in get_available_repo_perms():
@@ -393,6 +388,9 @@ class OCMSharesPrepareView(APIView):
         repo_owner = get_repo_owner(request, repo_id)
         if repo_owner != username:
             return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support OCM share.')
 
         if OCMShare.objects.filter(
             from_user=request.user.username,
