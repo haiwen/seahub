@@ -45,7 +45,7 @@ from seahub.utils.file_types import IMAGE, VIDEO, PDF
 from seahub.utils.file_tags import get_tagged_files, get_files_tags_in_dir
 from seahub.utils.timeutils import datetime_to_isoformat_timestr, \
         timestamp_to_isoformat_timestr
-from seahub.utils.repo import parse_repo_perm
+from seahub.utils.repo import can_share_repo_edit, parse_repo_perm
 from seahub.thumbnail.utils import get_share_link_thumbnail_src
 from seahub.settings import SHARE_LINK_EXPIRE_DAYS_MAX, \
         SHARE_LINK_EXPIRE_DAYS_MIN, SHARE_LINK_LOGIN_REQUIRED, \
@@ -474,6 +474,10 @@ class ShareLinks(APIView):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
+        if perm in (FileShare.PERM_EDIT_DL, FileShare.PERM_EDIT_ONLY) and \
+                not can_share_repo_edit(repo_folder_permission):
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+
         # can_upload requires rw repo permission
         if perm == FileShare.PERM_VIEW_DL_UPLOAD and \
                 repo_folder_permission != PERMISSION_READ_WRITE:
@@ -699,6 +703,10 @@ class ShareLink(APIView):
                     and perm not in (FileShare.PERM_VIEW_DL, FileShare.PERM_VIEW_ONLY):
                 error_msg = 'Permission denied.'
                 return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+            if perm in (FileShare.PERM_EDIT_DL, FileShare.PERM_EDIT_ONLY) and \
+                    not can_share_repo_edit(repo_folder_permission):
+                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
             if fs.s_type == 'f':
                 file_name = os.path.basename(fs.path.rstrip('/'))

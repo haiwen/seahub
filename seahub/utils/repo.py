@@ -102,6 +102,12 @@ def parse_repo_perm(perm):
     ] else False
     return RP
 
+
+def can_share_repo_edit(perm):
+    # Preview-edit permits editing directly, but not delegating it via a link.
+    return bool(perm and perm != PERMISSION_PREVIEW_EDIT and parse_repo_perm(perm).can_edit_on_web)
+
+
 def list_dir_by_path(cmmt, path):
     if cmmt.root_id == EMPTY_SHA1:
         return []

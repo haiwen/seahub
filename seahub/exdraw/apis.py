@@ -14,7 +14,7 @@ from rest_framework.permissions import IsAuthenticated
 from seaserv import seafile_api
 
 from seahub.exdraw.settings import MIMETYPE_FILE_TYPE_MAPPING, FILE_TYPE_MIMETYPE_MAPPING
-from seahub.utils.document_assets import is_valid_asset_filename, get_asset_path, can_upload_document_asset, secure_svg_response
+from seahub.utils.document_assets import is_valid_asset_filename, get_asset_path, can_write_document, secure_svg_response
 from seahub.utils.error_msg import file_type_error_msg
 from seahub.views import check_folder_permission
 from seahub.api2.authentication import TokenAuthentication
@@ -114,6 +114,9 @@ class ExdrawUploadFile(APIView):
         if filetype != EXCALIDRAW:
             error_msg = 'exdraw file type %s invalid.' % filetype
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+        if payload.get('share_access') is not None and not can_write_document(payload, uuid_map, get_exdraw_file_uuid):
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         file_path = posixpath.join(uuid_map.parent_path, uuid_map.filename)
         file_path = os.path.normpath(file_path)
@@ -246,7 +249,7 @@ class ExdrawUploadImage(APIView):
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
         base64_data = request.data.get('image_data')
-        if not can_upload_document_asset(payload, uuid_map, get_exdraw_file_uuid):
+        if not can_write_document(payload, uuid_map, get_exdraw_file_uuid):
             return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         image_id = request.data.get('image_id')

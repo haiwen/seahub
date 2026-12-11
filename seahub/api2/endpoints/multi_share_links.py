@@ -33,7 +33,7 @@ from seahub.share.utils import is_repo_admin, VALID_SHARE_LINK_SCOPE, SCOPE_SPEC
 from seahub.utils import is_org_context, get_password_strength_level, \
     is_valid_password, gen_shared_link, is_pro_version, is_valid_email, string2list
 from seahub.utils.timeutils import datetime_to_isoformat_timestr
-from seahub.utils.repo import parse_repo_perm
+from seahub.utils.repo import can_share_repo_edit, parse_repo_perm
 from seahub.settings import SHARE_LINK_EXPIRE_DAYS_MAX, SHARE_LINK_EXPIRE_DAYS_MIN, SHARE_LINK_EXPIRE_DAYS_DEFAULT, \
     SHARE_LINK_MAX_NUMBER
 from seahub.views.file import can_edit_file
@@ -242,6 +242,10 @@ class MultiShareLinks(APIView):
                 and perm not in (FileShare.PERM_VIEW_DL, FileShare.PERM_VIEW_ONLY):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if perm in (FileShare.PERM_EDIT_DL, FileShare.PERM_EDIT_ONLY) and \
+                not can_share_repo_edit(repo_folder_permission):
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         # can_upload requires rw repo permission
         if perm == FileShare.PERM_VIEW_DL_UPLOAD and \
@@ -478,6 +482,10 @@ class MultiShareLinksBatch(APIView):
                 and perm not in (FileShare.PERM_VIEW_DL, FileShare.PERM_VIEW_ONLY):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if perm in (FileShare.PERM_EDIT_DL, FileShare.PERM_EDIT_ONLY) and \
+                not can_share_repo_edit(repo_folder_permission):
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         # can_upload requires rw repo permission
         if perm == FileShare.PERM_VIEW_DL_UPLOAD and \
