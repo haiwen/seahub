@@ -5,6 +5,8 @@ from django.urls import reverse
 from django.core import mail
 from django.test import override_settings
 
+from seahub.base.accounts import User
+from seahub.constants import DEFAULT_USER
 from seahub.invitations.models import Invitation
 from seahub.notifications.models import UserNotification
 from seahub.test_utils import BaseTestCase
@@ -40,6 +42,45 @@ class TokenViewTest(BaseTestCase):
         })
         self.assertEqual(302, resp.status_code)
         assert Invitation.objects.get(pk=self.iv.pk).accept_time is not None
+
+    def _create_inactive_regular_user(self):
+        user = User.objects.create_user(self.accepter, '!', is_active=False)
+        self.addCleanup(user.delete)
+        return user
+
+    def test_pending_org_invitation_activates_regular_user(self):
+        user = self._create_inactive_regular_user()
+        self.iv.invite_type = DEFAULT_USER
+        self.iv.save(update_fields=['invite_type'])
+
+        resp = self.client.post(self.url, {'password': 'NewPassword123!'})
+
+        self.assertEqual(302, resp.status_code)
+        user = User.objects.get(email=user.email)
+        self.assertTrue(user.is_active)
+        self.assertTrue(user.check_password('NewPassword123!'))
+        self.iv.refresh_from_db()
+        self.assertIsNotNone(self.iv.accept_time)
+
+    def test_guest_invitation_cannot_activate_regular_user(self):
+        user = self._create_inactive_regular_user()
+
+        resp = self.client.post(self.url, {'password': 'NewPassword123!'})
+
+        self.assertEqual(200, resp.status_code)
+        self.assertFalse(User.objects.get(email=user.email).is_active)
+        self.iv.refresh_from_db()
+        self.assertIsNone(self.iv.accept_time)
+
+    def test_accepted_org_invitation_cannot_reactivate_regular_user(self):
+        user = self._create_inactive_regular_user()
+        self.iv.invite_type = DEFAULT_USER
+        self.iv.accept()
+
+        resp = self.client.post(self.url, {'password': 'NewPassword123!'})
+
+        self.assertEqual(200, resp.status_code)
+        self.assertFalse(User.objects.get(email=user.email).is_active)
 
     def test_post_empty_password(self):
         assert self.iv.accept_time is None
