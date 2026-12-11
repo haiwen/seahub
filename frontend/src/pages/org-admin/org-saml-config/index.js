@@ -3,12 +3,12 @@ import { Row, Col, Label, Button, Input, InputGroup } from 'reactstrap';
 import copy from 'copy-to-clipboard';
 import { orgAdminAPI } from '@/api/org-admin-api';
 import MainPanelTopbar from '@/components/admin/layout/main-panel-topbar';
-import OrgSamlConfigInput from '@/components/admin/web-settings/input-item';
 import Section from '@/components/admin/web-settings/section';
 import Loading from '@/components/loading';
 import toaster from '@/components/toast';
 import { gettext, orgID, serviceURL } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
+import OrgSamlConfigItem from './config-item';
 
 class OrgSAMLConfig extends Component {
 
@@ -160,14 +160,14 @@ class OrgSAMLConfig extends Component {
                   <Section headingText={gettext('Configure Seafile')}>
                     <p className="text-secondary mt-1">{gettext('Use information from your Identity Provider to configure Seafile')}</p>
                     <Fragment>
-                      <OrgSamlConfigInput
+                      <OrgSamlConfigItem
                         value={metadataUrl}
                         changeType={'metadataUrl'}
                         changeValue={this.updateSamlConfig}
                         displayName={'SAML App Federation Metadata URL'}
                       />
 
-                      <OrgSamlConfigInput
+                      <OrgSamlConfigItem
                         value={idpCertificate}
                         changeType={'idpCertificate'}
                         changeValue={this.updateSamlConfig}
@@ -180,7 +180,7 @@ class OrgSAMLConfig extends Component {
                   <Section headingText={gettext('Verify Domain')}>
                     <p className="text-secondary mt-1">{gettext('Create a DNS TXT record to confirm the ownership of your Email Domain.')}</p>
                     <Fragment>
-                      <OrgSamlConfigInput
+                      <OrgSamlConfigItem
                         value={domain}
                         changeType={'domain'}
                         changeValue={this.updateSamlConfig}
