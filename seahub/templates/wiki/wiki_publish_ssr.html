@@ -1728,7 +1728,9 @@ function getElement(id) {
     if (!headerRow) return null;
 
     var headerElement = headerRow.parentElement;
-    return getSdocHeaderLevel(headerElement) ? headerElement : null;
+    if (!getSdocHeaderLevel(headerElement) || headerElement.closest('blockquote')) return null;
+
+    return headerElement;
   }
 
   function setHeaderCollapsedState(headerElement, collapsed) {
