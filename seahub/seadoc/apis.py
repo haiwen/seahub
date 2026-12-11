@@ -55,7 +55,7 @@ from seahub.utils import get_file_type_and_ext, normalize_file_path, \
         get_non_sdoc_file_exts
 from seahub.tags.models import FileUUIDMap
 from seahub.utils.error_msg import file_type_error_msg
-from seahub.utils.document_assets import is_valid_asset_filename, get_asset_path, can_upload_document_asset
+from seahub.utils.document_assets import is_valid_asset_filename, get_asset_path, can_write_document
 from seahub.utils.repo import parse_repo_perm, get_related_users_by_repo
 from seahub.share.utils import is_repo_admin
 from seahub.seadoc.models import SeadocHistoryName, SeadocRevision, SeadocCommentReply, SeadocNotification
@@ -206,6 +206,9 @@ class SeadocUploadFile(APIView):
         if filetype != SEADOC:
             error_msg = 'seadoc file type %s invalid.' % filetype
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+        if payload.get('share_access') is not None and not can_write_document(payload, uuid_map, get_seadoc_file_uuid):
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         file_path = posixpath.join(uuid_map.parent_path, uuid_map.filename)
         file_path = os.path.normpath(file_path)
@@ -387,7 +390,7 @@ class SeadocUploadImage(APIView):
             error_msg = 'seadoc uuid %s not found.' % file_uuid
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        if not can_upload_document_asset(payload, uuid_map, get_seadoc_file_uuid):
+        if not can_write_document(payload, uuid_map, get_seadoc_file_uuid):
             return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         if check_quota(uuid_map.repo_id) < 0:
@@ -529,7 +532,7 @@ class SeadocUploadVideo(APIView):
             error_msg = 'seadoc uuid %s not found.' % file_uuid
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        if not can_upload_document_asset(payload, uuid_map, get_seadoc_file_uuid):
+        if not can_write_document(payload, uuid_map, get_seadoc_file_uuid):
             return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         if check_quota(uuid_map.repo_id) < 0:

@@ -68,7 +68,7 @@ from seahub.utils.file_op import check_file_lock, \
 from seahub.utils.user_permissions import get_user_role
 from seahub.views import check_folder_permission, \
         get_unencry_rw_repos_by_user
-from seahub.utils.repo import is_repo_owner, parse_repo_perm, is_repo_admin
+from seahub.utils.repo import is_repo_owner, parse_repo_perm, is_repo_admin, can_share_repo_edit
 from seahub.group.utils import is_group_member
 from seahub.seadoc.utils import get_seadoc_file_uuid, \
         gen_seadoc_access_token, is_seadoc_revision, gen_share_seadoc_access_token
@@ -1337,9 +1337,14 @@ def view_shared_file(request, fileshare):
     locked_by_online_office = if_locked_by_online_office(repo_id, path)
 
     # get share link permission
-    can_copy_content = fileshare.get_permissions()['can_copy_content']
-    can_download = fileshare.get_permissions()['can_download']
-    can_edit = fileshare.get_permissions()['can_edit'] and (not is_locked or locked_by_online_office)
+    permissions = fileshare.get_permissions()
+    can_copy_content = permissions['can_copy_content']
+    can_download = permissions['can_download']
+    can_edit = (
+        permissions['can_edit'] and (not is_locked or locked_by_online_office)
+        and can_share_repo_edit(seafile_api.check_permission_by_path(repo_id, posixpath.dirname(path), shared_by))
+    )
+    permissions['can_edit'] = can_edit
 
     # download shared file
     if request.GET.get('dl', '') == '1':
@@ -1508,8 +1513,6 @@ def view_shared_file(request, fileshare):
 
     accessible_repos = get_unencry_rw_repos_by_user(request)
 
-    permissions = fileshare.get_permissions()
-
     template = 'shared_file_view_react.html'
 
     file_share_link = request.path
@@ -1636,9 +1639,13 @@ def view_file_via_shared_dir(request, fileshare):
     locked_by_online_office = if_locked_by_online_office(repo_id, real_path)
 
     # get share link permission
-    can_download = fileshare.get_permissions()['can_download']
-    can_edit = fileshare.get_permissions()['can_edit'] and \
-            (not is_locked or locked_by_online_office)
+    permissions = fileshare.get_permissions()
+    can_download = permissions['can_download']
+    can_edit = (
+        permissions['can_edit'] and (not is_locked or locked_by_online_office)
+        and can_share_repo_edit(seafile_api.check_permission_by_path(repo_id, posixpath.dirname(real_path), shared_by))
+    )
+    permissions['can_edit'] = can_edit
 
     # download shared file
     if request.GET.get('dl', '') == '1':
@@ -1739,7 +1746,6 @@ def view_file_via_shared_dir(request, fileshare):
     inner_path = gen_inner_file_get_url(access_token, filename)
     file_size = seafile_api.get_file_size(repo.store_id, repo.version, obj_id)
     can_preview, err_msg = can_preview_file(filename, file_size, repo)
-    permissions = fileshare.get_permissions()
     if can_preview:
 
         # send file audit message
