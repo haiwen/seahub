@@ -161,7 +161,7 @@ class ShareDialog extends React.Component {
                 }
               </Fragment>
             }
-            {enableOCM && itemType === 'library' && this.state.isRepoOwner &&
+            {enableOCM && !repoEncrypted && itemType === 'library' && this.state.isRepoOwner &&
               <NavItem role="tab" aria-selected={activeTab === 'shareToOtherServer'} aria-controls="share-to-other-server-panel">
                 <NavLink className={activeTab === 'shareToOtherServer' ? 'active' : ''} onClick={this.toggle.bind(this, 'shareToOtherServer')} tabIndex="0" onKeyDown={this.onTabKeyDown}>
                   {gettext('Share with other server')}
@@ -240,7 +240,7 @@ class ShareDialog extends React.Component {
                 }
               </Fragment>
             }
-            {enableOCM && itemType === 'library' && activeTab === 'shareToOtherServer' &&
+            {enableOCM && !repoEncrypted && itemType === 'library' && activeTab === 'shareToOtherServer' &&
               <TabPane tabId="shareToOtherServer" role="tabpanel" id="share-to-other-server-panel">
                 <ShareToOtherServer itemType={this.props.itemType} isGroupOwnedRepo={this.props.isGroupOwnedRepo} itemPath={this.props.itemPath} repoID={this.props.repoID} isRepoOwner={this.state.isRepoOwner} />
               </TabPane>
