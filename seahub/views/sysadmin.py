@@ -667,7 +667,10 @@ def user_add(request):
 
         # send admin operation log signal
         admin_op_detail = {
-            "email": email,
+            # login email, used to link to the user page
+            "email": user.email,
+            # shown in the log page
+            "contact_email": email,
         }
         admin_operation.send(sender=None, admin_name=request.user.username,
                 operation=USER_ADD, detail=admin_op_detail)
