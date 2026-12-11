@@ -144,16 +144,23 @@ class EncryptedRepoAPITokenTest(BaseTestCase):
     def test_encrypted_repo_rejects_unauthorized_user_with_permission_denied(self):
         self.logout()
         self.login_as(self.admin)
-        response = self.client.get(self.url)
-
-        self.assertEqual(403, response.status_code)
-        self.assertEqual({'error_msg': 'Permission denied.'}, response.json())
-
-    def test_encrypted_repo_rejects_token_listing_creation_and_update(self):
         responses = (
             self.client.get(self.url),
             self.client.post(self.url, {'app_name': 'new-app'}),
             self.client.put(self.token_url, {'permission': 'rw'}, 'application/json'),
+            self.client.delete(self.token_url),
+        )
+        for response in responses:
+            with self.subTest(method=response.request['REQUEST_METHOD']):
+                self.assertEqual(403, response.status_code)
+                self.assertEqual({'error_msg': 'Permission denied.'}, response.json())
+
+    def test_encrypted_repo_rejects_token_operations(self):
+        responses = (
+            self.client.get(self.url),
+            self.client.post(self.url, {'app_name': 'new-app'}),
+            self.client.put(self.token_url, {'permission': 'rw'}, 'application/json'),
+            self.client.delete(self.token_url),
         )
         for response in responses:
             with self.subTest(method=response.request['REQUEST_METHOD']):
@@ -165,9 +172,3 @@ class EncryptedRepoAPITokenTest(BaseTestCase):
         self.token.refresh_from_db()
         self.assertEqual('r', self.token.permission)
         self.assertFalse(RepoAPITokens.objects.filter(repo_id=self.repo_id, app_name='new-app').exists())
-
-    def test_encrypted_repo_allows_legacy_token_deletion(self):
-        response = self.client.delete(self.token_url)
-
-        self.assertEqual(200, response.status_code)
-        self.assertFalse(RepoAPITokens.objects.filter(pk=self.token.pk).exists())
