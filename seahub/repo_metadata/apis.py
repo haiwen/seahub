@@ -5,7 +5,6 @@ import posixpath
 from datetime import datetime, timezone
 
 from rest_framework.authentication import SessionAuthentication
-from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
@@ -43,21 +42,7 @@ from seahub.ai.utils import verify_ai_config, verify_chat_ai_config
 logger = logging.getLogger(__name__)
 
 
-class BaseMetadataAPIView(APIView):
-    allow_encrypted_delete = False
-
-    def initial(self, request, *args, **kwargs):
-        super().initial(request, *args, **kwargs)
-        if 'repo_id' not in kwargs or (self.allow_encrypted_delete and request.method == 'DELETE'):
-            return
-
-        repo = seafile_api.get_repo(kwargs['repo_id'])
-        if repo and repo.encrypted:
-            raise PermissionDenied({'error_msg': 'Encrypted library does not support metadata.'})
-
-
-class MetadataManage(BaseMetadataAPIView):
-    allow_encrypted_delete = True
+class MetadataManage(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated, )
     throttle_classes = (UserRateThrottle, )
@@ -76,6 +61,9 @@ class MetadataManage(BaseMetadataAPIView):
         if not can_read_metadata(request, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
 
         is_enabled = False
         is_tags_enabled = False
@@ -131,24 +119,27 @@ class MetadataManage(BaseMetadataAPIView):
             enable a new repo's metadata manage
         """
 
+        # resource check
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not is_repo_admin(request.user.username, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         # check dose the repo have opened metadata manage
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if metadata and metadata.enabled:
             error_msg = f'The metadata module is enabled for repo {repo_id}.'
             return api_error(status.HTTP_409_CONFLICT, error_msg)
 
-        # resource check
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-        
         if repo.is_virtual:
             error_msg = 'Virtual library is not supported.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
-        if not is_repo_admin(request.user.username, repo_id):
-            error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         params = {
@@ -246,7 +237,7 @@ class MetadataManage(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataCheckRecordsLimit(BaseMetadataAPIView):
+class MetadataCheckRecordsLimit(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated, )
     throttle_classes = (UserRateThrottle, )
@@ -266,6 +257,9 @@ class MetadataCheckRecordsLimit(BaseMetadataAPIView):
         if not can_read_metadata(request, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
 
         exceed_limit = False
         try:
@@ -289,17 +283,12 @@ class MetadataCheckRecordsLimit(BaseMetadataAPIView):
         })
 
 
-class MetadataDetailsSettingsView(BaseMetadataAPIView):
+class MetadataDetailsSettingsView(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated, )
     throttle_classes = (UserRateThrottle, )
 
     def put(self, request, repo_id):
-        settings = request.data.get('settings', {})
-        if not settings:
-            error_msg = 'settings invalid.'
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
         # resource check
         repo = seafile_api.get_repo(repo_id)
         if not repo:
@@ -309,6 +298,14 @@ class MetadataDetailsSettingsView(BaseMetadataAPIView):
         if not is_repo_admin(request.user.username, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
+        settings = request.data.get('settings', {})
+        if not settings:
+            error_msg = 'settings invalid.'
+            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not metadata or not metadata.enabled:
@@ -331,12 +328,24 @@ class MetadataDetailsSettingsView(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataGlobalHiddenColumnsView(BaseMetadataAPIView):
+class MetadataGlobalHiddenColumnsView(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def put(self, request, repo_id):
+        if not is_repo_admin(request.user.username, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         global_hidden_columns = request.data.get('global_hidden_columns', [])
         if not isinstance(global_hidden_columns, list):
             error_msg = 'global_hidden_columns must be a list.'
@@ -347,11 +356,6 @@ class MetadataGlobalHiddenColumnsView(BaseMetadataAPIView):
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-
-        if not is_repo_admin(request.user.username, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
         try:
             metadata.global_hidden_columns = json.dumps(global_hidden_columns)
             metadata.save()
@@ -361,7 +365,7 @@ class MetadataGlobalHiddenColumnsView(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataRecords(BaseMetadataAPIView):
+class MetadataRecords(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated, )
     throttle_classes = (UserRateThrottle, )
@@ -377,6 +381,20 @@ class MetadataRecords(BaseMetadataAPIView):
                 is_dir: optional, True or False
                 order_by: list with string, like ['`parent_dir` ASC']
         """
+
+        # resource check
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        # permission check
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
 
         # args check
         view_id = request.GET.get('view_id', '')
@@ -412,17 +430,6 @@ class MetadataRecords(BaseMetadataAPIView):
         if metadata.tags_enabled:
             tags_enabled = True
 
-        # resource check
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        # permission check
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
         try:
             view = RepoMetadataViews.objects.get_view(repo_id, view_id)
         except Exception as e:
@@ -457,6 +464,19 @@ class MetadataRecords(BaseMetadataAPIView):
         return Response(results)
 
     def put(self, request, repo_id):
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         records_data = request.data.get('records_data')
         if not records_data:
             error_msg = 'records_data invalid.'
@@ -469,16 +489,6 @@ class MetadataRecords(BaseMetadataAPIView):
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not metadata or not metadata.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission != 'rw':
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
@@ -547,12 +557,24 @@ class MetadataRecords(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataRecord(BaseMetadataAPIView):
+class MetadataRecord(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def get(self, request, repo_id):
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         record_id = request.GET.get('record_id')
         parent_dir = request.GET.get('parent_dir')
         file_name = request.GET.get('file_name')
@@ -573,15 +595,6 @@ class MetadataRecord(BaseMetadataAPIView):
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not metadata or not metadata.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
@@ -642,6 +655,18 @@ class MetadataRecord(BaseMetadataAPIView):
         return Response(query_result)
 
     def put(self, request, repo_id):
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = f'Library {repo_id} not found.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         record_id = request.data.get('record_id')
         parent_dir = request.data.get('parent_dir')
         file_name = request.data.get('file_name')
@@ -727,12 +752,25 @@ class MetadataRecord(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataColumns(BaseMetadataAPIView):
+class MetadataColumns(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def post(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         column_name = request.data.get('column_name')
         column_type = request.data.get('column_type', 'text')
         column_key = request.data.get('column_key', '')
@@ -747,16 +785,6 @@ class MetadataColumns(BaseMetadataAPIView):
         if not record or not record.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission != 'rw':
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
 
@@ -793,6 +821,19 @@ class MetadataColumns(BaseMetadataAPIView):
         return Response({'column': column})
 
     def put(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         column_key = request.data.get('column_key', '')
         column_name = request.data.get('name', '')
         column_data = request.data.get('data', '')
@@ -815,16 +856,6 @@ class MetadataColumns(BaseMetadataAPIView):
         if not metadata or not metadata.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission != 'rw':
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         from seafevents.repo_metadata.constants import METADATA_TABLE, MetadataColumn
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
@@ -852,16 +883,6 @@ class MetadataColumns(BaseMetadataAPIView):
         return Response({'column': new_column})
 
     def delete(self, request, repo_id):
-        column_key = request.data.get('column_key', '')
-        if not column_key:
-            error_msg = 'column_key invalid.'
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
-        record = RepoMetadata.objects.filter(repo_id=repo_id).first()
-        if not record or not record.enabled:
-            error_msg = f'The metadata module is disabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
         repo = seafile_api.get_repo(repo_id)
         if not repo:
             error_msg = 'Library %s not found.' % repo_id
@@ -871,6 +892,19 @@ class MetadataColumns(BaseMetadataAPIView):
         if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
+        column_key = request.data.get('column_key', '')
+        if not column_key:
+            error_msg = 'column_key invalid.'
+            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+        record = RepoMetadata.objects.filter(repo_id=repo_id).first()
+        if not record or not record.enabled:
+            error_msg = f'The metadata module is disabled for repo {repo_id}.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         from seafevents.repo_metadata.constants import METADATA_TABLE
 
@@ -892,7 +926,7 @@ class MetadataColumns(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataBatchRecords(BaseMetadataAPIView):
+class MetadataBatchRecords(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -903,6 +937,18 @@ class MetadataBatchRecords(BaseMetadataAPIView):
         Request body:
             files: list of {parent_dir, file_name} objects
         """
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = f'Library {repo_id} not found.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         files = request.data.get('files', [])
         if not files or not isinstance(files, list):
             error_msg = 'files parameter is required and must be a list'
@@ -915,15 +961,6 @@ class MetadataBatchRecords(BaseMetadataAPIView):
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not metadata or not metadata.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = f'Library {repo_id} not found.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
@@ -992,12 +1029,25 @@ class MetadataBatchRecords(BaseMetadataAPIView):
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
 
-class MetadataFolders(BaseMetadataAPIView):
+class MetadataFolders(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def post(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         # add metadata folder
         folder_name = request.data.get('name')
 
@@ -1009,16 +1059,6 @@ class MetadataFolders(BaseMetadataAPIView):
         if not record or not record.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission != 'rw':
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         # check metadata_views
         metadata_views = RepoMetadataViews.objects.filter(repo_id=repo_id).first()
@@ -1038,6 +1078,19 @@ class MetadataFolders(BaseMetadataAPIView):
         return Response({'folder': new_folder})
 
     def put(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         # update metadata folder: name etc.
         folder_id = request.data.get('folder_id', None)
         folder_data = request.data.get('folder_data', None)
@@ -1056,16 +1109,6 @@ class MetadataFolders(BaseMetadataAPIView):
         if not record or not record.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission != 'rw':
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         # check metadata_views
         metadata_views = RepoMetadataViews.objects.filter(repo_id=repo_id).first()
@@ -1087,6 +1130,19 @@ class MetadataFolders(BaseMetadataAPIView):
         return Response({'success': True})
 
     def delete(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         # delete metadata folder by id
         # check folder_id
         folder_id = request.data.get('folder_id', None)
@@ -1097,16 +1153,6 @@ class MetadataFolders(BaseMetadataAPIView):
         if not record or not record.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission != 'rw':
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         # check metadata_views
         metadata_views = RepoMetadataViews.objects.filter(repo_id=repo_id).first()
@@ -1128,7 +1174,7 @@ class MetadataFolders(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataViews(BaseMetadataAPIView):
+class MetadataViews(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -1144,6 +1190,9 @@ class MetadataViews(BaseMetadataAPIView):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         try:
             metadata_views = RepoMetadataViews.objects.list_views(repo_id)
         except Exception as e:
@@ -1156,6 +1205,19 @@ class MetadataViews(BaseMetadataAPIView):
         return Response(metadata_views)
 
     def post(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         #  Add a metadata view
         metadata_views = RepoMetadataViews.objects.filter(repo_id=repo_id).first()
         view_name = request.data.get('name')
@@ -1187,16 +1249,6 @@ class MetadataViews(BaseMetadataAPIView):
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission != 'rw':
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
 
         # Face recognition is no longer available.
         if view_type == 'face_recognition':
@@ -1215,6 +1267,19 @@ class MetadataViews(BaseMetadataAPIView):
         return Response({'view': new_view})
 
     def put(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         # Update a metadata view, including rename, change filters and so on
         # by a json data
         view_id = request.data.get('view_id', None)
@@ -1247,16 +1312,6 @@ class MetadataViews(BaseMetadataAPIView):
             error_msg = 'view_id %s does not exists.' % view_id
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission != 'rw':
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
         try:
             result = RepoMetadataViews.objects.update_view(repo_id, view_id, view_data)
             if result is None:
@@ -1269,6 +1324,19 @@ class MetadataViews(BaseMetadataAPIView):
         return Response({'success': True})
 
     def delete(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         # Update a metadata view, including rename, change filters and so on
         # by a json data
         view_id = request.data.get('view_id', None)
@@ -1298,16 +1366,6 @@ class MetadataViews(BaseMetadataAPIView):
         if folder_id and folder_id not in metadata_views.folders_ids:
             return api_error(status.HTTP_400_BAD_REQUEST, 'folder %s does not exists' % folder_id)
 
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission != 'rw':
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
         try:
             result = RepoMetadataViews.objects.delete_view(repo_id, view_id, folder_id)
         except Exception as e:
@@ -1318,12 +1376,25 @@ class MetadataViews(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataViewsDuplicateView(BaseMetadataAPIView):
+class MetadataViewsDuplicateView(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def post(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         view_id = request.data.get('view_id')
         folder_id = request.data.get('folder_id', None)
         if not view_id:
@@ -1349,16 +1420,6 @@ class MetadataViewsDuplicateView(BaseMetadataAPIView):
         # check folder exist
         if folder_id and folder_id not in metadata_views.folders_ids:
             return api_error(status.HTTP_400_BAD_REQUEST, 'folder %s does not exists' % folder_id)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission != 'rw':
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
         try:
             new_view = RepoMetadataViews.objects.duplicate_view(repo_id, view_id, folder_id)
             if not new_view:
@@ -1371,17 +1432,12 @@ class MetadataViewsDuplicateView(BaseMetadataAPIView):
         return Response({'view': new_view})
 
 
-class MetadataViewsDetailView(BaseMetadataAPIView):
+class MetadataViewsDetailView(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def get(self, request, repo_id, view_id):
-        record = RepoMetadata.objects.filter(repo_id=repo_id).first()
-        if not record or not record.enabled:
-            error_msg = f'The metadata module is disabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
         repo = seafile_api.get_repo(repo_id)
         if not repo:
             error_msg = 'Library %s not found.' % repo_id
@@ -1390,6 +1446,14 @@ class MetadataViewsDetailView(BaseMetadataAPIView):
         if not can_read_metadata(request, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
+        record = RepoMetadata.objects.filter(repo_id=repo_id).first()
+        if not record or not record.enabled:
+            error_msg = f'The metadata module is disabled for repo {repo_id}.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         try:
             view = RepoMetadataViews.objects.get_view(repo_id, view_id)
@@ -1405,12 +1469,25 @@ class MetadataViewsDetailView(BaseMetadataAPIView):
         return Response({'view': view})
 
 
-class MetadataViewsMoveView(BaseMetadataAPIView):
+class MetadataViewsMoveView(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def post(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         # move view or folder to another position
         source_view_id = request.data.get('source_view_id')
         source_folder_id = request.data.get('source_folder_id')
@@ -1434,16 +1511,6 @@ class MetadataViewsMoveView(BaseMetadataAPIView):
         if not record or not record.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        permission = check_folder_permission(request, repo_id, '/')
-        if permission != 'rw':
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_views = RepoMetadataViews.objects.filter(
             repo_id=repo_id,
@@ -1480,12 +1547,24 @@ class MetadataViewsMoveView(BaseMetadataAPIView):
         return Response({'navigation': results['navigation']})
 
 
-class FacesRecords(BaseMetadataAPIView):
+class FacesRecords(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def get(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         start = request.GET.get('start', 0)
         limit = request.GET.get('limit', 1000)
 
@@ -1508,15 +1587,6 @@ class FacesRecords(BaseMetadataAPIView):
         if not metadata or not metadata.enabled or not metadata.face_recognition_enabled:
             error_msg = f'The face recognition is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
 
@@ -1565,12 +1635,25 @@ class FacesRecords(BaseMetadataAPIView):
         })
 
 
-class FacesRecord(BaseMetadataAPIView):
+class FacesRecord(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def put(self, request, repo_id):
+        # resource check
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not is_repo_admin(request.user.username, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         name = request.data.get('name')
         record_id = request.data.get('record_id')
 
@@ -1587,16 +1670,6 @@ class FacesRecord(BaseMetadataAPIView):
         if not metadata or not metadata.enabled or not metadata.face_recognition_enabled:
             error_msg = f'The face recognition is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        # resource check
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not is_repo_admin(request.user.username, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
         from seafevents.repo_metadata.constants import FACES_TABLE
@@ -1638,12 +1711,24 @@ class FacesRecord(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class PeoplePhotos(BaseMetadataAPIView):
+class PeoplePhotos(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def get(self, request, repo_id, people_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         start = request.GET.get('start', 0)
         limit = request.GET.get('limit', 1000)
 
@@ -1666,15 +1751,6 @@ class PeoplePhotos(BaseMetadataAPIView):
         if not metadata or not metadata.enabled or not metadata.face_recognition_enabled:
             error_msg = f'The face recognition is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
         from seafevents.repo_metadata.constants import METADATA_TABLE, FACES_TABLE
@@ -1744,6 +1820,18 @@ class PeoplePhotos(BaseMetadataAPIView):
         return Response(people_photos)
 
     def post(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not is_repo_admin(request.user.username, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         people_ids = request.data.get('people_ids')
         record_ids = request.data.get('record_ids')
 
@@ -1759,15 +1847,6 @@ class PeoplePhotos(BaseMetadataAPIView):
         if not metadata or not metadata.enabled or not metadata.face_recognition_enabled:
             error_msg = f'The face recognition is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not is_repo_admin(request.user.username, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         from seafevents.repo_metadata.constants import FACES_TABLE
         from seafevents.face_recognition.constants import UNKNOWN_PEOPLE_NAME
@@ -1838,6 +1917,18 @@ class PeoplePhotos(BaseMetadataAPIView):
         return Response({'success': True})
 
     def delete(self, request, repo_id, people_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not is_repo_admin(request.user.username, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         record_ids = request.data.get('record_ids')
 
         if not record_ids or not isinstance(record_ids, list):
@@ -1848,15 +1939,6 @@ class PeoplePhotos(BaseMetadataAPIView):
         if not metadata or not metadata.enabled or not metadata.face_recognition_enabled:
             error_msg = f'The face recognition is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not is_repo_admin(request.user.username, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         from seafevents.repo_metadata.constants import FACES_TABLE
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
@@ -1907,7 +1989,7 @@ class PeoplePhotos(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class FaceRecognitionManage(BaseMetadataAPIView):
+class FaceRecognitionManage(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated, )
     throttle_classes = (UserRateThrottle, )
@@ -1919,15 +2001,18 @@ class FaceRecognitionManage(BaseMetadataAPIView):
             error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
-        if not metadata or not metadata.enabled:
-            error_msg = f'The metadata module is not enabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
         # permission check
         if not can_read_metadata(request, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
+        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
+        if not metadata or not metadata.enabled:
+            error_msg = f'The metadata module is not enabled for repo {repo_id}.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         try:
             record = RepoMetadata.objects.filter(repo_id=repo_id).first()
@@ -1943,15 +2028,6 @@ class FaceRecognitionManage(BaseMetadataAPIView):
         return Response({'enabled': is_enabled})
 
     def post(self, request, repo_id):
-        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
-        if not metadata or not metadata.enabled:
-            error_msg = f'The metadata module is not enabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if metadata and metadata.face_recognition_enabled:
-            error_msg = 'The face recognition feature is already enabled.'
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
         # resource check
         repo = seafile_api.get_repo(repo_id)
         if not repo:
@@ -1961,6 +2037,18 @@ class FaceRecognitionManage(BaseMetadataAPIView):
         if not is_repo_admin(request.user.username, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
+        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
+        if not metadata or not metadata.enabled:
+            error_msg = f'The metadata module is not enabled for repo {repo_id}.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if metadata and metadata.face_recognition_enabled:
+            error_msg = 'The face recognition feature is already enabled.'
+            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
         init_faces(metadata_server_api)
@@ -1999,6 +2087,9 @@ class FaceRecognitionManage(BaseMetadataAPIView):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         # check dose the repo have opened metadata manage
         record = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not record or not record.enabled or not record.face_recognition_enabled:
@@ -2030,7 +2121,7 @@ class FaceRecognitionManage(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataAISummaryStatusManage(BaseMetadataAPIView):
+class MetadataAISummaryStatusManage(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -2041,14 +2132,17 @@ class MetadataAISummaryStatusManage(BaseMetadataAPIView):
             error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not metadata or not metadata.enabled:
             error_msg = f'The metadata module is not enabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         if not metadata.summary_enabled:
             error_msg = 'The AI summary feature is not enabled for this library.'
@@ -2133,6 +2227,18 @@ class MetadataAISummaryStatusManage(BaseMetadataAPIView):
         return Response(response)
 
     def post(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not is_repo_admin(request.user.username, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         if not verify_chat_ai_config():
             return api_error(status.HTTP_400_BAD_REQUEST, 'AI Chat and Search is not configured')
 
@@ -2144,15 +2250,6 @@ class MetadataAISummaryStatusManage(BaseMetadataAPIView):
         if metadata.summary_enabled:
             error_msg = 'The AI summary feature is already enabled.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not is_repo_admin(request.user.username, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
         try:
@@ -2185,6 +2282,9 @@ class MetadataAISummaryStatusManage(BaseMetadataAPIView):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not metadata or not metadata.enabled or not metadata.summary_enabled:
             error_msg = f'The repo {repo_id} has disabled the AI summary feature.'
@@ -2205,22 +2305,12 @@ class MetadataAISummaryStatusManage(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataExtractFileDetails(BaseMetadataAPIView):
+class MetadataExtractFileDetails(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def post(self, request, repo_id):
-        obj_ids = request.data.get('obj_ids')
-        if not obj_ids or not isinstance(obj_ids, list) or len(obj_ids) > 50:
-            error_msg = 'obj_ids is invalid.'
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
-        record = RepoMetadata.objects.filter(repo_id=repo_id).first()
-        if not record or not record.enabled:
-            error_msg = f'The metadata module is disabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
         repo = seafile_api.get_repo(repo_id)
         if not repo:
             error_msg = 'Library %s not found.' % repo_id
@@ -2230,6 +2320,19 @@ class MetadataExtractFileDetails(BaseMetadataAPIView):
         if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
+        obj_ids = request.data.get('obj_ids')
+        if not obj_ids or not isinstance(obj_ids, list) or len(obj_ids) > 50:
+            error_msg = 'obj_ids is invalid.'
+            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+        record = RepoMetadata.objects.filter(repo_id=repo_id).first()
+        if not record or not record.enabled:
+            error_msg = f'The metadata module is disabled for repo {repo_id}.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         params = {
             'obj_ids': obj_ids,
@@ -2244,22 +2347,12 @@ class MetadataExtractFileDetails(BaseMetadataAPIView):
         return Response({'details': resp})
 
 
-class MetadataRecognizeFaces(BaseMetadataAPIView):
+class MetadataRecognizeFaces(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def post(self, request, repo_id):
-        obj_ids = request.data.get('obj_ids')
-        if not obj_ids or not isinstance(obj_ids, list) or len(obj_ids) > 50:
-            error_msg = 'obj_ids is invalid.'
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
-        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
-        if not metadata or not metadata.enabled or not metadata.face_recognition_enabled:
-            error_msg = f'The face recognition is disabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
         repo = seafile_api.get_repo(repo_id)
         if not repo:
             error_msg = 'Library %s not found.' % repo_id
@@ -2269,6 +2362,19 @@ class MetadataRecognizeFaces(BaseMetadataAPIView):
         if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
+        obj_ids = request.data.get('obj_ids')
+        if not obj_ids or not isinstance(obj_ids, list) or len(obj_ids) > 50:
+            error_msg = 'obj_ids is invalid.'
+            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
+        if not metadata or not metadata.enabled or not metadata.face_recognition_enabled:
+            error_msg = f'The face recognition is disabled for repo {repo_id}.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         params = {
             'obj_ids': obj_ids,
@@ -2285,7 +2391,7 @@ class MetadataRecognizeFaces(BaseMetadataAPIView):
 
 
 # tags
-class MetadataTagsStatusManage(BaseMetadataAPIView):
+class MetadataTagsStatusManage(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -2300,6 +2406,9 @@ class MetadataTagsStatusManage(BaseMetadataAPIView):
         if not is_repo_admin(request.user.username, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
 
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not metadata or not metadata.enabled:
@@ -2333,6 +2442,9 @@ class MetadataTagsStatusManage(BaseMetadataAPIView):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         # check dose the repo have opened metadata manage
         record = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not record or not record.enabled or not record.tags_enabled:
@@ -2358,12 +2470,24 @@ class MetadataTagsStatusManage(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataTags(BaseMetadataAPIView):
+class MetadataTags(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def get(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         start = request.GET.get('start', 0)
         limit = request.GET.get('limit', 1000)
 
@@ -2385,16 +2509,6 @@ class MetadataTags(BaseMetadataAPIView):
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not metadata or not metadata.enabled or not metadata.tags_enabled:
             return Response({'results': [], 'metadata': []})
-            
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
         from seafevents.repo_metadata.constants import TAGS_TABLE
@@ -2410,6 +2524,18 @@ class MetadataTags(BaseMetadataAPIView):
         return Response(query_result)
 
     def post(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = f'Library {repo_id} not found.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         tags_data = request.data.get('tags_data', [])
 
         if not isinstance(tags_data, list) or not tags_data:
@@ -2496,6 +2622,18 @@ class MetadataTags(BaseMetadataAPIView):
         return Response({'tags': tags})
 
     def put(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         tags_data = request.data.get('tags_data')
         if not tags_data:
             error_msg = 'tags_data invalid.'
@@ -2581,6 +2719,18 @@ class MetadataTags(BaseMetadataAPIView):
         return Response({'success': True})
 
     def delete(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         tag_ids = request.data.get('tag_ids', [])
 
         if not tag_ids:
@@ -2626,12 +2776,24 @@ class MetadataTags(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataTagsLinks(BaseMetadataAPIView):
+class MetadataTagsLinks(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def post(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         link_column_key = request.data.get('link_column_key')
         row_id_map = request.data.get('row_id_map')
 
@@ -2645,15 +2807,6 @@ class MetadataTagsLinks(BaseMetadataAPIView):
         if not metadata or not metadata.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
 
@@ -2712,6 +2865,18 @@ class MetadataTagsLinks(BaseMetadataAPIView):
         return Response({'success': True})
 
     def put(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         link_column_key = request.data.get('link_column_key')
         row_id_map = request.data.get('row_id_map')
 
@@ -2722,15 +2887,6 @@ class MetadataTagsLinks(BaseMetadataAPIView):
         if not metadata or not metadata.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
 
@@ -2777,6 +2933,18 @@ class MetadataTagsLinks(BaseMetadataAPIView):
         return Response({'success': True})
 
     def delete(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         link_column_key = request.data.get('link_column_key')
         row_id_map = request.data.get('row_id_map')
 
@@ -2790,15 +2958,6 @@ class MetadataTagsLinks(BaseMetadataAPIView):
         if not metadata or not metadata.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
 
@@ -2845,12 +3004,24 @@ class MetadataTagsLinks(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataFileTags(BaseMetadataAPIView):
+class MetadataFileTags(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def put(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         file_tags_data = request.data.get('file_tags_data')
         if not file_tags_data:
             error_msg = 'file_tags_data invalid.'
@@ -2896,17 +3067,12 @@ class MetadataFileTags(BaseMetadataAPIView):
         return Response({'success': True })
 
 
-class MetadataTagFiles(BaseMetadataAPIView):
+class MetadataTagFiles(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def get(self, request, repo_id, tag_id):
-        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
-        if not metadata or not metadata.enabled or not metadata.tags_enabled:
-            error_msg = f'The tags is disabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
         repo = seafile_api.get_repo(repo_id)
         if not repo:
             error_msg = 'Library %s not found.' % repo_id
@@ -2915,6 +3081,14 @@ class MetadataTagFiles(BaseMetadataAPIView):
         if not can_read_metadata(request, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
+        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
+        if not metadata or not metadata.enabled or not metadata.tags_enabled:
+            error_msg = f'The tags is disabled for repo {repo_id}.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
 
@@ -2952,12 +3126,24 @@ class MetadataTagFiles(BaseMetadataAPIView):
         return Response(tag_files_query)
 
 
-class MetadataTagsFiles(BaseMetadataAPIView):
+class MetadataTagsFiles(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def post(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         tags_ids = request.data.get('tags_ids', None)
 
         if not isinstance(tags_ids, list) or not tags_ids:
@@ -2967,15 +3153,6 @@ class MetadataTagsFiles(BaseMetadataAPIView):
         if not metadata or not metadata.enabled or not metadata.tags_enabled:
             error_msg = f'The tags is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
 
@@ -3017,12 +3194,24 @@ class MetadataTagsFiles(BaseMetadataAPIView):
         return Response(tags_files_query)
 
 
-class MetadataMergeTags(BaseMetadataAPIView):
+class MetadataMergeTags(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def post(self, request, repo_id):
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not can_read_metadata(request, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         target_tag_id = request.data.get('target_tag_id')
         merged_tags_ids = request.data.get('merged_tags_ids')
 
@@ -3036,15 +3225,6 @@ class MetadataMergeTags(BaseMetadataAPIView):
         if not metadata or not metadata.enabled:
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not can_read_metadata(request, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
 
@@ -3156,12 +3336,25 @@ class MetadataMergeTags(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class PeopleCoverPhoto(BaseMetadataAPIView):
+class PeopleCoverPhoto(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def put(self, request, repo_id, people_id):
+        # resource check
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            error_msg = 'Library %s not found.' % repo_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not is_repo_admin(request.user.username, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         record_id = request.data.get('record_id')
         if not record_id:
             error_msg = 'record_id invalid'
@@ -3175,16 +3368,6 @@ class PeopleCoverPhoto(BaseMetadataAPIView):
         ):
             error_msg = f'The face recognition is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        # resource check
-        repo = seafile_api.get_repo(repo_id)
-        if not repo:
-            error_msg = 'Library %s not found.' % repo_id
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
-        if not is_repo_admin(request.user.username, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
 
@@ -3221,7 +3404,7 @@ class PeopleCoverPhoto(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataMigrateTags(BaseMetadataAPIView):
+class MetadataMigrateTags(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -3349,6 +3532,14 @@ class MetadataMigrateTags(BaseMetadataAPIView):
         if not repo:
             error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+        if not is_repo_admin(request.user.username, repo_id):
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
         repo_name = repo.name
 
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
@@ -3362,10 +3553,6 @@ class MetadataMigrateTags(BaseMetadataAPIView):
             metadata.tags_enabled = True
             metadata.save()
             init_tags(metadata_server_api)
-
-        if not is_repo_admin(request.user.username, repo_id):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         from seafevents.repo_metadata.constants import TAGS_TABLE, METADATA_TABLE
         tags_table = get_table_by_name(metadata_server_api, TAGS_TABLE.name)
@@ -3411,20 +3598,12 @@ class MetadataMigrateTags(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataExportTags(BaseMetadataAPIView):
+class MetadataExportTags(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
     def post(self, request, repo_id):
-        tags_ids = request.data.get('tags_ids', None)
-        if not isinstance(tags_ids, list) or not tags_ids:
-            return api_error(status.HTTP_400_BAD_REQUEST, 'tags_ids invalid')
-
-        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
-        if not metadata or not metadata.enabled or not metadata.tags_enabled:
-            error_msg = f'The tags is disabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
         repo = seafile_api.get_repo(repo_id)
         if not repo:
             error_msg = 'Library %s not found.' % repo_id
@@ -3433,6 +3612,18 @@ class MetadataExportTags(BaseMetadataAPIView):
         if not can_read_metadata(request, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
+        tags_ids = request.data.get('tags_ids', None)
+        if not isinstance(tags_ids, list) or not tags_ids:
+            return api_error(status.HTTP_400_BAD_REQUEST, 'tags_ids invalid')
+
+        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
+        if not metadata or not metadata.enabled or not metadata.tags_enabled:
+            error_msg = f'The tags is disabled for repo {repo_id}.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
 
@@ -3467,7 +3658,7 @@ class MetadataExportTags(BaseMetadataAPIView):
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
 
-class MetadataImportTags(BaseMetadataAPIView):
+class MetadataImportTags(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
@@ -3577,15 +3768,6 @@ class MetadataImportTags(BaseMetadataAPIView):
         return new_tags, imported_existing_tags, existing_id_map
 
     def post(self, request, repo_id):
-        file = request.FILES.get('file', None)
-        if not file:
-            return api_error(status.HTTP_400_BAD_REQUEST, 'file invalid')
-
-        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
-        if not metadata or not metadata.enabled or not metadata.tags_enabled:
-            error_msg = f'The tags is disabled for repo {repo_id}.'
-            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-
         repo = seafile_api.get_repo(repo_id)
         if not repo:
             error_msg = f'Library {repo_id} not found.'
@@ -3594,6 +3776,18 @@ class MetadataImportTags(BaseMetadataAPIView):
         if not can_read_metadata(request, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
+
+        file = request.FILES.get('file', None)
+        if not file:
+            return api_error(status.HTTP_400_BAD_REQUEST, 'file invalid')
+
+        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
+        if not metadata or not metadata.enabled or not metadata.tags_enabled:
+            error_msg = f'The tags is disabled for repo {repo_id}.'
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         metadata_server_api = MetadataServerAPI(repo_id, request.user.username)
         from seafevents.repo_metadata.constants import TAGS_TABLE
@@ -3645,7 +3839,7 @@ class MetadataImportTags(BaseMetadataAPIView):
         return Response({'success': True})
 
 
-class MetadataStatistics(BaseMetadataAPIView):
+class MetadataStatistics(APIView):
     """
     API for retrieving library metadata statistics for the statistics view.
     """
@@ -3669,6 +3863,9 @@ class MetadataStatistics(BaseMetadataAPIView):
         if not can_read_metadata(request, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
 
         record = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not record or not record.enabled:
