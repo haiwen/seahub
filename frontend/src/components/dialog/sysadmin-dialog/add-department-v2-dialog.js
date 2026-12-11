@@ -84,6 +84,7 @@ class AddDepartmentV2Dialog extends React.Component {
               <Input
                 id="departmentName"
                 name="department-name"
+                autoComplete="off"
                 onKeyDown={this.onKeyDown}
                 value={this.state.departName}
                 onChange={this.handleChange}
