@@ -38,7 +38,7 @@ class ShareDialog extends React.Component {
       activeTab: this.getInitialActiveTab(),
       isRepoJudgemented: false,
       isRepoOwner: false,
-      hasLegacyOCMShares: false,
+      showLegacyOCMTab: false,
     };
   }
 
@@ -52,13 +52,14 @@ class ShareDialog extends React.Component {
           this.setState({
             isRepoJudgemented: true,
             isRepoOwner: isRepoOwner,
-            hasLegacyOCMShares: ocmShares.length > 0,
+            showLegacyOCMTab: ocmShares.length > 0,
           });
         }).catch(() => {
+          // Keep the read-only tab visible on transient fetch failure so users can retry
           this.setState({
             isRepoJudgemented: true,
             isRepoOwner: isRepoOwner,
-            hasLegacyOCMShares: false,
+            showLegacyOCMTab: true,
           });
         });
       } else {
@@ -122,7 +123,7 @@ class ShareDialog extends React.Component {
     }
 
     const { isCustomPermission } = Utils.getUserPermission(userPerm);
-    const showOCMTab = enableOCM && itemType === 'library' && this.state.isRepoOwner && (!repoEncrypted || this.state.hasLegacyOCMShares);
+    const showOCMTab = enableOCM && itemType === 'library' && this.state.isRepoOwner && (!repoEncrypted || this.state.showLegacyOCMTab);
     return (
       <Fragment>
         <div className="share-dialog-side">
