@@ -91,6 +91,27 @@ class MetadataManagerTest(BaseTestCase):
 
 class EncryptedRepoMetadataTest(BaseTestCase):
 
+    read_endpoints = (
+        ('get', 'api-v2.1-metadata'),
+        ('get', 'api-v2.1-metadata-records'),
+        ('get', 'api-v2.1-metadata-views'),
+        ('get', 'api-v2.1-metadata-tags'),
+        ('post', 'api-v2.1-metadata-tags'),
+        ('get', 'api-v2.1-metadata-statistics'),
+    )
+    write_endpoints = (
+        ('put', 'api-v2.1-metadata'),
+        ('put', 'api-v2.1-metadata-details-settings'),
+        ('put', 'api-v2.1-metadata-global-hidden-columns'),
+        ('put', 'api-v2.1-metadata-tags-status'),
+        ('post', 'api-v2.1-metadata-summary-status'),
+        ('put', 'api-v2.1-metadata-records'),
+        ('post', 'api-v2.1-metadata-columns'),
+        ('post', 'api-v2.1-metadata-views'),
+        ('delete', 'api-v2.1-metadata-views'),
+        ('post', 'api-v2.1-metadata-migrate-tags'),
+    )
+
     def setUp(self):
         self.repo_id = self.create_repo(
             name='test-encrypted-metadata', desc='',
@@ -101,25 +122,37 @@ class EncryptedRepoMetadataTest(BaseTestCase):
     def tearDown(self):
         self.remove_repo(self.repo_id)
 
-    def test_encrypted_repo_rejects_metadata_requests(self):
-        self.login_as(self.admin)
-        cases = (
-            (self.client.get, self.management_url),
-            (self.client.put, self.management_url),
-            (self.client.get, reverse('api-v2.1-metadata-records', args=[self.repo_id])),
-            (self.client.get, reverse('api-v2.1-metadata-views', args=[self.repo_id])),
-            (self.client.delete, reverse('api-v2.1-metadata-views', args=[self.repo_id])),
-            (self.client.get, reverse('api-v2.1-metadata-tags', args=[self.repo_id])),
-        )
-        for request, url in cases:
-            with self.subTest(method=request.__name__, url=url):
-                response = request(url)
+    def assert_metadata_forbidden(self, endpoints, error_msg):
+        for method, name in endpoints:
+            with self.subTest(method=method, endpoint=name):
+                url = reverse(name, args=[self.repo_id])
+                response = getattr(self.client, method)(url)
 
                 self.assertEqual(403, response.status_code)
-                self.assertEqual(
-                    {'error_msg': 'Encrypted library does not support metadata.'},
-                    response.json(),
-                )
+                self.assertEqual({'error_msg': error_msg}, response.json())
+
+    def test_encrypted_repo_rejects_metadata_requests_from_owner(self):
+        self.login_as(self.admin)
+        self.assert_metadata_forbidden(
+            self.read_endpoints + self.write_endpoints,
+            'Encrypted library does not support metadata.',
+        )
+
+    def test_user_without_repo_access_gets_permission_denied(self):
+        self.login_as(self.user)
+        self.assert_metadata_forbidden(
+            self.read_endpoints + self.write_endpoints,
+            'Permission denied.',
+        )
+
+    def test_read_only_user_can_only_reach_encrypted_check_for_read_endpoints(self):
+        seafile_api.share_repo(self.repo_id, self.admin.username, self.user.username, 'r')
+        self.login_as(self.user)
+        self.assert_metadata_forbidden(
+            self.read_endpoints,
+            'Encrypted library does not support metadata.',
+        )
+        self.assert_metadata_forbidden(self.write_endpoints, 'Permission denied.')
 
     def test_unauthenticated_request_fails_before_encrypted_repo_check(self):
         with patch('seahub.repo_metadata.apis.seafile_api.get_repo') as get_repo:
@@ -131,16 +164,29 @@ class EncryptedRepoMetadataTest(BaseTestCase):
 
     @patch('seahub.repo_metadata.apis.MetadataServerAPI')
     def test_encrypted_repo_allows_only_repo_admin_to_delete_legacy_metadata(self, metadata_server_api):
-        metadata = RepoMetadata.objects.enable_metadata_and_tags(self.repo_id)
+        metadata = RepoMetadata.objects.create(
+            repo_id=self.repo_id, enabled=True, tags_enabled=True,
+            face_recognition_enabled=False, summary_enabled=False, ocr_enabled=False,
+        )
         RepoMetadataViews.objects.add_view(self.repo_id, 'All files', 'table')
+        seafile_api.share_repo(self.repo_id, self.admin.username, self.user.username, 'r')
 
         self.login_as(self.user)
+        response = self.client.put(self.management_url)
+        self.assertEqual(403, response.status_code)
+        self.assertEqual({'error_msg': 'Permission denied.'}, response.json())
+
         response = self.client.delete(self.management_url)
         self.assertEqual(403, response.status_code)
+        self.assertEqual({'error_msg': 'Permission denied.'}, response.json())
         metadata_server_api.assert_not_called()
 
         self.logout()
         self.login_as(self.admin)
+        response = self.client.put(self.management_url)
+        self.assertEqual(403, response.status_code)
+        self.assertEqual({'error_msg': 'Encrypted library does not support metadata.'}, response.json())
+
         response = self.client.delete(self.management_url)
 
         self.assertEqual(200, response.status_code)
