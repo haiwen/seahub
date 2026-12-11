@@ -162,14 +162,21 @@ def get_search_repos_map(search_repo, username, org_id, shared_from, not_shared_
     return repo_id_map, repo_type_map
 
 def search_files(repos_map, search_path, keyword, obj_desc, start, size, org_id=None, search_filename_only=False):
+    valid_repos_map = {
+        repo_id: repo for repo_id, repo in (repos_map or {}).items()
+        if repo and hasattr(repo, 'origin_repo_id')
+    }
+    if not valid_repos_map:
+        return [], 0
+
     # search file
-    if len(repos_map) > 1:
+    if len(valid_repos_map) > 1:
         search_path = None
-    files_found, total = es_search(repos_map, search_path, keyword, obj_desc, start, size, search_filename_only)
+    files_found, total = es_search(valid_repos_map, search_path, keyword, obj_desc, start, size, search_filename_only)
 
     result = []
     for f in files_found:
-        repo = repos_map.get(f['repo_id'], None)
+        repo = valid_repos_map.get(f['repo_id'], None)
         if not repo:
             continue
         if repo.origin_path:

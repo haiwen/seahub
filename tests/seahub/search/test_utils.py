@@ -1,5 +1,8 @@
+from types import SimpleNamespace
+from unittest.mock import patch
+
 from seahub.test_utils import BaseTestCase
-from seahub.search.utils import is_invisible_path
+from seahub.search.utils import is_invisible_path, search_files
 
 
 REPO = 'repo-1'
@@ -47,3 +50,47 @@ class IsInvisiblePathTest(BaseTestCase):
 
     def test_empty_invisible_set_returns_false(self):
         assert is_invisible_path({REPO: set()}, REPO, '/HR/x.txt') is False
+
+
+class SearchFilesTest(BaseTestCase):
+
+    @patch('seahub.search.utils.es_search', create=True)
+    def test_empty_repos_map_returns_empty_without_calling_es(self, mock_es_search):
+        results, total = search_files({}, None, 'secret', {}, 0, 10)
+        assert results == []
+        assert total == 0
+        mock_es_search.assert_not_called()
+
+    @patch('seahub.search.utils.es_search', create=True)
+    def test_none_repos_map_returns_empty_without_calling_es(self, mock_es_search):
+        results, total = search_files(None, None, 'secret', {}, 0, 10)
+        assert results == []
+        assert total == 0
+        mock_es_search.assert_not_called()
+
+    @patch('seahub.search.utils.es_search', create=True)
+    def test_invalid_repos_map_returns_empty_without_calling_es(self, mock_es_search):
+        invalid_map = {
+            'repo-none': None,
+            'repo-invalid': object(),
+        }
+        results, total = search_files(invalid_map, '/sub', 'secret', {}, 0, 10)
+        assert results == []
+        assert total == 0
+        mock_es_search.assert_not_called()
+
+    @patch('seahub.search.utils.es_search', create=True)
+    def test_filters_invalid_entries_before_calling_es(self, mock_es_search):
+        mock_es_search.return_value = ([], 0)
+        valid_repo = SimpleNamespace(id=REPO, origin_repo_id=None)
+        repos_map = {REPO: valid_repo, 'bad-repo': None}
+
+        results, total = search_files(repos_map, '/docs', 'keyword', {}, 0, 10)
+
+        assert results == []
+        assert total == 0
+        # Caller dict is not mutated, and search_path is preserved for single valid repo
+        assert 'bad-repo' in repos_map
+        mock_es_search.assert_called_once_with(
+            {REPO: valid_repo}, '/docs', 'keyword', {}, 0, 10, False
+        )

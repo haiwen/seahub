@@ -100,3 +100,30 @@ class SearchTest(BaseTestCase):
         print(json_resp)
         assert json_resp['total'] == self.mock_total
         assert json_resp['results'][0]['repo_id'] == self.mock_results[0]['repo_id']
+
+    @patch('seahub.api2.permissions.is_pro_version', return_value=True)
+    @patch('seahub.api2.views.HAS_FILE_SEARCH', True)
+    @patch('seahub.api2.views.get_invisible_repos_info_by_username', return_value={}, create=True)
+    @patch('seahub.api2.views.get_search_repos_map', return_value=({}, {}), create=True)
+    @patch('seahub.search.utils.es_search', create=True)
+    def test_empty_search_scope_returns_zero_total_without_calling_es(
+        self, mock_es_search, mock_get_repos_map, mock_invisible, mock_is_pro
+    ):
+        from seahub.search.utils import search_files as real_search_files
+
+        search_returns = []
+
+        def wrapped_search_files(*args, **kwargs):
+            res = real_search_files(*args, **kwargs)
+            search_returns.append(res)
+            return res
+
+        with patch('seahub.api2.views.search_files', side_effect=wrapped_search_files, create=True):
+            self.login_as(self.user)
+            resp = self.client.get(self.url + '?q=secret&search_repo=public')
+
+        self.assertEqual(200, resp.status_code)
+        json_resp = json.loads(resp.content)
+        assert json_resp == {'total': 0, 'results': [], 'has_more': False}
+        assert search_returns == [([], 0)]
+        mock_es_search.assert_not_called()
