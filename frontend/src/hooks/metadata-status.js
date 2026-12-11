@@ -13,7 +13,7 @@ const MetadataStatusContext = React.createContext(null);
 
 export const MetadataStatusProvider = ({ repoID, repoInfo, currentPath, hideMetadataView, statusCallback, children }) => {
   const enableMetadataManagement = useMemo(() => {
-    if (repoInfo?.encrypted) return false;
+    if (!repoInfo || repoInfo.encrypted) return false;
     return window.app.pageOptions.enableMetadataManagement;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [window.app.pageOptions.enableMetadataManagement, repoInfo]);

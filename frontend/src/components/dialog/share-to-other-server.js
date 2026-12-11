@@ -88,6 +88,7 @@ const propTypes = {
   itemType: PropTypes.string.isRequired,
   repoID: PropTypes.string.isRequired,
   isRepoOwner: PropTypes.bool.isRequired,
+  repoEncrypted: PropTypes.bool,
 };
 
 class ShareToOtherServer extends React.Component {
@@ -122,6 +123,9 @@ class ShareToOtherServer extends React.Component {
   }
 
   OCMShare = () => {
+    if (this.props.repoEncrypted) {
+      return;
+    }
     const { repoID, itemPath } = this.props;
     const { selectedServer, toUser, permission } = this.state;
     let toServerURL = selectedServer.value;
@@ -187,6 +191,7 @@ class ShareToOtherServer extends React.Component {
   };
 
   render() {
+    const { repoEncrypted } = this.props;
     const {
       errorMsg, ocmShares,
       toUser, selectedServer, permission,
@@ -204,47 +209,49 @@ class ShareToOtherServer extends React.Component {
     );
     return (
       <div className="h-100 d-flex flex-column">
-        <div className='overflow-auto'>
-          <table className='w-xs-200'>
-            {thead}
-            <tbody>
-              <tr>
-                <td>
-                  <SeahubSelect
-                    placeholder={gettext('Select a server')}
-                    value={selectedServer}
-                    options={ocmRemoteServers}
-                    onChange={this.handleServerChange}
-                  />
-                </td>
-                <td>
-                  <Input
-                    value={toUser}
-                    onChange={this.handleToUserChange}
-                  />
-                </td>
-                <td>
-                  <SharePermissionEditor
-                    isTextMode={false}
-                    isEditIconShow={false}
-                    currentPermission={permission}
-                    permissions={this.permissions}
-                    onPermissionChanged={this.setPermission}
-                  />
-                </td>
-                <td>
-                  <Button
-                    onClick={this.OCMShare}
-                    disabled={btnDisabled}
-                    color="primary"
-                    className={isSubmitting ? 'btn-loading' : ''}>
-                    {gettext('Submit')}
-                  </Button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        {!repoEncrypted && (
+          <div className='overflow-auto'>
+            <table className='w-xs-200'>
+              {thead}
+              <tbody>
+                <tr>
+                  <td>
+                    <SeahubSelect
+                      placeholder={gettext('Select a server')}
+                      value={selectedServer}
+                      options={ocmRemoteServers}
+                      onChange={this.handleServerChange}
+                    />
+                  </td>
+                  <td>
+                    <Input
+                      value={toUser}
+                      onChange={this.handleToUserChange}
+                    />
+                  </td>
+                  <td>
+                    <SharePermissionEditor
+                      isTextMode={false}
+                      isEditIconShow={false}
+                      currentPermission={permission}
+                      permissions={this.permissions}
+                      onPermissionChanged={this.setPermission}
+                    />
+                  </td>
+                  <td>
+                    <Button
+                      onClick={this.OCMShare}
+                      disabled={btnDisabled}
+                      color="primary"
+                      className={isSubmitting ? 'btn-loading' : ''}>
+                      {gettext('Submit')}
+                    </Button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
         <div className='share-list-container flex-fill'>
           {errorMsg
             ? <p className="error text-center mt-4">{errorMsg}</p>
@@ -253,7 +260,7 @@ class ShareToOtherServer extends React.Component {
               : ocmShares.length === 0
                 ? <EmptyTip text={gettext('No items')} className="h-100 m-0" />
                 : (
-                  <table className="table-thead-hidden w-xs-200">
+                  <table className={classnames('w-xs-200', { 'table-thead-hidden': !repoEncrypted })}>
                     {thead}
                     <tbody>
                       {ocmShares.map((item, index) => {

@@ -125,3 +125,50 @@ class RepoAPITokenTest(BaseTestCase):
         self.login_as(self.admin)
         resp = self.client.delete(self.user_url)
         self.assertEqual(403, resp.status_code)
+
+
+class EncryptedRepoAPITokenTest(BaseTestCase):
+
+    def setUp(self):
+        self.login_as(self.user)
+        self.repo_id = self.enc_repo.id
+        self.token = RepoAPITokens.objects.create_token(
+            'legacy-app', self.repo_id, self.user.username, permission='r')
+        self.url = reverse('api-v2.1-repo-api-tokens', args=[self.repo_id])
+        self.token_url = reverse('api-v2.1-repo-api-token', args=[self.repo_id, self.token.app_name])
+
+    def tearDown(self):
+        RepoAPITokens.objects.filter(repo_id=self.repo_id).delete()
+        self.remove_repo(self.repo_id)
+
+    def test_encrypted_repo_rejects_unauthorized_user_with_permission_denied(self):
+        self.logout()
+        self.login_as(self.admin)
+        responses = (
+            self.client.get(self.url),
+            self.client.post(self.url, {'app_name': 'new-app'}),
+            self.client.put(self.token_url, {'permission': 'rw'}, 'application/json'),
+            self.client.delete(self.token_url),
+        )
+        for response in responses:
+            with self.subTest(method=response.request['REQUEST_METHOD']):
+                self.assertEqual(403, response.status_code)
+                self.assertEqual({'error_msg': 'Permission denied.'}, response.json())
+
+    def test_encrypted_repo_rejects_token_operations(self):
+        responses = (
+            self.client.get(self.url),
+            self.client.post(self.url, {'app_name': 'new-app'}),
+            self.client.put(self.token_url, {'permission': 'rw'}, 'application/json'),
+            self.client.delete(self.token_url),
+        )
+        for response in responses:
+            with self.subTest(method=response.request['REQUEST_METHOD']):
+                self.assertEqual(403, response.status_code)
+                self.assertEqual(
+                    {'error_msg': 'Encrypted library does not support API tokens.'},
+                    response.json(),
+                )
+        self.token.refresh_from_db()
+        self.assertEqual('r', self.token.permission)
+        self.assertFalse(RepoAPITokens.objects.filter(repo_id=self.repo_id, app_name='new-app').exists())

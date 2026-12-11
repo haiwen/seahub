@@ -234,6 +234,9 @@ class InternalCheckFileOperationAccess(APIView):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support API tokens.')
+
         return Response({'user': rat.app_name})
 
 

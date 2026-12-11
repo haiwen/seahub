@@ -344,7 +344,9 @@ class DirView(APIView):
         response_dict["dir_id"] = dir_id
 
         # Check if metadata is enabled for this repo
-        repo_metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
+        repo_metadata = None
+        if not repo.encrypted:
+            repo_metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if repo_metadata and repo_metadata.enabled and not with_parents:
             try:
                 # Check if user has permission to read metadata
@@ -697,7 +699,9 @@ class DirDetailView(APIView):
         }
 
         # metadata enable check
-        metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
+        metadata = None
+        if not repo.encrypted:
+            metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if metadata and metadata.enabled:
             from seafevents.repo_metadata.constants import METADATA_TABLE
             metadata_server_api = MetadataServerAPI(repo_id, request.user.username)

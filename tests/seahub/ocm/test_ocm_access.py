@@ -267,9 +267,10 @@ class OCMSharesPrepareViewTest(OCMViewTestCase):
         super().setUp()
         self.patch_endpoint(ocm_endpoint, 'ENABLE_OCM', True)
         self.allow_peer()
-        self.patch_endpoint(ocm_endpoint, 'seafile_api').get_repo.return_value = Mock()
-        self.patch_endpoint(ocm_endpoint, 'get_repo_owner',
-                            lambda request, repo_id: USER.username)
+        self.repo = Mock(encrypted=False)
+        self.patch_endpoint(ocm_endpoint, 'seafile_api').get_repo.return_value = self.repo
+        self.get_repo_owner = self.patch_endpoint(ocm_endpoint, 'get_repo_owner')
+        self.get_repo_owner.return_value = USER.username
         self.shares = self.patch_endpoint(ocm_endpoint, 'OCMShare')
         self.shares.objects.filter.return_value.exists.return_value = False
         self.protocol = self.patch_endpoint(ocm_endpoint, 'get_remote_protocol')
@@ -299,6 +300,31 @@ class OCMSharesPrepareViewTest(OCMViewTestCase):
 
         self.assertEqual(response.status_code, 403)
         self.posted.assert_not_called()
+
+    def test_owner_cannot_share_encrypted_library(self):
+        self.repo.encrypted = True
+
+        response = self.prepare(PEER)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.data, {'error_msg': 'Encrypted library does not support OCM share.'})
+        self.shares.objects.filter.assert_not_called()
+        self.protocol.assert_not_called()
+        self.posted.assert_not_called()
+        self.shares.objects.add.assert_not_called()
+
+    def test_non_owner_gets_permission_denied_for_encrypted_library(self):
+        self.repo.encrypted = True
+        self.get_repo_owner.return_value = 'owner@example.org'
+
+        response = self.prepare(PEER)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.data, {'error_msg': 'Permission denied.'})
+        self.shares.objects.filter.assert_not_called()
+        self.protocol.assert_not_called()
+        self.posted.assert_not_called()
+        self.shares.objects.add.assert_not_called()
 
     def test_share_is_prepared_against_the_registered_peer(self):
         self.patch_endpoint(ocm_endpoint, 'email2contact_email',
