@@ -37,9 +37,13 @@ def get_user_auth_info(username, token):
     }
 
 
-def check_link_share_perms(request, repo_id, path):
+def check_link_share_perms(request, file_share):
     username = request.user.username
-    repo_folder_permission = seafile_api.check_permission_by_path(repo_id, path, username)
+    if not file_share.is_owner(username):
+        return False
+
+    repo_folder_permission = seafile_api.check_permission_by_path(
+        file_share.repo_id, file_share.path, username)
     if parse_repo_perm(repo_folder_permission).can_generate_share_link is False:
         return False
 
@@ -54,12 +58,6 @@ class ShareLinkUserAuthView(APIView):
     throttle_classes = (UserRateThrottle,)
 
     def get(self, request, token):
-    
-        path = request.GET.get('path', None)
-        if not path:
-            error_msg = 'path invalid.'
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
         try:
             file_share = FileShare.objects.get(token=token)
         except FileShare.DoesNotExist:
@@ -70,8 +68,7 @@ class ShareLinkUserAuthView(APIView):
             error_msg = 'Share scope invalid.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-        repo_id = file_share.repo_id
-        if not check_link_share_perms(request, repo_id, path):
+        if not check_link_share_perms(request, file_share):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -96,11 +93,6 @@ class ShareLinkUserAuthView(APIView):
     def post(self, request, token):
 
         try:
-            path = request.GET.get('path', None)
-            if not path:
-                error_msg = 'path invalid.'
-                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
             try:
                 file_share = FileShare.objects.get(token=token)
             except FileShare.DoesNotExist:
@@ -111,8 +103,7 @@ class ShareLinkUserAuthView(APIView):
                 error_msg = 'Share scope invalid.'
                 return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-            repo_id = file_share.repo_id
-            if not check_link_share_perms(request, repo_id, path):
+            if not check_link_share_perms(request, file_share):
                 error_msg = 'Permission denied.'
                 return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -163,12 +154,6 @@ class ShareLinkUserAuthView(APIView):
 
 
     def delete(self, request, token):
-    
-        path = request.GET.get('path', None)
-        if not path:
-            error_msg = 'path invalid.'
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-        
         try:
             file_share = FileShare.objects.get(token=token)
         except FileShare.DoesNotExist:
@@ -178,12 +163,7 @@ class ShareLinkUserAuthView(APIView):
             error_msg = 'Share scope invalid.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-        repo_id = file_share.repo_id
-        if not check_link_share_perms(request, repo_id, path):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
-        if not file_share.is_owner(request.user.username):
+        if not check_link_share_perms(request, file_share):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -221,12 +201,6 @@ class ShareLinkEmailAuthView(APIView):
             error_msg = 'feature is not enabled.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
             
-    
-        path = request.GET.get('path', None)
-        if not path:
-            error_msg = 'path invalid.'
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
         try:
             file_share = FileShare.objects.get(token=token)
         except FileShare.DoesNotExist:
@@ -237,8 +211,7 @@ class ShareLinkEmailAuthView(APIView):
             error_msg = 'Share scope invalid.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-        repo_id = file_share.repo_id
-        if not check_link_share_perms(request, repo_id, path):
+        if not check_link_share_perms(request, file_share):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -267,11 +240,6 @@ class ShareLinkEmailAuthView(APIView):
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
         try:
-            path = request.GET.get('path', None)
-            if not path:
-                error_msg = 'path invalid.'
-                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
             try:
                 file_share = FileShare.objects.get(token=token)
             except FileShare.DoesNotExist:
@@ -282,8 +250,7 @@ class ShareLinkEmailAuthView(APIView):
                 error_msg = 'Share scope invalid.'
                 return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-            repo_id = file_share.repo_id
-            if not check_link_share_perms(request, repo_id, path):
+            if not check_link_share_perms(request, file_share):
                 error_msg = 'Permission denied.'
                 return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -344,11 +311,6 @@ class ShareLinkEmailAuthView(APIView):
             error_msg = 'feature is not enabled.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
         
-        path = request.GET.get('path', None)
-        if not path:
-            error_msg = 'path invalid.'
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-        
         try:
             file_share = FileShare.objects.get(token=token)
         except FileShare.DoesNotExist:
@@ -358,12 +320,7 @@ class ShareLinkEmailAuthView(APIView):
             error_msg = 'Share scope invalid.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-        if not file_share.is_owner(request.user.username):
-            error_msg = 'Permission denied.'
-            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
-        repo_id = file_share.repo_id
-        if not check_link_share_perms(request, repo_id, path):
+        if not check_link_share_perms(request, file_share):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
