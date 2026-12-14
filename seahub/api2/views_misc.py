@@ -2,6 +2,7 @@
 from seahub.api2.base import APIView
 from seahub.api2.utils import json_response
 from seahub import settings
+from seahub.thumbnail.utils import get_supported_thumbnail_extensions
 from seahub.utils import HAS_FILE_SEARCH, is_pro_version, HAS_FILE_SEASEARCH
 
 from constance import config
@@ -10,12 +11,18 @@ from constance import config
 class ServerInfoView(APIView):
     """
     Returns the server info (version, supported features).
+
+    Thumbnail capabilities are reported as the enable_thumbnail_server flag and
+    supported_thumbnail_extensions (lowercase input extensions without a dot).
     """
     @json_response
     def get(self, request, format=None):
 
+        enable_thumbnail_server = bool(settings.ENABLE_THUMBNAIL_SERVER)
         info = {
             'version': settings.SEAFILE_VERSION,
+            'enable_thumbnail_server': enable_thumbnail_server,
+            'supported_thumbnail_extensions': get_supported_thumbnail_extensions(enable_thumbnail_server),
         }
 
         if settings.ENCRYPTED_LIBRARY_VERSION >= 3:

@@ -22,8 +22,8 @@ from PIL import Image
 from seaserv import get_file_id_by_path, get_repo, get_file_size, \
     seafile_api
 
-from seahub.utils import gen_inner_file_get_url, get_file_type_and_ext, normalize_file_path
-from seahub.utils.file_types import VIDEO, PDF, SVG, SEADOC, EPUB
+from seahub.utils import PREVIEW_FILEEXT, gen_inner_file_get_url, get_file_type_and_ext, normalize_file_path
+from seahub.utils.file_types import IMAGE, VIDEO, PDF, SVG, SEADOC, EPUB
 from seahub.settings import THUMBNAIL_IMAGE_SIZE_LIMIT, \
     THUMBNAIL_EXTENSION, THUMBNAIL_ROOT, THUMBNAIL_IMAGE_ORIGINAL_SIZE_LIMIT,\
     ENABLE_VIDEO_THUMBNAIL, THUMBNAIL_VIDEO_FRAME_TIME, SERVICE_URL
@@ -46,6 +46,21 @@ EPUB_METADATA_SIZE_LIMIT = 1024 * 1024
 EPUB_COVER_SIZE_LIMIT = 20 * 1024 * 1024
 EPUB_ARCHIVE_SIZE_LIMIT = 50 * 1024 * 1024
 EPUB_MAX_ENTRIES = 10000
+
+# Default extensions admitted by seafile-thumbnail-server's ThumbnailSerializer.
+# Keep this in sync with that service's preview map and enabled thumbnail types.
+THUMBNAIL_SERVER_EXTENSIONS = (
+    'gif', 'jpeg', 'jpg', 'png', 'ico', 'bmp', 'tif', 'tiff', 'psd', 'psb', 'webp', 'jfif', 'heic', 'avif',
+    'svg', 'pdf', 'ai', 'epub', 'mp4', 'ogv', 'webm', 'mov', 'm4v', 'xmind', 'sdoc',
+)
+
+
+def get_supported_thumbnail_extensions(enable_thumbnail_server):
+    """Return the input file extensions supported by the selected thumbnail backend."""
+    if enable_thumbnail_server:
+        return sorted(THUMBNAIL_SERVER_EXTENSIONS)
+
+    return sorted(ext for file_type in (IMAGE, PDF, SVG, EPUB) for ext in PREVIEW_FILEEXT[file_type])
 
 
 def _check_epub_entry_count(epub_file):
