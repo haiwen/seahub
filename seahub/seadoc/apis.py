@@ -714,15 +714,18 @@ class SeadocCopyHistoryFile(APIView):
         path = request.data.get('p', '')
         ctime = request.data.get('ctime', '')
 
-        # only check the permissions at the repo level
-        # to prevent file can not be copied on the history page
+        # Check source copy permission at the repo level for history versions.
         if not parse_repo_perm(check_folder_permission(request, repo_id, '/')).can_copy:
+            error_msg = 'Permission denied.'
+            return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        parent_dir = os.path.dirname(path)
+        if check_folder_permission(request, repo_id, parent_dir) != PERMISSION_READ_WRITE:
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         # new file name
         file_name = os.path.basename(path.rstrip('/'))
-        parent_dir = os.path.dirname(path)
         new_file_name = '.'.join(file_name.split('.')[0:-1]) + \
             '(' + str(ctime) + ').' + file_name.split('.')[-1]
         new_file_path = posixpath.join(parent_dir, new_file_name)
