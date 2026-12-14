@@ -1,5 +1,6 @@
 # encoding: utf-8
 import os
+from unittest.mock import patch
 
 from django.urls import reverse
 from django.test import TestCase
@@ -36,6 +37,18 @@ class ViewSharedFileTest(TestCase, Fixtures):
         self.assertEqual(200, resp.status_code)
         self.assertTemplateUsed(resp, 'shared_file_view_react.html')
         self.assertContains(resp, os.path.basename(self.file))
+
+    def test_edit_link_follows_current_creator_permission(self):
+        self.fs.permission = FileShare.PERM_EDIT_ONLY
+        self.fs.save()
+        url = reverse('view_shared_file', args=[self.fs.token])
+        with patch('seahub.views.file.seafile_api.check_permission_by_path', return_value='rw') as permission:
+            self.assertTrue(self.client.get(url).context['permissions']['can_edit'])
+            permission.return_value = 'r'
+            response = self.client.get(url)
+            self.assertTemplateUsed(response, 'shared_file_view_react.html')
+            self.assertFalse(response.context['permissions']['can_edit'])
+            self.assertFalse(response.context['permissions']['can_download'])
 
     def test_can_download(self):
         dl_url = reverse('view_shared_file', args=[self.fs.token]) + '?dl=1'

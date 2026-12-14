@@ -57,7 +57,7 @@ class AdminLogo(APIView):
         try:
             # save logo file to custom dir
             custom_logo_file = os.path.join(SEAHUB_DATA_ROOT, CUSTOM_LOGO_PATH)
-            image = Image.open(logo_file)
+            image = Image.open(logo_file, formats=['JPEG', 'PNG', 'GIF', 'ICO', 'BMP', 'TIFF', 'WEBP', 'HEIF'])
             # The format of log is png by default. If the mode of original image not one of of 
             # '1'： Grayscale mode, where each pixel has an 8-bit sample
             # 'L': as '1'

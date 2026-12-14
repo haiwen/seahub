@@ -19,12 +19,12 @@ def get_share_upload_access(request, share, file_path):
     }
 
 
-def can_upload_document_asset(payload, uuid_map, get_document_uuid):
+def can_write_document(payload, uuid_map, get_document_uuid):
     """Recheck current authority instead of trusting a stale JWT's rw claim."""
     from seaserv import seafile_api
     from seahub.settings import SHARE_LINK_LOGIN_REQUIRED
     from seahub.share.models import FileShare, get_share_link_password_version, check_share_link_access_by_scope
-    from seahub.utils.repo import parse_repo_perm
+    from seahub.utils.repo import can_share_repo_edit, parse_repo_perm
     from django.utils.crypto import salted_hmac, constant_time_compare
 
     if payload.get('permission') != 'rw':
@@ -74,6 +74,9 @@ def can_upload_document_asset(payload, uuid_map, get_document_uuid):
         return False
     repo = seafile_api.get_repo(share.repo_id)
     if not repo or not seafile_api.get_file_id_by_path(share.repo_id, shared_path):
+        return False
+    permission = seafile_api.check_permission_by_path(share.repo_id, posixpath.dirname(shared_path), share.username)
+    if not can_share_repo_edit(permission):
         return False
     return get_document_uuid(repo, shared_path) == payload.get('file_uuid')
 

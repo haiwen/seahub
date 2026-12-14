@@ -60,6 +60,7 @@ from seahub.group.views import remove_group_common, \
     rename_group_with_new_name, is_group_staff
 from seahub.group.utils import BadGroupNameError, ConflictGroupNameError, \
     validate_group_name, is_group_member, group_id_to_name, is_group_admin
+from seahub.thumbnail.sizes import parse_thumbnail_size
 from seahub.thumbnail.utils import generate_thumbnail, generate_thumbnail_key
 from seahub.notifications.models import UserNotification
 from seahub.options.models import UserOptions
@@ -4606,6 +4607,9 @@ class Groups(APIView):
             res = {"groups": group_json, "replynum": replynum}
             return Response(res)
         else:
+            size, err_msg = parse_thumbnail_size(size)
+            if err_msg:
+                return api_error(status.HTTP_400_BAD_REQUEST, err_msg)
             groups_json = []
             joined_groups = ccnet_api.get_groups(request.user.username)
 
@@ -4619,7 +4623,7 @@ class Groups(APIView):
                     "name": g.group_name,
                     "creator": g.creator_name,
                     "ctime": g.timestamp,
-                    "avatar": grp_avatar(g.id, int(size)),
+                    "avatar": grp_avatar(g.id, size),
                 }
                 groups_json.append(group)
                 limit = limit - 1
@@ -5011,7 +5015,10 @@ class UserAvatarView(APIView):
     throttle_classes = (UserRateThrottle, )
 
     def get(self, request, user, size, format=None):
-        url, is_default, date_uploaded = api_avatar_url(user, int(size))
+        size, err_msg = parse_thumbnail_size(size)
+        if err_msg:
+            return api_error(status.HTTP_400_BAD_REQUEST, err_msg)
+        url, is_default, date_uploaded = api_avatar_url(user, size)
         ret = {
             "url": url,
             "is_default": is_default,
@@ -5060,11 +5067,9 @@ class ThumbnailView(APIView):
         if size is None:
             return api_error(status.HTTP_400_BAD_REQUEST, 'Size is missing.')
 
-        try:
-            size = int(size)
-        except ValueError as e:
-            logger.error(e)
-            return api_error(status.HTTP_400_BAD_REQUEST, 'Invalid size.')
+        size, err_msg = parse_thumbnail_size(size)
+        if err_msg:
+            return api_error(status.HTTP_400_BAD_REQUEST, err_msg)
 
         path = request.GET.get('p', None)
         obj_id = get_file_id_by_path(repo_id, path)

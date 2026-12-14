@@ -449,6 +449,7 @@ def import_confluence_to_wiki(params):
     headers = {"Authorization": "Token %s" % token}
     url = urljoin(SEAFEVENTS_SERVER_URL, '/import-confluence-to-wiki')
     resp = requests.post(url, json=params, headers=headers, timeout=30)
+    resp.raise_for_status()
     return json.loads(resp.content)['task_id']
 
 
@@ -458,4 +459,5 @@ def import_wiki_page(params):
     headers = {"Authorization": "Token %s" % token}
     url = urljoin(SEAFEVENTS_SERVER_URL, '/import-wiki-page')
     resp = requests.post(url, json=params, headers=headers, timeout=30)
+    resp.raise_for_status()
     return json.loads(resp.content)['task_id']

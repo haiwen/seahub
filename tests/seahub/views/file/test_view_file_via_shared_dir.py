@@ -1,5 +1,6 @@
 # encoding: utf-8
 import os
+from unittest.mock import patch
 
 from django.urls import reverse
 from django.test import TestCase
@@ -74,6 +75,24 @@ class ViewFileViaSharedDirTest(TestCase, Fixtures):
         self.assertEqual(200, resp.status_code)
         self.assertTemplateUsed(resp, 'shared_file_view_react.html')
         self.assertContains(resp, '3.jpg')
+
+    def test_edit_link_uses_target_files_parent_permission(self):
+        self.create_file(repo_id=self.repo.id, parent_dir=self.folder,
+                         filename='file.txt', username=self.user.username)
+        self.fs.permission = FileShare.PERM_EDIT_DL
+        self.fs.save()
+        url = reverse('view_file_via_shared_dir', args=[self.fs.token])
+        path = os.path.join(self.folder, 'file.txt')
+
+        def check_permission(repo_id, folder, username):
+            return 'r' if folder == os.path.dirname(path) else 'rw'
+
+        with patch('seahub.views.file.seafile_api.check_permission_by_path', side_effect=check_permission) as permission:
+            response = self.client.get(url, {'p': path})
+            permission.assert_any_call(self.repo.id, os.path.dirname(path), self.fs.username)
+        self.assertTemplateUsed(response, 'shared_file_view_react.html')
+        self.assertFalse(response.context['permissions']['can_edit'])
+        self.assertTrue(response.context['permissions']['can_download'])
 
     def test_can_download(self):
         dl_url = reverse('view_file_via_shared_dir', args=[self.fs.token]) + \

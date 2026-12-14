@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { SYSTEM_FOLDERS } from '@/constants';
 import { useMetadataAIOperations } from '@/features/metadata/hooks/metadata-ai-operation';
 import { gettext } from '@/utils/constants';
-import { isImageRotateable } from '@/utils/utils';
+import { isImageRotateable, Utils } from '@/utils/utils';
 import EmbeddedFileDetails from '../../dirent-detail/embedded-file-details';
 
 import '@seafile/react-image-lightbox/style.css';
@@ -13,7 +13,7 @@ import './index.css';
 
 const SIDE_PANEL_EXPANDED_WIDTH = 300;
 
-const ImageDialog = ({ repoID, repoInfo, enableRotate: oldEnableRotate = true, imageItems, imageIndex, setImageIndex, closeImagePopup, moveToPrevImage, moveToNextImage, onDeleteImage, onRotateImage, isCustomPermission }) => {
+const ImageDialog = ({ repoID, repoInfo, enableRotate: oldEnableRotate, imageItems, imageIndex, setImageIndex, closeImagePopup, moveToPrevImage, moveToNextImage, onDeleteImage, onRotateImage, isCustomPermission }) => {
   const [expanded, setExpanded] = useState(false);
 
   const { enableMetadata, canModify, onOCRByImageDialog } = useMetadataAIOperations();
@@ -39,14 +39,27 @@ const ImageDialog = ({ repoID, repoInfo, enableRotate: oldEnableRotate = true, i
   const prevImg = imageItems[(imageIndex + imageItemsLength - 1) % imageItemsLength];
 
   let enableRotate = oldEnableRotate;
+  if (enableRotate === undefined) {
+    const repoPermission = repoInfo && repoInfo.permission;
+    if (repoPermission) {
+      const { isCustomPermission: isRepoCustomPermission, customPermission } = Utils.getUserPermission(repoPermission);
+      if (isRepoCustomPermission && customPermission) {
+        enableRotate = Boolean(customPermission.permission.modify);
+      } else {
+        enableRotate = ['rw', 'admin', 'cloud-edit'].includes(repoPermission);
+      }
+    } else {
+      enableRotate = false;
+    }
+  }
   if (enableRotate === true) {
     const urlParts = mainImg.src.split('?')[0].split('.');
     const suffix = urlParts[urlParts.length - 1];
     if (!isImageRotateable(suffix)) {
       enableRotate = false;
     }
-    // disable rotate when repo is read-only or encrypted
-    else if (repoInfo && (repoInfo.permission === 'r' || repoInfo.encrypted)) {
+    // disable rotate when repo is encrypted
+    else if (repoInfo && repoInfo.encrypted) {
       enableRotate = false;
     }
     // disable rotate when file is locked

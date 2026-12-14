@@ -47,7 +47,7 @@ class PasswordSessionVersionTest(unittest.TestCase):
 
 class DocumentUploadAuthorizationTest(unittest.TestCase):
     def setUp(self):
-        self.share = Mock(token='share', password='password-hash', user_scope='all_users',
+        self.share = Mock(token='share', username='creator', password='password-hash', user_scope='all_users',
                           authed_details='{}', path='/document.sdoc', repo_id='repo')
         self.share.is_dir_share_link.return_value = False
         self.share.get_permissions.return_value = {'can_edit': True}
@@ -58,13 +58,14 @@ class DocumentUploadAuthorizationTest(unittest.TestCase):
         self.api = Mock()
         self.api.get_repo_status.return_value = 0
         self.api.get_file_id_by_path.return_value = 'object'
+        self.api.check_permission_by_path.return_value = 'rw'
 
     def allowed(self, payload=None, login_required=False):
         with patch('seaserv.seafile_api', self.api), \
                 patch.object(models, 'FileShare') as shares, \
                 patch('seahub.settings.SHARE_LINK_LOGIN_REQUIRED', login_required):
             shares.objects.get_valid_file_link_by_token.return_value = self.share
-            return assets.can_upload_document_asset(
+            return assets.can_write_document(
                 payload or self.payload, self.uuid_map, lambda repo, path: 'doc')
 
     def test_valid_share_upload(self):
@@ -77,6 +78,21 @@ class DocumentUploadAuthorizationTest(unittest.TestCase):
     def test_downgraded_share(self):
         self.share.get_permissions.return_value = {'can_edit': False}
         self.assertFalse(self.allowed())
+
+    def test_creator_loses_write_permission_after_token_issued(self):
+        self.assertTrue(self.allowed())
+        self.api.check_permission_by_path.return_value = 'r'
+        self.assertFalse(self.allowed())
+        self.api.check_permission_by_path.assert_called_with('repo', '/', 'creator')
+
+    def test_custom_creator_permission_requires_modify(self):
+        self.api.check_permission_by_path.return_value = 'custom-123'
+        with patch.object(models.CustomSharePermissions.objects, 'get') as get_custom_permission:
+            rights = {'download_external_link': True, 'modify': False}
+            get_custom_permission.return_value.to_dict.return_value = {'permission': rights}
+            self.assertFalse(self.allowed())
+            rights['modify'] = True
+            self.assertTrue(self.allowed())
 
     def test_changed_password(self):
         self.share.password = 'changed-password'

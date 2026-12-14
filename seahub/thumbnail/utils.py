@@ -27,6 +27,7 @@ from seahub.utils.file_types import VIDEO, PDF, SVG, SEADOC, EPUB
 from seahub.settings import THUMBNAIL_IMAGE_SIZE_LIMIT, \
     THUMBNAIL_EXTENSION, THUMBNAIL_ROOT, THUMBNAIL_IMAGE_ORIGINAL_SIZE_LIMIT,\
     ENABLE_VIDEO_THUMBNAIL, THUMBNAIL_VIDEO_FRAME_TIME, SERVICE_URL
+from seahub.thumbnail.sizes import parse_thumbnail_size
 try:
     from pillow_heif import register_heif_opener
     register_heif_opener()
@@ -223,15 +224,10 @@ def generate_thumbnail(request, repo_id, size, path):
     1. if repo exist: should exist;
     2. if repo is encrypted: not encrypted;
     """
-    try:
-        size = int(size)
-    except ValueError as e:
-        logger.error(e)
+    size, err_msg = parse_thumbnail_size(size)
+    if err_msg:
+        logger.warning(err_msg)
         return (False, 400)
-
-    thumbnail_dir = os.path.join(THUMBNAIL_ROOT, str(size))
-    if not os.path.exists(thumbnail_dir):
-        os.makedirs(thumbnail_dir)
 
     filetype, fileext = get_file_type_and_ext(os.path.basename(path))
 
@@ -242,14 +238,14 @@ def generate_thumbnail(request, repo_id, size, path):
     if not file_id:
         return (False, 400)
 
+    thumbnail_dir = os.path.join(THUMBNAIL_ROOT, str(size))
     # Use MD5 of repo_id + path as thumbnail filename
     thumbnail_key = generate_thumbnail_key(repo_id, path)
     thumbnail_file = os.path.join(thumbnail_dir, thumbnail_key)
-    
+
     file_obj = seafile_api.get_dirent_by_path(repo_id, path)
     source_mtime = file_obj.mtime if file_obj else 0
 
-    
     if os.path.exists(thumbnail_file):
         thumbnail_mtime = os.path.getmtime(thumbnail_file)
         if thumbnail_mtime >= source_mtime:
@@ -259,22 +255,31 @@ def generate_thumbnail(request, repo_id, size, path):
         except OSError:
             pass
     repo = get_repo(repo_id)
+    if not repo:
+        return (False, 400)
     file_size = get_file_size(repo.store_id, repo.version, file_id)
 
     if filetype == PDF:
         # pdf thumbnails
+        os.makedirs(thumbnail_dir, exist_ok=True)
         return create_pdf_thumbnails(repo, file_id, path, size,
                                      thumbnail_file, file_size)
 
     if filetype == EPUB:
         if file_size > EPUB_ARCHIVE_SIZE_LIMIT:
             return (False, 400)
+        os.makedirs(thumbnail_dir, exist_ok=True)
         return create_epub_thumbnail(repo, file_id, path, size, thumbnail_file)
 
 
     # image thumbnails
     if file_size > THUMBNAIL_IMAGE_SIZE_LIMIT * 1024**2:
         return (False, 400)
+
+    if filetype == SEADOC:
+        return (False, 400)
+
+    os.makedirs(thumbnail_dir, exist_ok=True)
 
     if fileext.lower() in ('psd', 'psb'):
         return create_psd_thumbnails(repo, file_id, path, size,
@@ -283,9 +288,6 @@ def generate_thumbnail(request, repo_id, size, path):
     if filetype == SVG:
         return create_svg_thumbnails(repo, file_id, path, size, thumbnail_file, file_size)
     
-    if filetype == SEADOC:
-        return (False, 400)
-
     token = seafile_api.get_fileserver_access_token(repo_id,
             file_id, 'view', '', use_onetime=True)
 
@@ -482,9 +484,16 @@ def create_video_thumbnails(repo, file_id, path, size, thumbnail_file, file_size
         return (False, 500)
     
     
+def _skip_svg_resource(_url, resource_type):
+    # Never decode embedded images or load external resources for thumbnails.
+    if resource_type == 'image/svg+xml':
+        return b'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
+    return b''
+
+
 def create_svg_thumbnails(repo, file_id, path, size, thumbnail_file, file_size):
     try:
-        import cairosvg
+        from cairosvg.surface import PNGSurface
     except ImportError:
         logger.error("Could not find cairosvg installed. "
                      "Please install by 'pip install cairosvg' (requires system cairo library)")
@@ -498,15 +507,13 @@ def create_svg_thumbnails(repo, file_id, path, size, thumbnail_file, file_size):
         return (False, 500)
 
     inner_path = gen_inner_file_get_url(token, os.path.basename(path))
-    tmp_png_path = os.path.join(tempfile.gettempdir(), f"{file_id}.png")
-
     try:
-        svg_file = urllib.request.urlopen(inner_path)
-        svg_file_content = svg_file.read()
+        with urllib.request.urlopen(inner_path) as svg_file:
+            svg_file_content = svg_file.read()
         t1 = timeit.default_timer()
-        cairosvg.svg2png(
+        png_content = PNGSurface.convert(
             bytestring=svg_file_content,
-            write_to=tmp_png_path,
+            url_fetcher=_skip_svg_resource,
             dpi=200,
             output_width=1024,
             output_height=1024
@@ -515,13 +522,10 @@ def create_svg_thumbnails(repo, file_id, path, size, thumbnail_file, file_size):
         t2 = timeit.default_timer()
         logger.debug(f"Convert SVG [{path}] to PNG takes: {t2 - t1:.2f}s")
 
-        ret = _create_thumbnail_common(tmp_png_path, thumbnail_file, size)
-        os.unlink(tmp_png_path)
-        return ret
+        return _create_thumbnail_common(BytesIO(png_content), thumbnail_file, size)
 
     except Exception as e:
         logger.error(f"Failed to generate SVG thumbnail for {path}: {str(e)}")
-        os.unlink(tmp_png_path)
         return (False, 500)
     
 
