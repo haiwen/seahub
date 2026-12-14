@@ -55,51 +55,51 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  border-radius: 3px;
+  border-radius: 4px;
   box-shadow: var(--bs-box-shadow-none, rgba(67, 90, 111, 0.3) 0px 0px 1px, rgba(67, 90, 111, 0.47) 0px 8px 10px -4px);
   padding: 10px 16px;
   background: var(--bs-popover-bg);
 }
 
 .seahub-toast-alert-container.success {
-  border-left: 3px solid rgb(71, 184, 129);
-  color: rgb(71, 184, 129);
+  border-left: 3px solid #00A66E;
+  color: #00A66E;
 }
 
-.seahub-toast-alert-container.success .seafile-multicolor-icon {
-  color: rgb(71, 184, 129);
+.seahub-toast-alert-container.success .toast-alert-icon .seafile-multicolor-icon {
+  color: #00A66E;
 }
 
 .seahub-toast-alert-container.warning {
-  border-left: 3px solid rgb(217, 130, 43);
-  color: rgb(217, 130, 43);
+  border-left: 3px solid #E49300;
+  color: #E49300;
 }
 
-.seahub-toast-alert-container.warning .seafile-multicolor-icon {
-  color: rgb(217, 130, 43);
+.seahub-toast-alert-container.warning .toast-alert-icon .seafile-multicolor-icon {
+  color: #E49300;
 }
 
 .seahub-toast-alert-container.none {
-  border-left: 3px solid rgb(16, 112, 202);
-  color: rgb(16, 112, 202);
+  border-left: 3px solid #3E84F7;
+  color: #3E84F7;
 }
 
-.seahub-toast-alert-container.none .seafile-multicolor-icon {
-  color: rgb(16, 112, 202);
+.seahub-toast-alert-container.none .toast-alert-icon .seafile-multicolor-icon {
+  color: #3E84F7;
 }
 
 .seahub-toast-alert-container.danger {
-  border-left: 3px solid rgb(236, 76, 71);
-  color: rgb(236, 76, 71);
+  border-left: 3px solid #F42020;
+  color: #F42020;
 }
 
-.seahub-toast-alert-container.danger .seafile-multicolor-icon {
-  color: rgb(236, 76, 71);
+.seahub-toast-alert-container.danger .toast-alert-icon .seafile-multicolor-icon {
+  color: #F42020;
 }
 
 .seahub-toast-alert-container.notify-in-progress {
-  border-left: 3px solid rgb(16, 112, 202);
-  color: rgb(16, 112, 202);
+  border-left: 3px solid #3E84F7;
+  color: #3E84F7;
 }
 
 .seahub-toast-alert-container.notify-in-progress .loading-icon {
@@ -110,16 +110,32 @@
 }
 
 .seahub-toast-alert-container .toast-alert-icon {
+  flex-shrink: 0;
   margin-right: 10px;
   width: 20px;
   height: 20px;
   line-height: 20px;
 }
 
+.seahub-toast-alert-container .toast-text-container {
+  min-width: 0;
+  word-break: break-word;
+}
+
 .seahub-toast-alert-container .toast-text-title {
   margin: 0;
   font-weight: 600;
   font-size: 14px;
+  color: var(--bs-body-color);
+}
+
+.seahub-toast-alert-container .toast-text-title .action-link {
+  color: var(--bs-body-secondary-color);
+  font-weight: 400;
+  margin-left: 12px;
+}
+
+.seahub-toast-alert-container .toast-text-title .action-link:hover {
   color: var(--bs-body-color);
 }
 
@@ -130,18 +146,20 @@
 }
 
 .seahub-toast-alert-container .toast-close {
-  text-align: center;
+  flex-shrink: 0;
   cursor: pointer;
-  height: 24px;
-  width: 24px;
-  margin-left: 15px;
-  line-height: 22px;
-  font-weight: 700;
-  font-size: 20px;
+  height: 16px;
+  width: 16px;
+  margin-left: 24px;
   color: var(--bs-icon-color);
-  opacity: 0.5;
+}
+
+.seahub-toast-alert-container .toast-close .seafile-multicolor-icon {
+  width: 16px;
+  height: 16px;
+  color: inherit;
 }
 
 .seahub-toast-alert-container .toast-close:hover {
-  opacity: 1;
+  color: var(--bs-body-color);
 }

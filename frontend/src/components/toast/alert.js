@@ -19,7 +19,7 @@ class Alert extends React.PureComponent {
       case 'warning':
         return 'exclamation-triangle';
       case 'none':
-        return 'exclamation-circle';
+        return 'info-filled';
       case 'danger':
         return 'exclamation-circle';
       case 'notify-in-progress':
@@ -44,8 +44,8 @@ class Alert extends React.PureComponent {
           {children && <p className="toast-text-child">{children}</p>}
         </div>
         {isRemovable && (
-          <div onClick={onRemove} className="toast-close">
-            <span>&times;</span>
+          <div onClick={onRemove} className="toast-close d-flex align-items-center justify-content-center">
+            <Icon symbol="close" />
           </div>
         )}
       </div>
