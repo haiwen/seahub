@@ -270,101 +270,109 @@ class AdminGroup(APIView):
                 return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
         new_name = request.data.get('name', '')
+        target_group_id = request.data.get('target_group_id')
+        is_department = is_pro_version() and group.parent_group_id != 0
+
+        # Validate rename input before mutating state.
         if new_name:
-            if is_pro_version() and group.parent_group_id != 0:
+            if is_department:
                 new_name = new_name.strip()
                 if not new_name or not validate_group_name(new_name):
                     error_msg = _('Name can only contain letters, numbers, spaces, hyphen, dot, single quote, brackets or underscore.')
                     return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
-                try:
-                    group_org_id = ccnet_api.get_org_id_by_group(group_id)
-                    if check_department_name_conflict(new_name, group.parent_group_id,
-                                                      org_id=group_org_id,
-                                                      exclude_group_id=group_id):
-                        error_msg = _('There is already a department with that name at the same level.')
-                        return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
-                    ccnet_api.set_group_name(group_id, new_name)
-                    set_group_name_cache(group_id, new_name)
-                    group.group_name = new_name
-                except Exception as e:
-                    logger.error(e)
-                    error_msg = 'Internal Server Error'
-                    return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
             else:
                 if not validate_group_name(new_name):
                     error_msg = _('Name can only contain letters, numbers, spaces, hyphen, dot, single quote, brackets or underscore.')
                     return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-                if check_group_name_conflict(request, new_name):
-                    error_msg = _('There is already a group with that name.')
-                    return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+        # Validate move input before mutating state.
+        need_move = False
+        ccnet_db = None
+        if target_group_id:
+            try:
+                target_group_id = int(target_group_id)
+            except (TypeError, ValueError):
+                error_msg = 'target_group_id invalid.'
+                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+            if group.creator_name != 'system admin':
+                error_msg = 'Group %s is not a department' % group_id
+                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+            target_group = ccnet_api.get_group(target_group_id)
+            if not target_group:
+                error_msg = 'Target group %d not found.' % target_group_id
+                return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+            if target_group.creator_name != 'system admin':
+                error_msg = 'Group %s is not a department' % target_group_id
+                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+            if group.parent_group_id != target_group_id and group_id != target_group_id:
+                is_org = ccnet_api.is_org_group(group_id) or ccnet_api.is_org_group(target_group_id)
+                if is_org:
+                    error_msg = 'Permission denied.'
+                    return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
                 try:
-                    ccnet_api.set_group_name(group_id, new_name)
-                    set_group_name_cache(group_id, new_name)
-                    group.group_name = new_name
+                    ccnet_db = CcnetDB()
+                    sub_groups = ccnet_db.get_all_sub_groups(group_id)
                 except Exception as e:
                     logger.error(e)
                     error_msg = 'Internal Server Error'
                     return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
-        # move a group to another group
-        target_group_id = request.data.get('target_group_id')
-        if target_group_id:
-            try:
-                target_group_id = int(target_group_id)
-            except ValueError:
-                error_msg = 'target_group_id invalid.'
-                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-            
-            if group.creator_name != 'system admin':
-                error_msg = 'Group %s is not a department' % group_id
-                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-            
-            target_group = ccnet_api.get_group(target_group_id)
-            if not target_group:
-                error_msg = 'Target group %d not found.' % target_group_id
-                return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-            
-            if target_group.creator_name != 'system admin':
-                error_msg = 'Group %s is not a department' % target_group_id
-                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
-            if group.parent_group_id == target_group_id or group_id == target_group_id:
-                return Response({'success': True})
-
-            is_org = ccnet_api.is_org_group(group_id) or ccnet_api.is_org_group(target_group_id)
-            if is_org:
-                error_msg = 'Permission denied.'
-                return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-            
-            try:
-                ccnet_db = CcnetDB()
-                sub_groups = ccnet_db.get_all_sub_groups(group_id)
-            except Exception as e:
-                logger.error(e)
-                error_msg = 'Internal Server Error'
-                return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
-            
-            if target_group_id in sub_groups:
-                error_msg = 'Cannot move to its own sub department.'
-                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
-            try:
-                if check_department_name_conflict(group.group_name, target_group_id,
-                                                  exclude_group_id=group_id):
-                    error_msg = _('There is already a department with that name at the same level.')
+                if target_group_id in sub_groups:
+                    error_msg = 'Cannot move to its own sub department.'
                     return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-                ccnet_db.move_department(group_id, target_group_id)
-                return Response({'success': True})
+                need_move = True
+
+        # Check name conflict against the final target parent before writing.
+        if new_name or need_move:
+            if is_department:
+                final_name = new_name or group.group_name
+                final_parent_id = target_group_id if need_move else group.parent_group_id
+                try:
+                    group_org_id = ccnet_api.get_org_id_by_group(group_id)
+                    if check_department_name_conflict(final_name, final_parent_id,
+                                                      org_id=group_org_id,
+                                                      exclude_group_id=group_id):
+                        error_msg = _('There is already a department with that name at the same level.')
+                        return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+                except Exception as e:
+                    logger.error(e)
+                    error_msg = 'Internal Server Error'
+                    return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
+            elif new_name:
+                if check_group_name_conflict(request, new_name):
+                    error_msg = _('There is already a group with that name.')
+                    return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+            old_name = group.group_name
+            renamed = False
+            try:
+                if new_name:
+                    ccnet_api.set_group_name(group_id, new_name)
+                    renamed = True
+                if need_move:
+                    ccnet_db.move_department(group_id, target_group_id)
             except Exception as e:
+                if renamed:
+                    try:
+                        ccnet_api.set_group_name(group_id, old_name)
+                    except Exception as rollback_err:
+                        logger.error(rollback_err)
                 logger.error(e)
                 error_msg = 'Internal Server Error'
                 return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
-            
+
+            if renamed:
+                set_group_name_cache(group_id, new_name)
+
+        if target_group_id:
+            return Response({'success': True})
+
         group_info = get_group_info(group_id)
         return Response(group_info)
 
