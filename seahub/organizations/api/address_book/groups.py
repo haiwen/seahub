@@ -1,5 +1,6 @@
 import logging
 
+from django.utils.translation import gettext as _
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -21,7 +22,7 @@ from seahub.organizations.api.utils import check_org_admin
 from seahub.utils import is_pro_version
 from seahub.base.templatetags.seahub_tags import email2nickname
 from seahub.utils.timeutils import timestamp_to_isoformat_timestr
-from seahub.group.utils import validate_group_name, set_group_name_cache
+from seahub.group.utils import validate_group_name, check_department_name_conflict, set_group_name_cache
 
 
 logger = logging.getLogger(__name__)
@@ -116,6 +117,17 @@ class AdminAddressBookGroup(APIView):
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
         try:
+            group = ccnet_api.get_group(group_id)
+            if not group:
+                error_msg = 'Group %s not found.' % group_id
+                return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+            if check_department_name_conflict(new_group_name, group.parent_group_id,
+                                              org_id=org_id,
+                                              exclude_group_id=group_id):
+                error_msg = _('There is already a department with that name at the same level.')
+                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
             ccnet_api.set_group_name(group_id, new_group_name)
         except Exception as e:
             logger.error(e)

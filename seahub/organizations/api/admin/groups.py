@@ -1,6 +1,7 @@
 # Copyright (c) 2012-2016 Seafile Ltd.
 import logging
 
+from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -16,6 +17,7 @@ from seahub.api2.endpoints.admin.groups import AdminGroup as SysAdminGroup
 from seahub.avatar.settings import GROUP_AVATAR_DEFAULT_SIZE
 from seahub.avatar.templatetags.group_avatar_tags import api_grp_avatar_url, get_default_group_avatar_url
 from seahub.base.templatetags.seahub_tags import email2nickname, email2contact_email
+from seahub.group.utils import check_department_name_conflict
 from seahub.utils.ccnet_db import CcnetDB
 from seahub.utils.timeutils import timestamp_to_isoformat_timestr
 from seahub.admin_log.signals import admin_operation
@@ -261,11 +263,21 @@ class OrgAdminGroupToDeptView(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
         
         group = ccnet_api.get_group(group_id)
+        if not group:
+            error_msg = 'Group %s not found.' % group_id
+            return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
         if group.creator_name == 'system admin':
             error_msg = 'Group %s is already a department' % group_id
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-        
+
         try:
+            if check_department_name_conflict(group.group_name, -1,
+                                              org_id=org_id,
+                                              exclude_group_id=group_id):
+                error_msg = _('There is already a department with that name at the same level.')
+                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
             # group to department
             ccnet_db = CcnetDB()
             ccnet_db.change_groups_into_departments(group_id)
@@ -349,6 +361,12 @@ class OrgAdminMoveDepartment(APIView):
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
         try:
+            if check_department_name_conflict(group.group_name, target_group_id,
+                                              org_id=org_id,
+                                              exclude_group_id=group_id):
+                error_msg = _('There is already a department with that name at the same level.')
+                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
             ccnet_db.move_department(group_id, target_group_id)
         except Exception as e:
             logger.error(e)

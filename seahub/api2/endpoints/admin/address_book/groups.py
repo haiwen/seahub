@@ -17,7 +17,7 @@ from seahub.base.templatetags.seahub_tags import email2nickname, \
         email2contact_email
 from seahub.utils import is_org_context
 from seahub.utils.timeutils import timestamp_to_isoformat_timestr
-from seahub.group.utils import validate_group_name, check_group_name_conflict
+from seahub.group.utils import validate_group_name, check_department_name_conflict
 from seahub.admin_log.signals import admin_operation
 from seahub.admin_log.models import GROUP_DELETE
 from seahub.api2.utils import to_python_boolean, api_error
@@ -82,30 +82,44 @@ class AdminAddressBookGroups(APIView):
             error_msg = _('Name can only contain letters, numbers, spaces, hyphen, dot, single quote, brackets or underscore.')
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-        # Check whether group name is duplicated.
-        if check_group_name_conflict(request, group_name):
-            error_msg = _('There is already a group with that name.')
-            return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
         # Group owner is 'system admin'
         group_owner = request.data.get('group_owner', 'system admin')
 
         try:
             parent_group = int(request.data.get('parent_group', -1))
-        except ValueError:
+        except (TypeError, ValueError):
             error_msg = 'parent_group invalid'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-        if parent_group < 0 and parent_group != -1:
+        if parent_group <= 0 and parent_group != -1:
             error_msg = 'parent_group invalid'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-        # TODO: check parent group exists
+        org_id = request.user.org.org_id if is_org_context(request) else None
 
         try:
-            if is_org_context(request):
+            if parent_group > 0:
+                parent_group_obj = ccnet_api.get_group(parent_group)
+                if not parent_group_obj or parent_group_obj.parent_group_id == 0:
+                    error_msg = 'Parent department %d not found.' % parent_group
+                    return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+                parent_org_id = ccnet_api.get_org_id_by_group(parent_group)
+                if org_id is not None:
+                    if parent_org_id != org_id:
+                        error_msg = 'Parent department %d not found.' % parent_group
+                        return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+                elif parent_org_id > 0:
+                    error_msg = 'Parent department %d not found.' % parent_group
+                    return api_error(status.HTTP_404_NOT_FOUND, error_msg)
+
+            # Check whether department name is duplicated at the same level.
+            if check_department_name_conflict(group_name, parent_group, org_id=org_id):
+                error_msg = _('There is already a department with that name at the same level.')
+                return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+            if org_id is not None:
                 # request called by org admin
-                org_id = request.user.org.org_id
                 group_id = ccnet_api.create_org_group(
                     org_id, group_name, group_owner,
                     parent_group_id=parent_group)
