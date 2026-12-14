@@ -349,25 +349,18 @@ class AdminGroup(APIView):
                     error_msg = _('There is already a group with that name.')
                     return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-            old_name = group.group_name
-            renamed = False
             try:
-                if new_name:
-                    ccnet_api.set_group_name(group_id, new_name)
-                    renamed = True
                 if need_move:
-                    ccnet_db.move_department(group_id, target_group_id)
+                    ccnet_db.move_department(group_id, target_group_id,
+                                             new_name=new_name or None)
+                elif new_name:
+                    ccnet_api.set_group_name(group_id, new_name)
             except Exception as e:
-                if renamed:
-                    try:
-                        ccnet_api.set_group_name(group_id, old_name)
-                    except Exception as rollback_err:
-                        logger.error(rollback_err)
                 logger.error(e)
                 error_msg = 'Internal Server Error'
                 return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
-            if renamed:
+            if new_name:
                 set_group_name_cache(group_id, new_name)
 
         if target_group_id:
