@@ -1,9 +1,12 @@
 import json
+from unittest import skipUnless
 
+from django.conf import settings
+from django.test import TransactionTestCase
 from django.urls import reverse
 from seaserv import ccnet_api
 
-from seahub.test_utils import BaseTestCase
+from seahub.test_utils import BaseTestCase, Fixtures
 from seahub.utils import is_pro_version
 from tests.common.utils import randstring
 
@@ -192,97 +195,8 @@ class GroupsTest(BaseTestCase):
         finally:
             self.remove_group(normal_group_id)
 
-    def test_rename_move_and_group_to_department_same_level_conflict(self):
-        if not is_pro_version():
-            return
-
-        parent_a_name = 'dept_a_' + randstring(6)
-        parent_a_id = ccnet_api.create_group(parent_a_name, 'system admin',
-                                             parent_group_id=-1)
-        parent_b_id = ccnet_api.create_group('dept_b_' + randstring(6), 'system admin',
-                                             parent_group_id=-1)
-        office_name = 'office_' + randstring(6)
-        other_name = 'other_' + randstring(6)
-        child_a_id = ccnet_api.create_group(office_name, 'system admin',
-                                            parent_group_id=parent_a_id)
-        child_a2_id = ccnet_api.create_group(other_name, 'system admin',
-                                             parent_group_id=parent_a_id)
-        child_b_id = ccnet_api.create_group('temp_' + randstring(6), 'system admin',
-                                            parent_group_id=parent_b_id)
-        normal_dup_id = ccnet_api.create_group(parent_a_name, self.admin_name)
-        try:
-            # Renaming to an existing sibling name under the same parent is rejected.
-            url_a2 = reverse('api-v2.1-admin-group', args=[child_a2_id])
-            resp = self.client.put(url_a2, json.dumps({'name': office_name}),
-                                   content_type='application/json')
-            self.assertEqual(400, resp.status_code)
-
-            # Renaming to own current name succeeds.
-            resp = self.client.put(url_a2, json.dumps({'name': other_name}),
-                                   content_type='application/json')
-            self.assertEqual(200, resp.status_code)
-
-            # Renaming to a name used under a different parent succeeds.
-            url_b = reverse('api-v2.1-admin-group', args=[child_b_id])
-            resp = self.client.put(url_b, json.dumps({'name': office_name}),
-                                   content_type='application/json')
-            self.assertEqual(200, resp.status_code)
-
-            # Moving child_b into parent_a is rejected because parent_a already has office_name.
-            resp = self.client.put(url_b, json.dumps({'target_group_id': parent_a_id}),
-                                   content_type='application/json')
-            self.assertEqual(400, resp.status_code)
-
-            # Same request with both name and target_group_id checks target using the new name.
-            child_b2_id = ccnet_api.create_group('admin_' + randstring(6), 'system admin',
-                                                 parent_group_id=parent_b_id)
-            try:
-                url_b2 = reverse('api-v2.1-admin-group', args=[child_b2_id])
-                resp = self.client.put(
-                    url_b2,
-                    json.dumps({'name': office_name, 'target_group_id': parent_a_id}),
-                    content_type='application/json'
-                )
-                self.assertEqual(400, resp.status_code)
-                self.assertEqual(parent_b_id, ccnet_api.get_group(child_b2_id).parent_group_id)
-
-                # Explicit null name with quota does not raise AttributeError.
-                resp = self.client.put(
-                    url_b2,
-                    json.dumps({'name': None, 'quota': 1024}),
-                    content_type='application/json'
-                )
-                self.assertEqual(200, resp.status_code)
-            finally:
-                self.remove_group(child_b2_id)
-
-            # System admin cannot move a non-org department into an org department.
-            org_dept_id = ccnet_api.create_org_group(
-                self.org.org_id, 'org_target_' + randstring(6), 'system admin',
-                parent_group_id=-1
-            )
-            try:
-                resp = self.client.put(
-                    url_a2,
-                    json.dumps({'target_group_id': org_dept_id}),
-                    content_type='application/json'
-                )
-                self.assertEqual(403, resp.status_code)
-            finally:
-                ccnet_api.remove_org_group(self.org.org_id, org_dept_id)
-
-            # Converting a normal group with same name as an existing top department is rejected.
-            to_dept_url = reverse('api-v2.1-admin-group-to-department', args=[normal_dup_id])
-            resp = self.client.post(to_dept_url)
-            self.assertEqual(400, resp.status_code)
-        finally:
-            self.remove_group(normal_dup_id)
-            self.remove_group(child_b_id)
-            self.remove_group(child_a2_id)
-            self.remove_group(child_a_id)
-            self.remove_group(parent_a_id)
-            self.remove_group(parent_b_id)
-
+    @skipUnless(getattr(settings, 'CLOUD_MODE', False) and getattr(settings, 'MULTI_TENANCY', False),
+                'Requires multi-tenancy')
     def test_org_department_same_level_conflict(self):
         if not is_pro_version():
             return
@@ -354,3 +268,128 @@ class GroupsTest(BaseTestCase):
         finally:
             for gid in reversed(created_ids):
                 ccnet_api.remove_org_group(org_id, gid)
+
+
+class DepartmentRenameMoveTest(TransactionTestCase, Fixtures):
+
+    def setUp(self):
+        self.admin_name = self.admin.username
+        self.client.post(
+            reverse('auth_login'),
+            {'login': self.admin.username, 'password': self.user_password}
+        )
+
+    def test_rename_move_and_group_to_department_same_level_conflict(self):
+        if not is_pro_version():
+            return
+
+        parent_a_name = 'dept_a_' + randstring(6)
+        parent_a_id = ccnet_api.create_group(parent_a_name, 'system admin',
+                                             parent_group_id=-1)
+        parent_b_id = ccnet_api.create_group('dept_b_' + randstring(6), 'system admin',
+                                             parent_group_id=-1)
+        office_name = 'office_' + randstring(6)
+        other_name = 'other_' + randstring(6)
+        child_a_id = ccnet_api.create_group(office_name, 'system admin',
+                                            parent_group_id=parent_a_id)
+        child_a2_id = ccnet_api.create_group(other_name, 'system admin',
+                                             parent_group_id=parent_a_id)
+        child_b_id = ccnet_api.create_group('temp_' + randstring(6), 'system admin',
+                                            parent_group_id=parent_b_id)
+        normal_dup_id = ccnet_api.create_group(parent_a_name, self.admin_name)
+        try:
+            # Renaming to an existing sibling name under the same parent is rejected.
+            url_a2 = reverse('api-v2.1-admin-group', args=[child_a2_id])
+            resp = self.client.put(url_a2, json.dumps({'name': office_name}),
+                                   content_type='application/json')
+            self.assertEqual(400, resp.status_code)
+
+            # Renaming to own current name succeeds.
+            resp = self.client.put(url_a2, json.dumps({'name': other_name}),
+                                   content_type='application/json')
+            self.assertEqual(200, resp.status_code)
+
+            # Renaming to a name used under a different parent succeeds.
+            url_b = reverse('api-v2.1-admin-group', args=[child_b_id])
+            resp = self.client.put(url_b, json.dumps({'name': office_name}),
+                                   content_type='application/json')
+            self.assertEqual(200, resp.status_code)
+
+            # Moving child_b into parent_a is rejected because parent_a already has office_name.
+            resp = self.client.put(url_b, json.dumps({'target_group_id': parent_a_id}),
+                                   content_type='application/json')
+            self.assertEqual(400, resp.status_code)
+
+            # Combined rename + move:
+            # 1) Target parent has office_name while source parent does not -> 400 and neither name nor parent changes.
+            parent_c_id = ccnet_api.create_group('dept_c_' + randstring(6), 'system admin',
+                                                 parent_group_id=-1)
+            orig_c_name = 'admin_' + randstring(6)
+            child_c_id = ccnet_api.create_group(orig_c_name, 'system admin',
+                                                parent_group_id=parent_c_id)
+            # 2) Source parent has office_name while target parent does not -> 200 and both name and parent update.
+            child_b2_id = ccnet_api.create_group('temp2_' + randstring(6), 'system admin',
+                                                 parent_group_id=parent_b_id)
+            try:
+                url_c = reverse('api-v2.1-admin-group', args=[child_c_id])
+                resp = self.client.put(
+                    url_c,
+                    json.dumps({'name': office_name, 'target_group_id': parent_a_id}),
+                    content_type='application/json'
+                )
+                self.assertEqual(400, resp.status_code)
+                self.assertEqual('There is already a department with that name at the same level.',
+                                 json.loads(resp.content)['error_msg'])
+                unchanged_c = ccnet_api.get_group(child_c_id)
+                self.assertEqual(orig_c_name, unchanged_c.group_name)
+                self.assertEqual(parent_c_id, unchanged_c.parent_group_id)
+
+                url_b2 = reverse('api-v2.1-admin-group', args=[child_b2_id])
+                resp = self.client.put(
+                    url_b2,
+                    json.dumps({'name': office_name, 'target_group_id': parent_c_id}),
+                    content_type='application/json'
+                )
+                self.assertEqual(200, resp.status_code)
+                moved_b2 = ccnet_api.get_group(child_b2_id)
+                self.assertEqual(office_name, moved_b2.group_name)
+                self.assertEqual(parent_c_id, moved_b2.parent_group_id)
+
+                # Explicit null name with quota does not raise AttributeError.
+                resp = self.client.put(
+                    url_c,
+                    json.dumps({'name': None, 'quota': 1024}),
+                    content_type='application/json'
+                )
+                self.assertEqual(200, resp.status_code)
+            finally:
+                self.remove_group(child_b2_id)
+                self.remove_group(child_c_id)
+                self.remove_group(parent_c_id)
+
+            # System admin cannot move a non-org department into an org department.
+            org_dept_id = ccnet_api.create_org_group(
+                self.org.org_id, 'org_target_' + randstring(6), 'system admin',
+                parent_group_id=-1
+            )
+            try:
+                resp = self.client.put(
+                    url_a2,
+                    json.dumps({'target_group_id': org_dept_id}),
+                    content_type='application/json'
+                )
+                self.assertEqual(403, resp.status_code)
+            finally:
+                ccnet_api.remove_org_group(self.org.org_id, org_dept_id)
+
+            # Converting a normal group with same name as an existing top department is rejected.
+            to_dept_url = reverse('api-v2.1-admin-group-to-department', args=[normal_dup_id])
+            resp = self.client.post(to_dept_url)
+            self.assertEqual(400, resp.status_code)
+        finally:
+            self.remove_group(normal_dup_id)
+            self.remove_group(child_b_id)
+            self.remove_group(child_a2_id)
+            self.remove_group(child_a_id)
+            self.remove_group(parent_a_id)
+            self.remove_group(parent_b_id)
