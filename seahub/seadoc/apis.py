@@ -5,7 +5,6 @@ import tempfile
 import uuid
 import stat
 import logging
-import mimetypes
 import requests
 import posixpath
 from urllib.parse import unquote, quote
@@ -440,6 +439,27 @@ def latest_entry(request, file_uuid, filename):
         return None
 
 
+# Use the validated extension, never MIME inference on the request filename.
+SEADOC_ASSET_CONTENT_TYPES = {
+    'gif': 'image/gif',
+    'jpeg': 'image/jpeg',
+    'jpg': 'image/jpeg',
+    'png': 'image/png',
+    'heic': 'image/heic',
+    'ico': 'image/vnd.microsoft.icon',
+    'bmp': 'image/bmp',
+    'tif': 'image/tiff',
+    'tiff': 'image/tiff',
+    'psd': 'image/vnd.adobe.photoshop',
+    'webp': 'image/webp',
+    'jfif': 'image/jpeg',
+    'mp4': 'video/mp4',
+    'ogv': 'video/ogg',
+    'webm': 'video/webm',
+    'mov': 'video/quicktime',
+}
+
+
 class SeadocDownloadImage(APIView):
 
     authentication_classes = (TokenAuthentication, SessionAuthentication)
@@ -451,10 +471,9 @@ class SeadocDownloadImage(APIView):
             return api_error(status.HTTP_400_BAD_REQUEST, 'Asset filename invalid.')
         filetype, fileext = get_file_type_and_ext(filename)
         # Existing editors use this endpoint for both image and video assets.
-        if filetype not in (IMAGE, VIDEO):
+        content_type = SEADOC_ASSET_CONTENT_TYPES.get(fileext)
+        if filetype not in (IMAGE, VIDEO) or not content_type:
             return api_error(status.HTTP_400_BAD_REQUEST, 'Asset type not supported.')
-        content_type = mimetypes.guess_type(filename)[0] or (
-            ('video/' if filetype == VIDEO else 'image/') + fileext)
 
         uuid_map = FileUUIDMap.objects.get_fileuuidmap_by_uuid(file_uuid)
         if not uuid_map:
@@ -487,6 +506,7 @@ class SeadocDownloadImage(APIView):
                 return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
             response = HttpResponse(
                 content=resp.content, content_type=content_type)
+            response['X-Content-Type-Options'] = 'nosniff'
             response['Cache-Control'] = 'private, max-age=%s' % (3600 * 24 * 7)
             return response
 
