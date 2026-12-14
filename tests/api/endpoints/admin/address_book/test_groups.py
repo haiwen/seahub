@@ -1,7 +1,9 @@
 import json
 from unittest import skipUnless
+from unittest.mock import patch
 
 from django.conf import settings
+from django.db import connection
 from django.test import TransactionTestCase
 from django.urls import reverse
 from seaserv import ccnet_api
@@ -386,6 +388,52 @@ class DepartmentRenameMoveTest(TransactionTestCase, Fixtures):
             to_dept_url = reverse('api-v2.1-admin-group-to-department', args=[normal_dup_id])
             resp = self.client.post(to_dept_url)
             self.assertEqual(400, resp.status_code)
+
+            # Combined rename + move failure rolls back both name and parent atomically without updating cache.
+            orig_b3_name = 'rollback_' + randstring(6)
+            child_b3_id = ccnet_api.create_group(orig_b3_name, 'system admin',
+                                                 parent_group_id=parent_b_id)
+            parent_d_id = ccnet_api.create_group('dept_d_' + randstring(6), 'system admin',
+                                                 parent_group_id=-1)
+            try:
+                url_b3 = reverse('api-v2.1-admin-group', args=[child_b3_id])
+                real_cursor_fn = connection.cursor
+
+                class FailingStructureCursor:
+                    def __init__(self, inner):
+                        self._inner = inner
+
+                    def __enter__(self):
+                        self._inner.__enter__()
+                        return self
+
+                    def __exit__(self, exc_type, exc_val, exc_tb):
+                        return self._inner.__exit__(exc_type, exc_val, exc_tb)
+
+                    def execute(self, sql, params=None):
+                        if 'UPDATE' in sql and 'GroupStructure' in sql:
+                            raise RuntimeError('simulated structure update failure')
+                        return self._inner.execute(sql, params)
+
+                    def __getattr__(self, item):
+                        return getattr(self._inner, item)
+
+                with patch.object(connection, 'cursor', side_effect=lambda: FailingStructureCursor(real_cursor_fn())), \
+                        patch('seahub.api2.endpoints.admin.groups.set_group_name_cache') as mock_set_cache:
+                    resp = self.client.put(
+                        url_b3,
+                        json.dumps({'name': office_name, 'target_group_id': parent_d_id}),
+                        content_type='application/json'
+                    )
+                    self.assertEqual(500, resp.status_code)
+                    mock_set_cache.assert_not_called()
+
+                rolled_back = ccnet_api.get_group(child_b3_id)
+                self.assertEqual(orig_b3_name, rolled_back.group_name)
+                self.assertEqual(parent_b_id, rolled_back.parent_group_id)
+            finally:
+                self.remove_group(child_b3_id)
+                self.remove_group(parent_d_id)
         finally:
             self.remove_group(normal_dup_id)
             self.remove_group(child_b_id)
