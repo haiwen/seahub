@@ -79,20 +79,20 @@ const VirtualGrid = ({
     return { columns, totalGridWidth };
   }, [width, itemWidth, gap]);
 
+  const rowSpacing = itemHeight + gap;
   const gridMetrics = useMemo(() => {
     const totalRows = Math.ceil(totalItems / gridLayout.columns);
-    const totalHeight = totalRows * itemHeight;
+    const totalHeight = Math.max(0, totalRows * rowSpacing - gap);
     return { totalItems, totalRows, totalHeight };
-  }, [totalItems, gridLayout.columns, itemHeight]);
+  }, [totalItems, gridLayout.columns, rowSpacing, gap]);
 
-  const startRow = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
+  const startRow = Math.max(0, Math.floor(scrollTop / rowSpacing) - overscan);
   const endRow = Math.min(
     gridMetrics.totalRows - 1,
-    Math.ceil((scrollTop + height) / itemHeight) + overscan
+    Math.ceil((scrollTop + height) / rowSpacing) + overscan
   );
 
-  const startOffset = startRow * itemHeight;
-  const endOffset = Math.max(0, gridMetrics.totalHeight - (endRow + 1) * itemHeight);
+  const startOffset = startRow * rowSpacing;
 
   const visibleItems = [];
   const startIndex = startRow * gridLayout.columns;
@@ -115,24 +115,24 @@ const VirtualGrid = ({
     >
       {renderOverlay && renderOverlay()}
       <div
-        className="virtual-scroll-grid"
         style={{
           position: 'relative',
           height: `${gridMetrics.totalHeight}px`,
           width: `${gridLayout.totalGridWidth}px`,
         }}
       >
-        <div className="virtual-scroll-spacer" style={{ height: `${startOffset}px` }} />
         <div
           className="virtual-scroll-grid"
           style={{
+            position: 'absolute',
+            top: `${startOffset}px`,
             gridTemplateColumns: `repeat(${gridLayout.columns}, ${itemWidth}px)`,
+            gridAutoRows: `${itemHeight}px`,
             gap: `${gap}px`,
           }}
         >
           {visibleItems}
         </div>
-        <div className="virtual-scroll-spacer" style={{ height: `${endOffset}px` }} />
       </div>
     </div>
   );
