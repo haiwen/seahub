@@ -125,6 +125,13 @@ class InternalCheckShareLinkAccess(APIView):
         share_type = share_obj.s_type
         if share_type == 'f':
             file_path = share_path
+            if not share_obj.get_permissions()['can_download']:
+                # Some previews use the fileserver URL backed by the share token.
+                filename = os.path.basename(file_path)
+                filetype, _ = get_file_type_and_ext(filename)
+                ignore_download_perms = filetype in FILE_TYPE_FOR_NEW_FILE_LINK
+                if not ignore_download_perms:
+                    return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
         else:
             parent_dir = share_path
             
