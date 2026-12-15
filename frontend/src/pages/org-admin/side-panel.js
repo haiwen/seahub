@@ -9,7 +9,7 @@ const propTypes = {
   isSidePanelClosed: PropTypes.bool.isRequired,
   onCloseSidePanel: PropTypes.func.isRequired,
   currentTab: PropTypes.string.isRequired,
-  tabItemClick: PropTypes.func.isRequired
+  onNavItemClick: PropTypes.func.isRequired
 };
 
 class SidePanel extends React.Component {
@@ -18,7 +18,7 @@ class SidePanel extends React.Component {
     const activeClass = activeTabs.includes(this.props.currentTab) ? 'active' : '';
     return (
       <li className={`nav-item ${activeClass}`}>
-        <Link className={`nav-link ellipsis ${activeClass}`} to={`${siteRoot}org/${path}/`} onClick={() => this.props.tabItemClick(tab)}>
+        <Link className={`nav-link ellipsis ${activeClass}`} to={`${siteRoot}org/${path}/`} onClick={this.props.onNavItemClick}>
           <Icon symbol={icon} />
           <span className="nav-text">{label}</span>
         </Link>

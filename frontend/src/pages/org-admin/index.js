@@ -1,7 +1,7 @@
 import React from 'react';
 import MediaQuery from 'react-responsive';
 import { Modal } from 'reactstrap';
-import { Router } from '@gatsbyjs/reach-router';
+import { LocationContext, Router } from '@gatsbyjs/reach-router';
 import { siteRoot, enableMultiADFS } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
 import Departments from './departments';
@@ -45,60 +45,42 @@ import '@/css/toolbar.css';
 import '@/css/org-admin.css';
 
 
+function getCurrentTab(pathname) {
+  const orgPath = siteRoot + 'org/';
+  if (!pathname.startsWith(orgPath)) {
+    return '';
+  }
+  const [section, subtab] = pathname.slice(orgPath.length).split('/');
+  if (section === 'useradmin') {
+    return 'users';
+  }
+  if (section === 'repoadmin-trash') {
+    return 'repoadmin';
+  }
+  if (section === 'logadmin') {
+    return subtab || 'fileaudit';
+  }
+  return section;
+}
+
 class Org extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      isSidePanelClosed: false,
-      currentTab: 'users'
-    };
-  }
+  static contextType = LocationContext;
 
-  componentDidMount() {
-    let href = window.location.href.split('/');
-    let currentTab = href[href.length - 2];
-
-    if (location.href.indexOf(`${siteRoot}org/useradmin`) != -1) {
-      currentTab = 'users';
-    }
-    if (location.href.indexOf(`${siteRoot}org/statistics-admin/`) != -1) {
-      currentTab = 'statistics-admin';
-    }
-    if (location.href.indexOf(`${siteRoot}org/deviceadmin/`) != -1) {
-      currentTab = 'deviceadmin';
-    }
-    if (currentTab === 'repoadmin-trash') {
-      currentTab = 'repoadmin';
-    }
-    if (location.href.indexOf(`${siteRoot}org/groupadmin`) != -1) {
-      currentTab = 'groupadmin';
-    }
-    if (location.href.indexOf(`${siteRoot}org/departmentadmin`) != -1) {
-      currentTab = 'departmentadmin';
-    }
-    if (location.href.indexOf(`${siteRoot}org/logadmin/`) != -1) {
-      if (currentTab === 'logadmin') {
-        currentTab = 'fileaudit';
-      }
-    }
-    this.setState({
-      currentTab: currentTab
-    });
-  }
+  state = { isSidePanelClosed: false };
 
   onCloseSidePanel = () => {
     this.setState({ isSidePanelClosed: !this.state.isSidePanelClosed });
   };
 
-  tabItemClick = (param) => {
-    this.setState({ currentTab: param });
+  onNavItemClick = () => {
     if (!Utils.isDesktop() && !this.state.isSidePanelClosed) {
       this.setState({ isSidePanelClosed: true });
     }
   };
 
   render() {
-    let { isSidePanelClosed, currentTab } = this.state;
+    const { isSidePanelClosed } = this.state;
+    const currentTab = getCurrentTab(this.context.location.pathname);
 
     const commonProps = {
       toggleSidePanel: this.onCloseSidePanel
@@ -106,7 +88,7 @@ class Org extends React.Component {
 
     return (
       <div id="main" className="org-admin">
-        <SidePanel isSidePanelClosed={isSidePanelClosed} onCloseSidePanel={this.onCloseSidePanel} currentTab={currentTab} tabItemClick={this.tabItemClick}/>
+        <SidePanel isSidePanelClosed={isSidePanelClosed} onCloseSidePanel={this.onCloseSidePanel} currentTab={currentTab} onNavItemClick={this.onNavItemClick} />
         <div className="main-panel">
           <Router className="reach-router">
             <OrgInfo path={siteRoot + 'org/info/'} {...commonProps} />
@@ -136,7 +118,7 @@ class Org extends React.Component {
             <OrgTrashRepos path={siteRoot + 'org/repoadmin-trash'} {...commonProps} />
             <OrgLinks path={siteRoot + 'org/publinkadmin'} {...commonProps} />
             <Departments path={siteRoot + 'org/departmentadmin/'} {...commonProps} />
-            <OrgLogs path={siteRoot + 'org/logadmin'} currentTab={currentTab} tabItemClick={this.tabItemClick} {...commonProps}>
+            <OrgLogs path={siteRoot + 'org/logadmin'} currentTab={currentTab} onNavItemClick={this.onNavItemClick} {...commonProps}>
               <OrgLogsFileAudit path='/' />
               <OrgLogsFileUpdate path='file-update' />
               <OrgLogsPermAudit path='perm-audit' />
