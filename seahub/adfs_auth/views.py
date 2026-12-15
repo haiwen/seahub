@@ -375,7 +375,7 @@ def assertion_consumer_service(request, org_id=None, attribute_mapping=None, cre
     if not user.is_active:
         logger.error('ADFS/SAML single sign-on failed: user %s is deactivated.' % user.username)
         # send error msg to admin
-        error_msg = 'ADFS/SAML single sign-on failed: user % is deactivated.' % user.username
+        error_msg = 'ADFS/SAML single sign-on failed: user %s is deactivated.' % user.username
         if org:
             org_admins = get_org_admins(org)
             for org_admin in org_admins:
