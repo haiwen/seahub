@@ -67,6 +67,9 @@ class Org extends React.Component {
     if (location.href.indexOf(`${siteRoot}org/deviceadmin/`) != -1) {
       currentTab = 'deviceadmin';
     }
+    if (currentTab === 'repoadmin-trash') {
+      currentTab = 'repoadmin';
+    }
     if (location.href.indexOf(`${siteRoot}org/groupadmin`) != -1) {
       currentTab = 'groupadmin';
     }
