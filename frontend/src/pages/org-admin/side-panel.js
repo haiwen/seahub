@@ -23,6 +23,7 @@ class SidePanel extends React.Component {
   };
 
   render() {
+    const logsActiveClass = ['fileaudit', 'file-update', 'perm-audit', 'repo-transfer', 'group-member-audit'].includes(this.props.currentTab) ? 'active' : '';
     return (
       <div className={`side-panel ${this.props.isSidePanelClosed ? '' : 'left-zero'}`}>
         <div className="side-panel-north">
@@ -103,8 +104,8 @@ class SidePanel extends React.Component {
                     <span className="nav-text">{gettext('Links')}</span>
                   </Link>
                 </li>
-                <li className={`nav-item ${this.getActiveClass('fileaudit') || this.getActiveClass('file-update') || this.getActiveClass('perm-audit')}`}>
-                  <Link className={`nav-link ellipsis ${this.getActiveClass('fileaudit') || this.getActiveClass('file-update') || this.getActiveClass('perm-audit')}`} to={siteRoot + 'org/logadmin/'} onClick={() => this.tabItemClick('fileaudit')} >
+                <li className={`nav-item ${logsActiveClass}`}>
+                  <Link className={`nav-link ellipsis ${logsActiveClass}`} to={siteRoot + 'org/logadmin/'} onClick={() => this.tabItemClick('fileaudit')} >
                     <Icon symbol="activities" />
                     <span className="nav-text">{gettext('Logs')}</span>
                   </Link>
