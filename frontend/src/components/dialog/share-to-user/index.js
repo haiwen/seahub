@@ -488,7 +488,7 @@ class ShareToUser extends React.Component {
                     <UserSelect
                       isMulti={true}
                       className="share-to-user-select"
-                      placeholder={gettext('Search users...')}
+                      placeholder={gettext('Search users')}
                       onSelectChange={this.handleSelectChange}
                       selectedUsers={this.state.selectedUsers}
                     />

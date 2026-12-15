@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap';
 import classNames from 'classnames';
 import isHotkey from 'is-hotkey';
 import PropTypes from 'prop-types';
 import { seafileAPI } from '@/api/seafile-api';
 import { DROPDOWN_MENU_OFFSET_DEFAULT } from '@/components/dropdown/utils';
+import OpIcon from '@/components/op-icon';
 import { SEARCH_FILTERS_KEY } from '@/constants';
 import { gettext } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
@@ -24,6 +25,7 @@ const FilterByCreator = ({ creatorList, onChange }) => {
   const [isSearchLoaded, setIsSearchLoaded] = useState(false);
   const [inputFocus, setInputFocus] = useState(false);
   const inputRef = useRef(null);
+  const clearButtonId = `filter-by-creator-clear-${useId().replace(/:/g, '')}`;
 
   const toggle = useCallback((e) => {
     setIsOpen(!isOpen);
@@ -77,9 +79,11 @@ const FilterByCreator = ({ creatorList, onChange }) => {
 
   const handleClearKeyDown = useCallback((e) => {
     if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
       e.stopPropagation();
+      handleClearInput(e);
     }
-  }, []);
+  }, [handleClearInput]);
 
   const handleInputKeyDown = useCallback((e) => {
     if (isHotkey('enter')(e)) {
@@ -154,7 +158,7 @@ const FilterByCreator = ({ creatorList, onChange }) => {
                 <input
                   ref={inputRef}
                   type="text"
-                  placeholder={gettext('Search user')}
+                  placeholder={gettext('Search users')}
                   value={searchValue}
                   autoFocus
                   onChange={handleInputChange}
@@ -163,17 +167,15 @@ const FilterByCreator = ({ creatorList, onChange }) => {
                   onBlur={() => setInputFocus(false)}
                 />
                 {searchValue && (
-                  <button
-                    type="button"
+                  <OpIcon
+                    id={clearButtonId}
                     className="search-text-clear"
-                    aria-label={gettext('Clear')}
-                    title={gettext('Clear')}
+                    symbol="close"
+                    tooltip={gettext('Clear')}
                     onMouseDown={(e) => e.preventDefault()}
                     onKeyDown={handleClearKeyDown}
-                    onClick={handleClearInput}
-                  >
-                    <Icon symbol="close" />
-                  </button>
+                    op={handleClearInput}
+                  />
                 )}
               </div>
             </div>

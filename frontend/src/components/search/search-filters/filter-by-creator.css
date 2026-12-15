@@ -15,9 +15,7 @@
 }
 
 .search-filter-menu.filter-by-creator-menu .dropdown-item .user-item {
-  background-color: transparent;
   margin: 0;
-  padding: 0;
   min-width: 0;
 }
 
