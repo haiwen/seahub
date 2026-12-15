@@ -38,14 +38,13 @@ class OrgWebSettings extends Component {
   componentDidMount() {
     orgAdminAPI.orgAdminGetOrgInfo().then((res) => {
       const { user_default_quota } = res.data;
-      let user_default_quota_displayed;
+      let userDefaultQuotaInMB;
       if (user_default_quota == -1 || // not set
         user_default_quota == 0 || // default
         user_default_quota < 0) { // a value less than 0, set by users
-        user_default_quota_displayed = 0;
+        userDefaultQuotaInMB = 0;
       } else {
-        const i = parseInt(Math.floor(Math.log(user_default_quota) / Math.log(1000)), 10);
-        user_default_quota_displayed = (user_default_quota / (1000 ** i));
+        userDefaultQuotaInMB = user_default_quota / 1000000;
       }
       this.setState({
         loading: false,
@@ -54,7 +53,7 @@ class OrgWebSettings extends Component {
         force_adfs_login: res.data.force_adfs_login,
         disable_org_encrypted_library: res.data.disable_org_encrypted_library,
         disable_org_user_clean_trash: res.data.disable_org_user_clean_trash,
-        user_default_quota: user_default_quota_displayed
+        user_default_quota: userDefaultQuotaInMB
       });
     }).catch((error) => {
       this.setState({
