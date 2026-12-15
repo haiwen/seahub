@@ -2348,7 +2348,7 @@ msgstr "Dodaj zaščito z geslom"
 #: frontend/src/components/share-link-panel/link-creation.js:370
 #| msgid "Add option"
 msgid "Add auto expiration"
-msgstr "Dodaj samodejni potek"
+msgstr "Nastavi datum poteka"
 
 #: frontend/src/components/dialog/generate-upload-link.js:453
 #: frontend/src/components/share-link-panel/link-creation.js:454
@@ -12183,11 +12183,11 @@ msgstr "Uporabnik te mape ne vidi."
 
 #: frontend/src/utils/utils.js:995
 msgid "Preview and download"
-msgstr "Pregledaj in preveri"
+msgstr "Ogled in prenos"
 
 #: frontend/src/utils/utils.js:1005
 msgid "Preview only"
-msgstr "Pregledaj le"
+msgstr "Samo ogled"
 
 #: frontend/src/utils/utils.js:1015
 msgid "Download and upload"
