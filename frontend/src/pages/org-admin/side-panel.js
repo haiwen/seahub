@@ -14,16 +14,19 @@ const propTypes = {
 
 class SidePanel extends React.Component {
 
-  getActiveClass = (tab) => {
-    return this.props.currentTab == tab ? 'active' : '';
-  };
-
-  tabItemClick = (tab) => {
-    this.props.tabItemClick(tab);
+  renderNavItem = ({ tab, icon, label, path = tab, activeTabs = [tab] }) => {
+    const activeClass = activeTabs.includes(this.props.currentTab) ? 'active' : '';
+    return (
+      <li className={`nav-item ${activeClass}`}>
+        <Link className={`nav-link ellipsis ${activeClass}`} to={`${siteRoot}org/${path}/`} onClick={() => this.props.tabItemClick(tab)}>
+          <Icon symbol={icon} />
+          <span className="nav-text">{label}</span>
+        </Link>
+      </li>
+    );
   };
 
   render() {
-    const logsActiveClass = ['fileaudit', 'file-update', 'perm-audit', 'repo-transfer', 'group-member-audit'].includes(this.props.currentTab) ? 'active' : '';
     return (
       <div className={`side-panel ${this.props.isSidePanelClosed ? '' : 'left-zero'}`}>
         <div className="side-panel-north">
@@ -34,89 +37,35 @@ class SidePanel extends React.Component {
             <div className="side-nav-con">
               <h3 className="sf-heading" style={{ 'color': '#f7941d' }}>{gettext('Admin')}</h3>
               <ul className="nav nav-pills flex-column nav-container">
-                <li className={`nav-item ${this.getActiveClass('info')}`}>
-                  <Link className={`nav-link ellipsis ${this.getActiveClass('info')}`} to={siteRoot + 'org/info/'} onClick={() => this.tabItemClick('info')} >
-                    <Icon symbol="about" />
-                    <span className="nav-text">{gettext('Info')}</span>
-                  </Link>
-                </li>
-                <li className={`nav-item ${this.getActiveClass('statistics-admin')}`}>
-                  <Link className={`nav-link ellipsis ${this.getActiveClass('statistics-admin')}`} to={siteRoot + 'org/statistics-admin/file/'} onClick={() => this.tabItemClick('statistics-admin')} >
-                    <Icon symbol="statistic" />
-                    <span className="nav-text">{gettext('Statistic')}</span>
-                  </Link>
-                </li>
-                <li className={`nav-item ${this.getActiveClass('deviceadmin')}`}>
-                  <Link className={`nav-link ellipsis ${this.getActiveClass('deviceadmin')}`} to={siteRoot + 'org/deviceadmin/desktop-devices/'} onClick={() => this.tabItemClick('deviceadmin')} >
-                    <Icon symbol="devices" />
-                    <span className="nav-text">{gettext('Devices')}</span>
-                  </Link>
-                </li>
-                <li className={`nav-item ${this.getActiveClass('web-settings')}`}>
-                  <Link className={`nav-link ellipsis ${this.getActiveClass('web-settings')}`} to={siteRoot + 'org/web-settings/'} onClick={() => this.tabItemClick('web-settings')} >
-                    <Icon symbol="settings" />
-                    <span className="nav-text">{gettext('Settings')}</span>
-                  </Link>
-                </li>
-                <li className={`nav-item ${this.getActiveClass('repoadmin')}`}>
-                  <Link className={`nav-link ellipsis ${this.getActiveClass('repoadmin')}`} to={siteRoot + 'org/repoadmin/'} onClick={() => this.tabItemClick('repoadmin')} >
-                    <Icon symbol="libraries" />
-                    <span className="nav-text">{gettext('Libraries')}</span>
-                  </Link>
-                </li>
-                <li className={`nav-item ${this.getActiveClass('users')}`}>
-                  <Link className={`nav-link ellipsis ${this.getActiveClass('users') || this.getActiveClass('admins')}`} to={siteRoot + 'org/useradmin/'} onClick={() => this.tabItemClick('users')} >
-                    <Icon symbol="user" />
-                    <span className="nav-text">{gettext('Users')}</span>
-                  </Link>
-                </li>
-                <li className={`nav-item ${this.getActiveClass('groupadmin')}`}>
-                  <Link className={`nav-link ellipsis ${this.getActiveClass('groupadmin')}`} to={siteRoot + 'org/groupadmin/'} onClick={() => this.tabItemClick('groupadmin')}>
-                    <Icon symbol="group" />
-                    <span className="nav-text">{gettext('Groups')}</span>
-                  </Link>
-                </li>
-                <li className={`nav-item ${this.getActiveClass('departmentadmin')}`}>
-                  <Link className={`nav-link ellipsis ${this.getActiveClass('departmentadmin')}`} to={siteRoot + 'org/departmentadmin/'} onClick={() => this.tabItemClick('departmentadmin')} >
-                    <Icon symbol="department" />
-                    <span className="nav-text">{gettext('Departments')}</span>
-                  </Link>
-                </li>
+                {this.renderNavItem({ tab: 'info', icon: 'about', label: gettext('Info') })}
+                {this.renderNavItem({ tab: 'statistics-admin', path: 'statistics-admin/file', icon: 'statistic', label: gettext('Statistic') })}
+                {this.renderNavItem({ tab: 'deviceadmin', path: 'deviceadmin/desktop-devices', icon: 'devices', label: gettext('Devices') })}
+                {this.renderNavItem({ tab: 'web-settings', icon: 'settings', label: gettext('Settings') })}
+                {this.renderNavItem({ tab: 'repoadmin', icon: 'libraries', label: gettext('Libraries') })}
+                {this.renderNavItem({ tab: 'users', path: 'useradmin', icon: 'user', label: gettext('Users'), activeTabs: ['users', 'admins'] })}
+                {this.renderNavItem({ tab: 'groupadmin', icon: 'group', label: gettext('Groups') })}
+                {this.renderNavItem({ tab: 'departmentadmin', icon: 'department', label: gettext('Departments') })}
                 {enableSubscription &&
-                  <li className={`nav-item ${this.getActiveClass('subscription')}`}>
-                    <Link className={`nav-link ellipsis ${this.getActiveClass('subscription')}`} to={siteRoot + 'org/subscription/'} onClick={() => this.tabItemClick('subscription')} >
-                      <Icon symbol='currency' />
-                      <span className="nav-text">{'付费管理'}</span>
-                    </Link>
-                  </li>
+                  this.renderNavItem({ tab: 'subscription', icon: 'currency', label: '付费管理' })
                 }
                 {enableExternalBillingService &&
-                  <li className={`nav-item ${this.getActiveClass('billing')}`}>
+                  <li className="nav-item">
                     <a href={siteRoot + 'billing/'} target="_blank" rel="noreferrer" className="nav-link">
                       <Icon symbol='currency' />
                       <span className="nav-text">{gettext('Billing')}</span>
                     </a>
                   </li>
                 }
-                <li className={`nav-item ${this.getActiveClass('publinkadmin')}`}>
-                  <Link className={`nav-link ellipsis ${this.getActiveClass('publinkadmin')}`} to={siteRoot + 'org/publinkadmin/'} onClick={() => this.tabItemClick('publinkadmin')} >
-                    <Icon symbol="links" />
-                    <span className="nav-text">{gettext('Links')}</span>
-                  </Link>
-                </li>
-                <li className={`nav-item ${logsActiveClass}`}>
-                  <Link className={`nav-link ellipsis ${logsActiveClass}`} to={siteRoot + 'org/logadmin/'} onClick={() => this.tabItemClick('fileaudit')} >
-                    <Icon symbol="activities" />
-                    <span className="nav-text">{gettext('Logs')}</span>
-                  </Link>
-                </li>
+                {this.renderNavItem({ tab: 'publinkadmin', icon: 'links', label: gettext('Links') })}
+                {this.renderNavItem({
+                  tab: 'fileaudit',
+                  path: 'logadmin',
+                  icon: 'activities',
+                  label: gettext('Logs'),
+                  activeTabs: ['fileaudit', 'file-update', 'perm-audit', 'repo-transfer', 'group-member-audit'],
+                })}
                 {enableMultiADFS &&
-                  <li className={`nav-item ${this.getActiveClass('samlconfig')}`}>
-                    <Link className={`nav-link ellipsis ${this.getActiveClass('samlconfig')}`} to={siteRoot + 'org/samlconfig/'} onClick={() => this.tabItemClick('samlconfig')} >
-                      <Icon symbol="settings" />
-                      <span className="nav-text">{gettext('SAML config')}</span>
-                    </Link>
-                  </li>
+                  this.renderNavItem({ tab: 'samlconfig', icon: 'settings', label: gettext('SAML config') })
                 }
               </ul>
             </div>
