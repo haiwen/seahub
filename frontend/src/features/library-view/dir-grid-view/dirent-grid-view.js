@@ -55,9 +55,10 @@ const GRID_ITEM_CONTEXTMENU_ID = 'grid-item-contextmenu';
 const DIRENTS_MENU_ID = 'dirents-menu';
 
 const GRID_ITEM_WIDTH = 142;
-const GRID_ITEM_HEIGHT = 140;
-const GRID_GAP = 4;
 const GRID_ITEM_MARGIN = 4;
+// Grid tracks include the card's margins.
+const GRID_ITEM_HEIGHT = 156 + 2 * GRID_ITEM_MARGIN;
+const GRID_GAP = 4;
 const SCROLL_SPEED = 8;
 const SCROLL_THRESHOLD = 80;
 const MIN_OVERLAP_RATIO = 0.1;
@@ -222,9 +223,11 @@ class DirentGridView extends React.Component {
 
     clearInterval(this.autoScrollIntervalRef);
     this.autoScrollIntervalRef = null;
+    if (this.isSelectingRef) {
+      this.determineSelectedItems();
+      this.syncSelectedDirentsToParent();
+    }
     this.isSelectingRef = false;
-
-    this.syncSelectedDirentsToParent();
 
     this.setState({
       isSelecting: false,
@@ -240,30 +243,23 @@ class DirentGridView extends React.Component {
     if (!container) return;
 
     const containerBounds = this.cachedContainerBounds || container.getBoundingClientRect();
-    const selectionRect = getSelectionRect(startPoint, endPoint);
+    const { left: selLeft, right: selRight, top: selTop, bottom: selBottom } = getSelectionRect(startPoint, endPoint);
 
-    const columns = Math.max(1, Math.floor((containerBounds.width + GRID_GAP) / (GRID_ITEM_WIDTH + GRID_GAP)));
+    const columnSpacing = GRID_ITEM_WIDTH + GRID_GAP;
+    const rowSpacing = GRID_ITEM_HEIGHT + GRID_GAP;
+    const columns = Math.max(1, Math.floor((containerBounds.width + GRID_GAP) / columnSpacing));
 
     const direntList = this.props.direntList;
     const totalItems = direntList.length;
+    const totalRows = Math.ceil(totalItems / columns);
 
-    const selLeft = Math.min(selectionRect.left, selectionRect.right);
-    const selRight = Math.max(selectionRect.left, selectionRect.right);
-    const selTop = Math.min(selectionRect.top, selectionRect.bottom);
-    const selBottom = Math.max(selectionRect.top, selectionRect.bottom);
-
-    const ROW_SPACING = GRID_ITEM_HEIGHT + GRID_GAP;
-    const startCol = Math.max(0, Math.floor((selLeft - GRID_ITEM_MARGIN) / (GRID_ITEM_WIDTH + GRID_GAP)));
-    const endCol = Math.min(columns - 1, Math.floor((selRight - GRID_ITEM_MARGIN) / (GRID_ITEM_WIDTH + GRID_GAP)));
-    const startRow = Math.max(0, Math.floor((selTop - GRID_ITEM_MARGIN) / ROW_SPACING));
-    const endRow = Math.floor((selBottom - GRID_ITEM_MARGIN - 0.01) / ROW_SPACING);
-
-    if (startCol > endCol || startRow > endRow) {
-      this.selectedIdsRef = new Set();
-      this.selectedIndicesRef = new Set();
-      this.setState({ selectedIds: new Set() });
-      return;
-    }
+    const startCol = Math.max(0, Math.floor((selLeft - GRID_ITEM_MARGIN) / columnSpacing));
+    const endCol = Math.min(columns - 1, Math.ceil((selRight - GRID_ITEM_MARGIN) / columnSpacing) - 1);
+    const startRow = Math.max(0, Math.floor((selTop - GRID_ITEM_MARGIN) / rowSpacing));
+    const endRow = Math.min(totalRows - 1, Math.ceil((selBottom - GRID_ITEM_MARGIN) / rowSpacing) - 1);
+    const cardWidth = GRID_ITEM_WIDTH - 2 * GRID_ITEM_MARGIN;
+    const cardHeight = GRID_ITEM_HEIGHT - 2 * GRID_ITEM_MARGIN;
+    const itemArea = cardWidth * cardHeight;
 
     const newSelectedIds = new Set();
     const newSelectedIndices = new Set();
@@ -277,10 +273,10 @@ class DirentGridView extends React.Component {
         const dirent = direntList[index];
         if (!dirent) continue;
 
-        const itemLeft = col * (GRID_ITEM_WIDTH + GRID_GAP) + GRID_ITEM_MARGIN;
-        const itemTop = row * (GRID_ITEM_HEIGHT + GRID_GAP) + GRID_ITEM_MARGIN;
-        const itemRight = itemLeft + GRID_ITEM_WIDTH;
-        const itemBottom = itemTop + GRID_ITEM_HEIGHT;
+        const itemLeft = col * columnSpacing + GRID_ITEM_MARGIN;
+        const itemTop = row * rowSpacing + GRID_ITEM_MARGIN;
+        const itemRight = itemLeft + cardWidth;
+        const itemBottom = itemTop + cardHeight;
 
         const intersectLeft = Math.max(selLeft, itemLeft);
         const intersectTop = Math.max(selTop, itemTop);
@@ -290,8 +286,6 @@ class DirentGridView extends React.Component {
         const intersectWidth = Math.max(0, intersectRight - intersectLeft);
         const intersectHeight = Math.max(0, intersectBottom - intersectTop);
         const intersectArea = intersectWidth * intersectHeight;
-
-        const itemArea = GRID_ITEM_WIDTH * GRID_ITEM_HEIGHT;
 
         if (intersectArea >= itemArea * MIN_OVERLAP_RATIO) {
           const direntId = dirent.id || `${dirent.repo_id || ''}${dirent.name}`;
@@ -310,8 +304,6 @@ class DirentGridView extends React.Component {
   };
 
   syncSelectedDirentsToParent = () => {
-    if (!this.selectedIndicesRef || this.selectedIndicesRef.size === 0) return;
-
     const filteredDirentList = [];
     const direntList = this.props.direntList;
     this.selectedIndicesRef.forEach(index => {
@@ -390,14 +382,12 @@ class DirentGridView extends React.Component {
         return;
       }
 
-      if (this.autoScrollDirection === -1) {
-        container.scrollTop -= SCROLL_SPEED;
-        this.virtualEndPointY -= SCROLL_SPEED;
-      } else if (this.autoScrollDirection === 1) {
-        container.scrollTop += SCROLL_SPEED;
-        this.virtualEndPointY += SCROLL_SPEED;
-      }
+      const previousScrollTop = container.scrollTop;
+      container.scrollTop += this.autoScrollDirection * SCROLL_SPEED;
+      const scrollDelta = container.scrollTop - previousScrollTop;
+      if (scrollDelta === 0) return;
 
+      this.virtualEndPointY += scrollDelta;
       updateEndPoint();
     }, 16);
 
@@ -831,6 +821,7 @@ class DirentGridView extends React.Component {
               )}
               itemWidth={GRID_ITEM_WIDTH}
               itemHeight={GRID_ITEM_HEIGHT}
+              gap={GRID_GAP}
               overscan={2}
               renderOverlay={this.renderSelectionBox}
               scrollContainerRef={this.scrollContainerRef}
