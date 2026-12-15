@@ -110,8 +110,8 @@ class SidePanel extends React.Component {
                   </Link>
                 </li>
                 {enableMultiADFS &&
-                  <li className={`nav-item ${this.getActiveClass('SAML config')}`}>
-                    <Link className={`nav-link ellipsis ${this.getActiveClass('SAML config')}`} to={siteRoot + 'org/samlconfig/'} onClick={() => this.tabItemClick('SAML config')} >
+                  <li className={`nav-item ${this.getActiveClass('samlconfig')}`}>
+                    <Link className={`nav-link ellipsis ${this.getActiveClass('samlconfig')}`} to={siteRoot + 'org/samlconfig/'} onClick={() => this.tabItemClick('samlconfig')} >
                       <Icon symbol="settings" />
                       <span className="nav-text">{gettext('SAML config')}</span>
                     </Link>
