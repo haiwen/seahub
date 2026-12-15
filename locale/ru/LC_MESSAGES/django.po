@@ -3310,12 +3310,12 @@ msgstr "Последнее изменение:"
 
 #: seahub/templates/wiki/wiki_deprecated.html:8
 msgid "Old Wiki is no longer supported"
-msgstr ""
+msgstr "Старая Вики больше не поддерживается"
 
 #: seahub/templates/wiki/wiki_deprecated.html:9
 msgid ""
 "This is an old version of Wiki. Content rendering is no longer supported."
-msgstr ""
+msgstr "Это старая версия Вики. Рендеринг контента больше не поддерживается."
 
 #: seahub/templates/wiki/wiki_publish_ssr.html:45
 #| msgid "Wiki not found."

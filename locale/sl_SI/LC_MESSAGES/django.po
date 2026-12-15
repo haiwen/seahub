@@ -2612,11 +2612,11 @@ msgstr "Potrditvena koda je bila poslana na e-poštni naslov."
 
 #: seahub/share/views.py:143
 msgid "Preview and download"
-msgstr "Pregledaj in preveri"
+msgstr "Ogled in prenos"
 
 #: seahub/share/views.py:144
 msgid "Preview only"
-msgstr "Pregledaj le"
+msgstr "Samo ogled"
 
 #: seahub/share/views.py:145
 msgid "Download and upload"

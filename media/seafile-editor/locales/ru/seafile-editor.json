@@ -245,12 +245,12 @@
   "Close": "Закрыть",
   "Insert_formula": "Вставить формулу",
   "Insert_table": "Вставить таблицу",
-  "Display_style": "Display style",
+  "Display_style": "Стиль отображения",
   "Block": "Блок",
   "Inline": "Встроенный",
-  "Rendered_formula": "Rendered formula",
-  "No_formula_yet": "No formula yet",
-  "Please_enter_formula": "Please enter formula",
-  "Inline_formula_tip": "Inline formulas cannot contain line breaks. Use Block if you need line breaks",
-  "Inline_formula_line_break_tip": "Inline formulas cannot contain line breaks. Use Block style instead"
+  "Rendered_formula": "Отрисованная формула",
+  "No_formula_yet": "Формулы пока нет",
+  "Please_enter_formula": "Введите формулу",
+  "Inline_formula_tip": "Встроенные формулы не могут содержать разрывы строк. Используйте блок, если вам нужны разрывы строк",
+  "Inline_formula_line_break_tip": "Встроенные формулы не могут содержать разрывы строк. Вместо этого используйте блочный стиль"
 }
