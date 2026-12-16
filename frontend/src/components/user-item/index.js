@@ -34,12 +34,12 @@ class UserItem extends React.Component {
     const { idx, className, user, enableDeleteUser = true, secondaryText, removeButtonId } = this.props;
     const { name, avatar_url, contact_email, login_id } = user;
     return (
-      <div className={classnames('user-item', className)} title={name}>
+      <div className={classnames('user-item', className)}>
         <span className="user-avatar">
           <img className="user-avatar-icon" alt={name} src={avatar_url} />
         </span>
         <div className="user-name-container d-flex align-items-center">
-          <span className="user-name text-truncate">{name}</span>
+          <span className="user-name text-truncate" title={name}>{name}</span>
           {secondaryText !== undefined ? (
             secondaryText && <span className="user-option-email">{secondaryText}</span>
           ) : (
