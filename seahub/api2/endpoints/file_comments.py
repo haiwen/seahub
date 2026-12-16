@@ -1,9 +1,11 @@
 # Copyright (c) 2012-2016 Seafile Ltd.
 import logging
 import json
+import posixpath
+from uuid import UUID
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from seaserv import seafile_api
@@ -12,7 +14,6 @@ from django.urls import reverse
 from django.utils import timezone
 
 from seahub.api2.authentication import TokenAuthentication
-from seahub.api2.permissions import IsRepoAccessible
 from seahub.api2.throttling import UserRateThrottle
 from seahub.api2.utils import api_error, user_to_dict, to_python_boolean, send_comment_update_event
 from seahub.avatar.settings import AVATAR_DEFAULT_SIZE
@@ -24,14 +25,46 @@ from seahub.views import check_folder_permission
 
 from seahub.seadoc.models import SeadocCommentReply, SeadocNotification
 from seahub.file_participants.models import FileParticipant
+from seahub.share.utils import is_repo_admin
+from seahub.tags.models import FileUUIDMap
 from seahub.utils.timeutils import utc_to_local, datetime_to_isoformat_timestr, datetime_to_timestamp
 
 logger = logging.getLogger(__name__)
 
 
+class IsCommentedFileAccessible(BasePermission):
+    def has_permission(self, request, view):
+        repo_id = view.kwargs['repo_id']
+        try:
+            file_uuid = UUID(view.kwargs['file_uuid'])
+        except ValueError:
+            return False
+
+        uuid_map = FileUUIDMap.objects.get_fileuuidmap_by_uuid(file_uuid)
+        if not uuid_map or uuid_map.is_dir:
+            return False
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            return False
+
+        path = posixpath.normpath(posixpath.join(uuid_map.parent_path, uuid_map.filename))
+        if repo.is_virtual:
+            # UUIDs for shared folders are stored against the origin library.
+            root = posixpath.normpath(repo.origin_path)
+            if (uuid_map.repo_id != repo.origin_repo_id or path == root
+                    or not path.startswith(root.rstrip('/') + '/')):
+                return False
+            path = '/' + posixpath.relpath(path, root)
+        elif uuid_map.repo_id != repo_id:
+            return False
+
+        return bool(check_folder_permission(request, repo_id, path)
+                    and seafile_api.get_file_id_by_path(repo_id, path))
+
+
 class FileCommentsView(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
-    permission_classes = (IsAuthenticated, IsRepoAccessible)
+    permission_classes = (IsAuthenticated, IsCommentedFileAccessible)
     throttle_classes = (UserRateThrottle,)
 
     def get(self, request, repo_id, file_uuid):
@@ -138,7 +171,7 @@ class FileCommentsView(APIView):
 
 class FileCommentView(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
-    permission_classes = (IsAuthenticated, IsRepoAccessible)
+    permission_classes = (IsAuthenticated, IsCommentedFileAccessible)
     throttle_classes = (UserRateThrottle,)
 
     def get(self, request, repo_id, file_uuid, comment_id):
@@ -165,6 +198,10 @@ class FileCommentView(APIView):
         if str(file_comment.uuid.uuid) != file_uuid:
             return api_error(status.HTTP_404_NOT_FOUND, 'comment not found: %s' % comment_id)
 
+        username = request.user.username
+        if username != file_comment.author and not is_repo_admin(username, file_comment.uuid.repo_id):
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+
         file_comment.delete()
         SeadocCommentReply.objects.filter(comment_id=comment_id).delete()
         send_comment_update_event(file_uuid)
@@ -189,6 +226,13 @@ class FileCommentView(APIView):
         if str(file_comment.uuid.uuid) != file_uuid:
             return api_error(status.HTTP_404_NOT_FOUND, 'comment not found: %s' % comment_id)
 
+        username = request.user.username
+        if username != file_comment.author:
+            if detail is not None or comment is not None:
+                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+            if resolved is not None and not is_repo_admin(username, file_comment.uuid.repo_id):
+                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+
         if resolved is not None:
             # do not refresh updated_at
             comment_resolved = to_python_boolean(resolved)
@@ -212,7 +256,7 @@ class FileCommentView(APIView):
 
 class FileCommentRepliesView(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
-    permission_classes = (IsAuthenticated, IsRepoAccessible)
+    permission_classes = (IsAuthenticated, IsCommentedFileAccessible)
     throttle_classes = (UserRateThrottle,)
 
     def get(self, request, repo_id, file_uuid, comment_id):
@@ -322,7 +366,7 @@ class FileCommentRepliesView(APIView):
 
 class FileCommentReplyView(APIView):
     authentication_classes = (TokenAuthentication, SessionAuthentication)
-    permission_classes = (IsAuthenticated, IsRepoAccessible)
+    permission_classes = (IsAuthenticated, IsCommentedFileAccessible)
     throttle_classes = (UserRateThrottle,)
 
     def get(self, request, repo_id, file_uuid, comment_id, reply_id):
@@ -356,6 +400,10 @@ class FileCommentReplyView(APIView):
             id=reply_id, doc_uuid=file_uuid, comment_id=comment_id).first()
         if not reply:
             return api_error(status.HTTP_404_NOT_FOUND, 'reply not found.')
+        username = request.user.username
+        if username != reply.author and not is_repo_admin(username, file_comment.uuid.repo_id):
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+
         reply.delete()
         send_comment_update_event(file_uuid)
         return Response({'success': True})
@@ -376,6 +424,9 @@ class FileCommentReplyView(APIView):
             id=reply_id, doc_uuid=file_uuid, comment_id=comment_id).first()
         if not reply:
             return api_error(status.HTTP_404_NOT_FOUND, 'reply not found.')
+
+        if request.user.username != reply.author:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         # save
         reply.reply = str(reply_content)
