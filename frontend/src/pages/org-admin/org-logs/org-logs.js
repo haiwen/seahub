@@ -14,23 +14,34 @@ class OrgLogs extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isExportExcelDialogOpen: false,
+      exportTab: null,
     };
   }
 
-  toggleExportExcelDialog = () => {
-    this.setState({ isExportExcelDialogOpen: !this.state.isExportExcelDialogOpen });
+  static getDerivedStateFromProps({ currentTab }, { exportTab }) {
+    if (exportTab !== null && exportTab !== currentTab) {
+      return { exportTab: null };
+    }
+    return null;
+  }
+
+  openExportExcelDialog = () => {
+    this.setState({ exportTab: this.props.currentTab });
+  };
+
+  closeExportExcelDialog = () => {
+    this.setState({ exportTab: null });
   };
 
   render() {
-    const { isExportExcelDialogOpen } = this.state;
+    const { exportTab } = this.state;
     const { currentTab, onNavItemClick } = this.props;
     const canExport = currentTab !== 'repo-transfer' && currentTab !== 'group-member-audit';
     return (
       <Fragment>
         {canExport ?
           <MainPanelTopbar {...this.props}>
-            <Button className="btn btn-secondary operation-item" onClick={this.toggleExportExcelDialog}>{gettext('Export Excel')}</Button>
+            <Button className="btn btn-secondary operation-item" onClick={this.openExportExcelDialog}>{gettext('Export Excel')}</Button>
           </MainPanelTopbar>
           :
           <MainPanelTopbar toggleSidePanel={this.props.toggleSidePanel} />
@@ -76,11 +87,11 @@ class OrgLogs extends Component {
             </div>
           </div>
         </div>
-        {canExport && isExportExcelDialogOpen &&
+        {canExport && exportTab !== null &&
           <ModalPortal>
             <OrgLogsExportExcelDialog
-              logType={currentTab}
-              toggle={this.toggleExportExcelDialog}
+              logType={exportTab}
+              toggle={this.closeExportExcelDialog}
             />
           </ModalPortal>
         }
