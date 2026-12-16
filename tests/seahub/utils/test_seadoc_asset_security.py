@@ -71,6 +71,7 @@ class SeadocAssetSecurityTest(unittest.TestCase):
                 patch.object(apis, 'can_access_seadoc_asset', return_value=True), \
                 patch.object(apis, 'latest_entry', return_value=None), \
                 patch.object(apis, 'get_seadoc_asset_download_link', return_value='url') as download, \
+                patch('mimetypes.guess_type', side_effect=AssertionError('Asset MIME must not be guessed')), \
                 patch.object(apis.requests, 'get', return_value=Mock(ok=True, content=b'asset')):
             maps.objects.get_fileuuidmap_by_uuid.return_value = SimpleNamespace(
                 repo_id='repo', parent_path='/', filename='document.sdoc')
@@ -84,4 +85,6 @@ class SeadocAssetSecurityTest(unittest.TestCase):
                 self.assertEqual(response['Cache-Control'], 'private, max-age=604800')
                 expected_type = {'png': 'image/png', 'mp4': 'video/mp4', 'mov': 'video/quicktime'}
                 self.assertEqual(response['Content-Type'], expected_type[filename.rsplit('.', 1)[-1]])
+                if cls is apis.SeadocDownloadImage:
+                    self.assertEqual(response['X-Content-Type-Options'], 'nosniff')
                 download.assert_called_with('repo', '/images/sdoc/doc/', filename, 'user')
