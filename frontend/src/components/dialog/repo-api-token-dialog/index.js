@@ -96,7 +96,7 @@ class APITokenItem extends React.Component {
         </td>
         <td>
           <OpIcon
-            className={`op-icon ${this.state.isOperationShow ? '' : 'd-none'}`}
+            className={`op-icon align-middle ${this.state.isOperationShow ? '' : 'd-none'}`}
             symbol="close"
             op={this.onDeleteAPIToken}
             title={gettext('Delete')}
