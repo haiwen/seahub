@@ -1,7 +1,6 @@
 # Copyright (c) 2012-2016 Seafile Ltd.
 # -*- coding: utf-8 -*-
 import os
-import posixpath
 import logging
 
 from django.urls import reverse
@@ -19,7 +18,8 @@ from seahub.options.models import UserOptions, CryptoOptionNotSetError
 from seahub.share.decorators import share_link_audit, share_link_login_required
 from seahub.share.models import FileShare, UploadLinkShare, \
     check_share_link_common
-from seahub.share.utils import check_share_link_user_access
+from seahub.share.utils import check_share_link_user_access, check_share_link_creator_permission, \
+    resolve_share_link_relative_path
 from seahub.views import gen_path_link, get_repo_dirents, \
     check_folder_permission
 
@@ -35,7 +35,6 @@ from seahub.settings import ENABLE_UPLOAD_FOLDER, \
     ENABLE_SHARE_LINK_REPORT_ABUSE, ENABLE_PDF_THUMBNAIL
 from seahub.group.utils import is_group_admin
 from seahub.api2.endpoints.group_owned_libraries import get_group_id_by_repo_owner
-from seahub.constants import PERMISSION_INVISIBLE
 from seahub.avatar.templatetags.avatar_tags import api_avatar_url
 
 # Get an instance of a logger
@@ -271,24 +270,24 @@ def view_shared_dir(request, fileshare):
     req_path = request.GET.get('p', '/')
     req_path = normalize_dir_path(req_path)
 
-    if req_path == '/':
-        real_path = fileshare.path
-    else:
-        real_path = posixpath.join(fileshare.path, req_path.lstrip('/'))
-
+    real_path = resolve_share_link_relative_path(fileshare.path, req_path)
+    if real_path is None:
+        raise Http404
     real_path = normalize_dir_path(real_path)
 
     repo = get_repo(repo_id)
     if not repo:
         raise Http404
 
-    permission = seafile_api.check_permission_by_path(repo_id, '/', username)
-    if repo.encrypted or not permission or permission == PERMISSION_INVISIBLE:
+    if repo.encrypted:
         return render_error(request, _('Permission denied'))
 
     # Check path still exist, otherwise show error
     if not seafile_api.get_dir_id_by_path(repo.id, fileshare.path):
         return render_error(request, _('"%s" does not exist.') % fileshare.path)
+
+    if not check_share_link_creator_permission(fileshare, real_path, operation='view'):
+        return render_error(request, _('Permission denied'))
 
     if fileshare.path == '/':
         # use repo name as dir name if share whole library
