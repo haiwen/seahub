@@ -1406,7 +1406,7 @@ class LibContentView extends React.Component {
       const successTipWithUndo = (
         <>
           <span>{msg}</span>
-          <a className="action-link p-0 ml-1" href="#" onClick={this.restoreDeletedDirents.bind(this, res.data.commit_id, direntPaths)}>{gettext('Undo')}</a>
+          <a className="action-link p-0" href="#" onClick={this.restoreDeletedDirents.bind(this, res.data.commit_id, direntPaths)}>{gettext('Undo')}</a>
         </>
       );
       toaster.success(successTipWithUndo, { duration: 5 });
@@ -1741,7 +1741,7 @@ class LibContentView extends React.Component {
       const successTipWithUndo = (
         <>
           <span>{msg}</span>
-          <a className="action-link p-0 ml-1" href="#" onClick={this.restoreDeletedDirents.bind(this, res.data.commit_id, [path])}>{gettext('Undo')}</a>
+          <a className="action-link p-0" href="#" onClick={this.restoreDeletedDirents.bind(this, res.data.commit_id, [path])}>{gettext('Undo')}</a>
         </>
       );
       toaster.success(successTipWithUndo, { duration: 5 });
@@ -1769,7 +1769,7 @@ class LibContentView extends React.Component {
         const successTipWithUndo = (
           <>
             <span>{msg}</span>
-            <a className="action-link p-0 ml-1" href="#" onClick={this.restoreDeletedDirents.bind(this, res.data.commit_id, [path])}>{gettext('Undo')}</a>
+            <a className="action-link p-0" href="#" onClick={this.restoreDeletedDirents.bind(this, res.data.commit_id, [path])}>{gettext('Undo')}</a>
           </>
         );
         toaster.closeAll();
