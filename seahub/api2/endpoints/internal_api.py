@@ -22,7 +22,7 @@ from seahub.base.accounts import User
 from seahub.repo_api_tokens.models import RepoAPITokens
 from seahub.seadoc.settings import SDOC_IMAGES_DIR
 from seahub.seadoc.utils import gen_seadoc_image_parent_path, get_seadoc_asset_upload_link
-from seahub.settings import SEADOC_PRIVATE_KEY, SERVICE_URL
+from seahub.settings import SEADOC_PRIVATE_KEY, SERVICE_URL, SHARE_LINK_LOGIN_REQUIRED
 from seahub.share.models import UploadLinkShare, FileShare, check_share_link_access, check_share_link_access_by_scope
 from seaserv import seafile_api
 
@@ -291,6 +291,9 @@ class CheckShareLinkThumbnailAccess(APIView):
         if share_obj.is_expired():
             error_msg = 'Link is expired.'
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+        if SHARE_LINK_LOGIN_REQUIRED and not request.user.is_authenticated:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         if share_obj.is_encrypted() and not check_share_link_access(request,
                                                                     link_token):
