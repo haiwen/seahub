@@ -24,6 +24,7 @@ from seahub.seadoc.settings import SDOC_IMAGES_DIR
 from seahub.seadoc.utils import gen_seadoc_image_parent_path, get_seadoc_asset_upload_link
 from seahub.settings import SEADOC_PRIVATE_KEY, SERVICE_URL, SHARE_LINK_LOGIN_REQUIRED
 from seahub.share.models import UploadLinkShare, FileShare, check_share_link_access, check_share_link_access_by_scope
+from seahub.share.utils import check_share_link_creator_permission, resolve_share_link_relative_path
 from seaserv import seafile_api
 
 from seahub.tags.models import FileUUIDMap
@@ -125,15 +126,21 @@ class InternalCheckShareLinkAccess(APIView):
         share_type = share_obj.s_type
         if share_type == 'f':
             file_path = share_path
-            if not share_obj.get_permissions()['can_download']:
+            can_download = share_obj.get_permissions()['can_download']
+            if not can_download:
                 # Some previews use the fileserver URL backed by the share token.
                 filename = os.path.basename(file_path)
                 filetype, _ = get_file_type_and_ext(filename)
                 ignore_download_perms = filetype in FILE_TYPE_FOR_NEW_FILE_LINK
                 if not ignore_download_perms:
                     return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+            operation = 'download' if can_download else 'view'
+            if not check_share_link_creator_permission(share_obj, file_path, operation=operation):
+                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
         else:
             parent_dir = share_path
+            if share_type != 'u' and not check_share_link_creator_permission(share_obj, parent_dir, operation='view'):
+                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
             
         resp_json = {
             'repo_id': repo_id,
@@ -304,11 +311,25 @@ class CheckShareLinkThumbnailAccess(APIView):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
+        if share_obj.s_type == 'f':
+            file_path = normalize_file_path(share_obj.path)
+        elif share_obj.s_type == 'd':
+            relative_path = request.data.get('path')
+            file_path = resolve_share_link_relative_path(share_obj.path, relative_path)
+            if not file_path or not relative_path.strip('/'):
+                return api_error(status.HTTP_400_BAD_REQUEST, 'Invalid file path.')
+        else:
+            return api_error(status.HTTP_400_BAD_REQUEST, 'Invalid share link type.')
+
+        if not check_share_link_creator_permission(share_obj, file_path, operation='view'):
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+
         resp_json = {
             'success': True,
             'repo_id': share_obj.repo_id,
             'share_path': share_obj.path,
-            'share_type': share_obj.s_type
+            'share_type': share_obj.s_type,
+            'file_path': file_path,
         }
         return Response(resp_json)
 

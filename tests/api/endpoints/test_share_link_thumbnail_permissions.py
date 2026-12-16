@@ -94,6 +94,7 @@ class ShareLinkThumbnailPermissionsTest(TestCase):
             with self.subTest(login_required=login_required, username=username), \
                     patch.object(internal_api, 'SHARE_LINK_LOGIN_REQUIRED', login_required), \
                     patch.object(internal_api, 'is_valid_internal_jwt', return_value=True), \
+                    patch.object(internal_api, 'check_share_link_creator_permission', return_value=True), \
                     patch.object(internal_api.FileShare.objects, 'filter') as get_link:
                 get_link.return_value.first.return_value = self.link
                 request = APIRequestFactory().post('/check-thumbnail/', {'token': self.link.token})

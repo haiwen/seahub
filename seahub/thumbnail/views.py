@@ -2,14 +2,13 @@
 import os
 import json
 import logging
-import posixpath
 import datetime
 
 from django.utils.translation import gettext as _
 from urllib.parse import quote
 from django.http import HttpResponse
-from django.views.decorators.http import condition
 from django.views.decorators.cache import never_cache
+from django.views.decorators.http import condition
 from django.shortcuts import render
 
 from seaserv import get_repo, get_file_id_by_path
@@ -23,6 +22,7 @@ from seahub.thumbnail.utils import generate_thumbnail, \
     get_thumbnail_src, get_share_link_thumbnail_src
 from seahub.thumbnail.sizes import parse_thumbnail_size
 from seahub.share.models import FileShare, check_share_link_access_by_scope, check_share_link_common
+from seahub.share.utils import check_share_link_creator_permission, resolve_share_link_relative_path
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -146,14 +146,9 @@ def get_real_path_by_fs_and_req_path(fileshare, req_path):
     """
 
     if fileshare.s_type == 'd':
-        if fileshare.path == '/':
-            real_path = req_path
-        else:
-            real_path = posixpath.join(fileshare.path, req_path.lstrip('/'))
-    else:
-        real_path = fileshare.path
+        return resolve_share_link_relative_path(fileshare.path, req_path)
+    return fileshare.path
 
-    return real_path
 
 def _share_link_thumbnail_scope_allowed(request, fileshare):
     if settings.SHARE_LINK_LOGIN_REQUIRED and not request.user.is_authenticated:
@@ -202,6 +197,9 @@ def share_link_thumbnail_create(request, token):
                             content_type=content_type)
 
     real_path = get_real_path_by_fs_and_req_path(fileshare, req_path)
+    if not real_path or not check_share_link_creator_permission(fileshare, real_path, operation='view'):
+        return HttpResponse(json.dumps({'error': _('Permission denied.')}), status=403,
+                            content_type=content_type)
 
     size = request.GET.get('size', THUMBNAIL_DEFAULT_SIZE)
     size, err_msg = parse_thumbnail_size(size)
@@ -226,6 +224,8 @@ def share_link_latest_entry(request, fileshare, size, path):
         return None
 
     image_path = get_real_path_by_fs_and_req_path(fileshare, path)
+    if not image_path or not check_share_link_creator_permission(fileshare, image_path, operation='view'):
+        return None
 
     obj_id = get_file_id_by_path(repo_id, image_path)
     if obj_id:
@@ -270,6 +270,8 @@ def share_link_thumbnail_get(request, token, size, path):
 @condition(last_modified_func=share_link_latest_entry)
 def _get_authorized_share_link_thumbnail(request, fileshare, size, path):
     image_path = get_real_path_by_fs_and_req_path(fileshare, path)
+    if not image_path or not check_share_link_creator_permission(fileshare, image_path, operation='view'):
+        return HttpResponse(status=403)
 
     repo_id = fileshare.repo_id
     repo = get_repo(repo_id)
