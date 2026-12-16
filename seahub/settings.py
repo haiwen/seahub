@@ -267,6 +267,7 @@ INSTALLED_APPS = [
     'seahub.share',
     'seahub.help',
     'seahub.ai',
+    'seahub.bloxberg',
     'seahub.thumbnail',
     'seahub.password_session',
     'seahub.admin_log',
@@ -1090,6 +1091,15 @@ METADATA_FILE_TYPES = {
 ENABLE_SEAFILE_AI = False
 ENABLE_FACE_RECOGNITION = False
 
+ENABLE_BLOXBERG = False
+BLOXBERG_SERVER = ''
+BLOXBERG_EXPLORER_URL = 'https://blockexplorer.bloxberg.org'
+BLOXBERG_CERTS_STORAGE = ''
+BLOXBERG_CERTS_LIMIT = 1000
+BLOXBERG_PUBLIC_KEY = ''
+BLOXBERG_API_KEY = ''
+BLOXBERG_CA_BUNDLE = True
+
 SEAFILE_AI_SERVER_URL = ''
 SEAFILE_AI_SECRET_KEY = ''
 AI_PRICES = {}
@@ -1426,6 +1436,9 @@ if os.environ.get('ENABLE_SEAFILE_AI'):
     ENABLE_SEAFILE_AI = os.environ.get('ENABLE_SEAFILE_AI', 'false').lower() == 'true'
 SEAFILE_AI_SECRET_KEY = os.environ.get('SEAFILE_AI_SECRET_KEY', '') or SEAFILE_AI_SECRET_KEY
 SEAFILE_AI_SERVER_URL = os.environ.get('SEAFILE_AI_SERVER_URL', '') or SEAFILE_AI_SERVER_URL
+
+if os.environ.get('ENABLE_BLOXBERG'):
+    ENABLE_BLOXBERG = os.environ.get('ENABLE_BLOXBERG', 'false').lower() == 'true'
 
 if os.environ.get('ENABLE_FACE_RECOGNITION'):
     ENABLE_FACE_RECOGNITION = os.environ.get('ENABLE_FACE_RECOGNITION', 'false').lower() == 'true'

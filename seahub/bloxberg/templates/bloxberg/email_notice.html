@@ -1,0 +1,10 @@
+{% extends 'email_base.html' %}
+{% load i18n %}
+
+{% block email_con %}
+<h2>{{ message }}</h2>
+<p>{{ repo_name }}{% if content_type == 'file' %} / {{ file_name }}{% endif %}</p>
+{% if cert_url %}
+<p><a href="{{ site_origin }}{{ cert_url }}">{% trans "View certificate" %}</a></p>
+{% endif %}
+{% endblock %}

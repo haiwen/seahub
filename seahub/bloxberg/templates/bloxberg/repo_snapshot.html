@@ -1,0 +1,32 @@
+{% extends 'base_for_react.html' %}
+{% load seahub_tags i18n avatar_tags %}
+{% load render_bundle from webpack_loader %}
+
+{% block sub_title %}{% trans "Snapshot" %} - {% endblock %}
+
+{% block extra_style %}
+{% render_bundle 'bloxbergRepoSnapshot' 'css' %}
+{% endblock %}
+
+{% block extra_script %}
+<script>
+Object.assign(window.app.pageOptions, {
+  repoID: '{{ repo.id|escapejs }}',
+  repoName: '{{ repo.name|escapejs }}',
+  commitID: '{{ current_commit.id|escapejs }}',
+  commitTime: '{{ current_commit.props.ctime|tsstr_sec }}',
+  commitDesc: '{{ current_commit.props.desc|translate_commit_desc|escapejs }}',
+  commitRelativeTime: '{{ current_commit.props.ctime|translate_seahub_time|escapejs }}',
+  checksums: JSON.parse('{{ checksums|escapejs }}'),
+  transactionId: '{{ transaction_id|escapejs }}',
+  explorerUrl: '{{ explorer_url|escapejs }}',
+  {% if current_commit.props.creator_name %}
+  showAuthor: true,
+  authorAvatarURL: '{% avatar_url current_commit.props.creator_name %}',
+  authorName: '{{ current_commit.props.creator_name|escapejs }}',
+  authorNickName: '{{ current_commit.props.creator_name|email2nickname|escapejs }}',
+  {% endif %}
+});
+</script>
+{% render_bundle 'bloxbergRepoSnapshot' 'js' %}
+{% endblock %}

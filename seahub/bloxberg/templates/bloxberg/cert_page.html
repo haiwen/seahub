@@ -1,0 +1,41 @@
+{% extends 'base_for_react.html' %}
+{% load i18n %}
+{% load render_bundle from webpack_loader %}
+
+{% block sub_title %}{% trans "bloxberg Certificate" %} - {% endblock %}
+
+{% block extra_style %}
+<link rel="stylesheet" href="{{ MEDIA_URL }}js/pdf/web/viewer.css" />
+<link rel="stylesheet" href="{{ MEDIA_URL }}js/pdf/web/custom.css" />
+<link rel="resource" type="application/l10n" href="{{ MEDIA_URL }}js/pdf/web/locale/locale.properties" />
+{% render_bundle 'bloxbergCertificate' 'css' %}
+{% endblock %}
+
+{% block extra_script %}
+<script>
+window.bloxbergCertificate = {
+  pageOptions: {
+    repoId: '{{ repo_id|escapejs }}',
+    repoName: '{{ repo_name|escapejs }}',
+    repoDesc: '{{ repo_desc|escapejs }}',
+    contentName: '{{ content_name|escapejs }}',
+    authors: '{{ authors|escapejs }}',
+    year: '{{ year|escapejs }}',
+    created: '{{ created|escapejs }}',
+    checksum: '{{ checksum|escapejs }}',
+    transactionId: '{{ transaction_id|escapejs }}',
+    path: '{{ path|escapejs }}',
+    pdfUrl: '{{ pdf_url|escapejs }}',
+    metadataUrl: '{{ metadata_url|escapejs }}',
+    historyFileUrl: '{{ history_file_url|escapejs }}',
+    explorerUrl: '{{ explorer_url|escapejs }}',
+  }
+};
+var SEAFILE_FILE_URL = '{{ pdf_url|escapejs }}';
+var SEAFILE_PDFJS_DIR = '{{ MEDIA_URL|escapejs }}js/pdf';
+</script>
+<script src="{{ MEDIA_URL }}js/pdf/build/pdf.js"></script>
+{% render_bundle 'bloxbergCertificate' 'js' %}
+<script src="{{ MEDIA_URL }}js/pdf/web/viewer.js"></script>
+<script src="https://unpkg.com/@bloxberg-org/blockcerts-verifier@1.2.2/dist/main.js"></script>
+{% endblock %}

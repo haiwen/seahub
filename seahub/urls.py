@@ -1153,3 +1153,9 @@ if getattr(settings, 'ENABLE_SEAFILE_AI', False):
     urlpatterns += [
         re_path(r'^api/v2.1/ai/', include('seahub.ai.urls')),
     ]
+
+if getattr(settings, 'ENABLE_BLOXBERG', False):
+    urlpatterns += [
+        re_path(r'^api/v2.1/bloxberg/', include('seahub.bloxberg.api_urls')),
+        re_path(r'^bloxberg/', include('seahub.bloxberg.urls')),
+    ]
