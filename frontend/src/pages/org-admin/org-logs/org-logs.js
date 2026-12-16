@@ -14,27 +14,29 @@ class OrgLogs extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      exportTab: null,
+      exportDialog: null,
     };
+    this.exportDialogId = 0;
   }
 
-  static getDerivedStateFromProps({ currentTab }, { exportTab }) {
-    if (exportTab !== null && exportTab !== currentTab) {
-      return { exportTab: null };
+  static getDerivedStateFromProps({ currentTab }, { exportDialog }) {
+    if (exportDialog && exportDialog.tab !== currentTab) {
+      return { exportDialog: null };
     }
     return null;
   }
 
   openExportExcelDialog = () => {
-    this.setState({ exportTab: this.props.currentTab });
+    this.exportDialogId += 1;
+    this.setState({ exportDialog: { id: this.exportDialogId, tab: this.props.currentTab } });
   };
 
-  closeExportExcelDialog = () => {
-    this.setState({ exportTab: null });
+  closeExportExcelDialog = (dialogId) => {
+    this.setState(({ exportDialog }) => exportDialog?.id === dialogId ? { exportDialog: null } : null);
   };
 
   render() {
-    const { exportTab } = this.state;
+    const { exportDialog } = this.state;
     const { currentTab, onNavItemClick } = this.props;
     const canExport = currentTab !== 'repo-transfer' && currentTab !== 'group-member-audit';
     return (
@@ -87,11 +89,12 @@ class OrgLogs extends Component {
             </div>
           </div>
         </div>
-        {canExport && exportTab !== null &&
+        {canExport && exportDialog &&
           <ModalPortal>
             <OrgLogsExportExcelDialog
-              logType={exportTab}
-              toggle={this.closeExportExcelDialog}
+              key={exportDialog.id}
+              logType={exportDialog.tab}
+              toggle={() => this.closeExportExcelDialog(exportDialog.id)}
             />
           </ModalPortal>
         }
