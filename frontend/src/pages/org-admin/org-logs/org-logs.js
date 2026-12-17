@@ -14,72 +14,71 @@ class OrgLogs extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isExportExcelDialogOpen: false,
-      logType: '',
+      exportDialog: null,
     };
+    this.exportDialogId = 0;
   }
 
-  componentDidMount() {
-    let href = window.location.href.split('/');
-    let logtype = href[href.length - 2];
-    if (logtype === 'logadmin') {
-      logtype = 'fileaudit';
+  static getDerivedStateFromProps({ currentTab }, { exportDialog }) {
+    if (exportDialog && exportDialog.tab !== currentTab) {
+      return { exportDialog: null };
     }
-    this.setState({ logType: logtype });
+    return null;
   }
 
-  toggleExportExcelDialog = () => {
-    this.setState({ isExportExcelDialogOpen: !this.state.isExportExcelDialogOpen });
+  openExportExcelDialog = () => {
+    this.exportDialogId += 1;
+    this.setState({ exportDialog: { id: this.exportDialogId, tab: this.props.currentTab } });
   };
-  tabItemClick = (param) => {
-    this.setState({
-      logType: param
-    });
-    this.props.tabItemClick(param);
+
+  closeExportExcelDialog = (dialogId) => {
+    this.setState(({ exportDialog }) => exportDialog?.id === dialogId ? { exportDialog: null } : null);
   };
 
   render() {
-    const { isExportExcelDialogOpen, logType } = this.state;
+    const { exportDialog } = this.state;
+    const { currentTab, onNavItemClick } = this.props;
+    const canExport = currentTab !== 'repo-transfer' && currentTab !== 'group-member-audit';
     return (
       <Fragment>
-        {this.props.currentTab === 'repo-transfer' || this.props.currentTab === 'group-member-audit' ?
-          <MainPanelTopbar toggleSidePanel={this.props.toggleSidePanel} />
-          :
+        {canExport ?
           <MainPanelTopbar {...this.props}>
-            <Button className="btn btn-secondary operation-item" onClick={this.toggleExportExcelDialog}>{gettext('Export Excel')}</Button>
+            <Button className="btn btn-secondary operation-item" onClick={this.openExportExcelDialog}>{gettext('Export Excel')}</Button>
           </MainPanelTopbar>
+          :
+          <MainPanelTopbar toggleSidePanel={this.props.toggleSidePanel} />
         }
         <div className="main-panel-center flex-row">
           <div className="cur-view-container h-100">
             <div className="cur-view-path org-user-nav">
               <ul className="nav gap-6">
-                <li className="nav-item" onClick={() => this.tabItemClick('fileaudit')}>
+                <li className="nav-item" onClick={onNavItemClick}>
                   <Link
-                    className={`nav-link m-0 ${this.props.currentTab === 'fileaudit' ? 'active' : ''}`}
+                    className={`nav-link m-0 ${currentTab === 'fileaudit' ? 'active' : ''}`}
                     to={siteRoot + 'org/logadmin/'} title={gettext('File Access')}>{gettext('File Access')}
                   </Link>
                 </li>
-                <li className="nav-item" onClick={() => this.tabItemClick('file-update')}>
+                <li className="nav-item" onClick={onNavItemClick}>
                   <Link
-                    className={`nav-link m-0 ${this.props.currentTab === 'file-update' ? 'active' : ''}`}
+                    className={`nav-link m-0 ${currentTab === 'file-update' ? 'active' : ''}`}
                     to={siteRoot + 'org/logadmin/file-update/'} title={gettext('File Update')}>{gettext('File Update')}
                   </Link>
                 </li>
-                <li className="nav-item" onClick={() => this.tabItemClick('perm-audit')}>
+                <li className="nav-item" onClick={onNavItemClick}>
                   <Link
-                    className={`nav-link m-0 ${this.props.currentTab === 'perm-audit' ? 'active' : ''}`}
+                    className={`nav-link m-0 ${currentTab === 'perm-audit' ? 'active' : ''}`}
                     to={siteRoot + 'org/logadmin/perm-audit/'} title={gettext('Permission')}>{gettext('Permission')}
                   </Link>
                 </li>
-                <li className="nav-item" onClick={() => this.tabItemClick('repo-transfer')}>
+                <li className="nav-item" onClick={onNavItemClick}>
                   <Link
-                    className={`nav-link m-0 ${this.props.currentTab === 'repo-transfer' ? 'active' : ''}`}
+                    className={`nav-link m-0 ${currentTab === 'repo-transfer' ? 'active' : ''}`}
                     to={siteRoot + 'org/logadmin/repo-transfer/'} title={gettext('Repo Transfer')}>{gettext('Repo Transfer')}
                   </Link>
                 </li>
-                <li className="nav-item" onClick={() => this.tabItemClick('group-member-audit')}>
+                <li className="nav-item" onClick={onNavItemClick}>
                   <Link
-                    className={`nav-link m-0 ${this.props.currentTab === 'group-member-audit' ? 'active' : ''}`}
+                    className={`nav-link m-0 ${currentTab === 'group-member-audit' ? 'active' : ''}`}
                     to={siteRoot + 'org/logadmin/group-member-audit/'} title={gettext('Group Invite')}>{gettext('Group Invite')}
                   </Link>
                 </li>
@@ -90,11 +89,12 @@ class OrgLogs extends Component {
             </div>
           </div>
         </div>
-        {isExportExcelDialogOpen &&
+        {canExport && exportDialog &&
           <ModalPortal>
             <OrgLogsExportExcelDialog
-              logType={logType}
-              toggle={this.toggleExportExcelDialog}
+              key={exportDialog.id}
+              logType={exportDialog.tab}
+              toggle={() => this.closeExportExcelDialog(exportDialog.id)}
             />
           </ModalPortal>
         }
@@ -105,7 +105,7 @@ class OrgLogs extends Component {
 
 const propTypes = {
   currentTab: PropTypes.string.isRequired,
-  tabItemClick: PropTypes.func.isRequired,
+  onNavItemClick: PropTypes.func.isRequired,
   children: PropTypes.any.isRequired,
 };
 
