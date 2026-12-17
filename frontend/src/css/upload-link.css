@@ -26,8 +26,12 @@ body {
 }
 
 #upload-link-panel .warning-icon {
-  color: #f25041;
+  color: #F42020;
   font-size: 48px;
+}
+
+#upload-link-panel .warning-icon .seafile-multicolor-icon {
+  color: inherit;
 }
 
 #upload-link-drop-zone {

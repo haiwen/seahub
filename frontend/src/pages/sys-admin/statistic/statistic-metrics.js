@@ -161,7 +161,7 @@ class StatisticMetrics extends Component {
           {loading ? (
             <Loading />
           ) : error ? (
-            <div className="error text-danger">{error}</div>
+            <div className="error">{error}</div>
           ) : (
             <div className="metrics-container">
               <div className="card">

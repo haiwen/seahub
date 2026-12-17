@@ -21,7 +21,7 @@ class ForbidUploadListItem extends React.Component {
         <td>
           <div className="d-flex align-items-center">
             <span className="d-flex align-items-center upload-failure-icon mr-2" aria-hidden="true">
-              <Icon symbol="info" />
+              <Icon symbol="exclamation-circle" />
             </span>
             <span
               className="upload-failure-msg"
