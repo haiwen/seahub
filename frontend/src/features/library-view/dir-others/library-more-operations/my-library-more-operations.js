@@ -89,7 +89,7 @@ class LibraryMoreOperations extends React.Component {
       case 'Archive':
         this.onArchiveToggle();
         break;
-      case 'Certify on bloxberg':
+      case 'Blockchain Certify':
         this.onCertifyLibraryToggle();
         break;
       case 'Blockchain Certificates':

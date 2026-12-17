@@ -119,7 +119,9 @@ class LibraryOperationMenu extends React.Component {
       operations.push('Office Suite');
     }
     if (enableBloxberg) {
-      operations.push('Certify on bloxberg');
+      if (!repo.encrypted) {
+        operations.push('Blockchain Certify');
+      }
       operations.push('Blockchain Certificates');
     }
     return operations;
@@ -202,8 +204,8 @@ class LibraryOperationMenu extends React.Component {
       case 'Archive':
         translateResult = this.props.repo && this.props.repo.archive_status === 'archived' ? gettext('Unarchive') : gettext('Archive');
         break;
-      case 'Certify on bloxberg':
-        translateResult = gettext('Certify on bloxberg');
+      case 'Blockchain Certify':
+        translateResult = gettext('Blockchain Certify');
         break;
       case 'Blockchain Certificates':
         translateResult = gettext('Blockchain Certificates');

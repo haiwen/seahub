@@ -12,14 +12,13 @@ import OpIcon from '@/components/op-icon';
 import Rename from '@/components/rename';
 import { DIR_COLUMN_KEYS } from '@/constants/dir-column-config';
 import { EVENT_BUS_TYPE } from '@/constants/event-bus-type';
-import { CertifyFileButton } from '@/features/bloxberg';
 import CreatorFormatter from '@/features/metadata/components/cell-formatter/creator';
 import FileTagsFormatter from '@/features/metadata/components/cell-formatter/file-tags';
 import { PRIVATE_COLUMN_KEY } from '@/features/metadata/constants';
 import { getNumberDisplayString } from '@/features/metadata/utils/cell';
 import { Dirent } from '@/models';
 import { imageThumbnailCenter, videoThumbnailCenter } from '@/services/thumbnail-center';
-import { gettext, siteRoot, mediaUrl, enableVideoThumbnail, enablePDFThumbnail, enableThumbnailServer, enableBloxberg } from '@/utils/constants';
+import { gettext, siteRoot, mediaUrl, enableVideoThumbnail, enablePDFThumbnail, enableThumbnailServer } from '@/utils/constants';
 import TextTranslation from '@/utils/text-translation';
 import { formatUnixWithTimezone } from '@/utils/time';
 import URLDecorator from '@/utils/url-decorator';
@@ -807,24 +806,14 @@ class DirentListItem extends React.Component {
                 }
               </span>
               {this.state.isOperationShow && (
-                <div className="d-flex align-items-center">
-                  {enableBloxberg && this.props.isRepoOwner && dirent.permission === 'rw' && !isDir && (
-                    <CertifyFileButton
-                      repoID={this.props.repoID}
-                      filePath={this.getDirentPath(dirent)}
-                      fileName={dirent.name}
-                      direntId={dirent.id}
-                    />
-                  )}
-                  <CustomDropdown
-                    target={`item-dropdown-${dirent.id}`}
-                    items={this.getItemMenuList(dirent, true)}
-                    triggerClassName="op-icon mr-0"
-                    adaptivePlacement={true}
-                    freezeItem={this.props.freezeItem}
-                    unfreezeItem={this.unfreezeItem}
-                  />
-                </div>
+                <CustomDropdown
+                  target={`item-dropdown-${dirent.id}`}
+                  items={this.getItemMenuList(dirent, true)}
+                  triggerClassName="op-icon mr-0"
+                  adaptivePlacement={true}
+                  freezeItem={this.props.freezeItem}
+                  unfreezeItem={this.unfreezeItem}
+                />
               )}
             </div>
           )}

@@ -5,7 +5,7 @@ import { Dirent } from '@/models';
 import EventBus, { eventBus as globalEventBus } from '@/utils/event-bus';
 import TextTranslation from '@/utils/text-translation';
 import { Utils } from '@/utils/utils';
-import { lockFile, unlockFile, batchLockFile, batchUnlockFile, freezeDocument, unfreezeDocument, exportDocx, exportMarkdown, exportSdoc, openHistory, openViaClient, openByDefault, openWithOnlyOffice, toggleStar, convertWithOnlyOffice } from './dirent-operations';
+import { lockFile, unlockFile, batchLockFile, batchUnlockFile, freezeDocument, unfreezeDocument, exportDocx, exportMarkdown, exportSdoc, openHistory, openViaClient, openByDefault, openWithOnlyOffice, toggleStar, convertWithOnlyOffice, certifyFileOnBloxberg } from './dirent-operations';
 
 // Base handlers that all dirent views can use
 export const menuHandlers = {
@@ -180,5 +180,9 @@ export const menuHandlers = {
 
   [TextTranslation.ONLYOFFICE_CONVERT.key]: async ({ repoID, path, dirent, loadDirentList }) => {
     convertWithOnlyOffice(repoID, path, dirent, loadDirentList);
+  },
+
+  [TextTranslation.BLOCKCHAIN_CERTIFY.key]: ({ repoID, path, dirent }) => {
+    certifyFileOnBloxberg(repoID, path, dirent);
   },
 };
