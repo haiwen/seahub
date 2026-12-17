@@ -13,6 +13,7 @@ urlpatterns = [
     path('statistics-admin/active-users/', react_fake_view, name='org_statistics_admin_active_users'),
     path('statistics-admin/traffic/', react_fake_view, name='org_statistics_admin_traffic'),
     path('statistics-admin/ai/', react_fake_view, name='org_statistics_admin_ai'),
+    path('statistics-admin/reports/', react_fake_view, name='org_statistics_admin_reports'),
 
     path('deviceadmin/desktop-devices/', react_fake_view, name='org_device_admin'),
     path('deviceadmin/mobile-devices/', react_fake_view, name='org_device_admin_mobile_devices'),
