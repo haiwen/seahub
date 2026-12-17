@@ -1091,15 +1091,6 @@ METADATA_FILE_TYPES = {
 ENABLE_SEAFILE_AI = False
 ENABLE_FACE_RECOGNITION = False
 
-ENABLE_BLOXBERG = False
-BLOXBERG_SERVER = ''
-BLOXBERG_EXPLORER_URL = 'https://blockexplorer.bloxberg.org'
-BLOXBERG_CERTS_STORAGE = ''
-BLOXBERG_CERTS_LIMIT = 1000
-BLOXBERG_PUBLIC_KEY = ''
-BLOXBERG_API_KEY = ''
-BLOXBERG_CA_BUNDLE = True
-
 SEAFILE_AI_SERVER_URL = ''
 SEAFILE_AI_SECRET_KEY = ''
 AI_PRICES = {}
@@ -1154,6 +1145,19 @@ def get_llm_price(models):
             }
 
     return prices
+
+
+##############################
+#    bloxberg certification  #
+##############################
+ENABLE_BLOXBERG = False
+BLOXBERG_SERVER = ''
+BLOXBERG_EXPLORER_URL = 'https://blockexplorer.bloxberg.org'
+BLOXBERG_CERTS_STORAGE = ''
+BLOXBERG_CERTS_LIMIT = 1000
+BLOXBERG_PUBLIC_KEY = ''
+BLOXBERG_API_KEY = ''
+BLOXBERG_CA_BUNDLE = True
 
 d = os.path.dirname
 EVENTS_CONFIG_FILE = os.environ.get(
@@ -1437,15 +1441,15 @@ if os.environ.get('ENABLE_SEAFILE_AI'):
 SEAFILE_AI_SECRET_KEY = os.environ.get('SEAFILE_AI_SECRET_KEY', '') or SEAFILE_AI_SECRET_KEY
 SEAFILE_AI_SERVER_URL = os.environ.get('SEAFILE_AI_SERVER_URL', '') or SEAFILE_AI_SERVER_URL
 
-if os.environ.get('ENABLE_BLOXBERG'):
-    ENABLE_BLOXBERG = os.environ.get('ENABLE_BLOXBERG', 'false').lower() == 'true'
-
 if os.environ.get('ENABLE_FACE_RECOGNITION'):
     ENABLE_FACE_RECOGNITION = os.environ.get('ENABLE_FACE_RECOGNITION', 'false').lower() == 'true'
 
 ENABLE_FACE_RECOGNITION = ENABLE_METADATA_MANAGEMENT and ENABLE_SEAFILE_AI and ENABLE_FACE_RECOGNITION
 
 ENABLE_AI_CHAT = ENABLE_SEAFILE_AI
+
+if os.environ.get('ENABLE_BLOXBERG'):
+    ENABLE_BLOXBERG = os.environ.get('ENABLE_BLOXBERG', 'false').lower() == 'true'
 
 SEAFEVENTS_SERVER_URL = 'http://127.0.0.1:8889'
 
