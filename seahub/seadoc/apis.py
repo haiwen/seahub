@@ -2987,6 +2987,9 @@ class SdocRelatedUsers(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         repo_id = uuid_map.repo_id
+        if not check_folder_permission(request, repo_id, '/'):
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+
         org_id = get_org_id_by_repo_id(repo_id)
         related_users = []
         try:
