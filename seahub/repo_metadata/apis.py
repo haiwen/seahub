@@ -634,7 +634,8 @@ class MetadataRecord(APIView):
             error_msg = f'The metadata module is disabled for repo {repo_id}.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        if not can_read_metadata(request, repo_id):
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -2213,7 +2214,8 @@ class MetadataTags(APIView):
             error_msg = f'Library {repo_id} not found.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        if not can_read_metadata(request, repo_id):
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -2297,7 +2299,8 @@ class MetadataTags(APIView):
             error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        if not can_read_metadata(request, repo_id):
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -2382,7 +2385,8 @@ class MetadataTags(APIView):
             error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        if not can_read_metadata(request, repo_id):
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -2650,7 +2654,8 @@ class MetadataFileTags(APIView):
             error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        if not can_read_metadata(request, repo_id):
+        permission = check_folder_permission(request, repo_id, '/')
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
