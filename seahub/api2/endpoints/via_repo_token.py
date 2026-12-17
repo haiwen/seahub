@@ -6,12 +6,14 @@ import logging
 import posixpath
 import requests
 import time
+from urllib.parse import quote
 
 from django.contrib.auth.hashers import check_password
 from django.db import transaction
 from django.http import HttpResponse
 from django.utils.translation import gettext as _
 from rest_framework import status
+from rest_framework.negotiation import DefaultContentNegotiation
 from rest_framework.response import Response
 
 from rest_framework.views import APIView
@@ -24,6 +26,7 @@ from seahub.repo_api_tokens.utils import get_dir_file_info_list, get_repo_for_li
     check_share_link_target
 from seahub.api2.throttling import UserRateThrottle
 from seahub.api2.utils import api_error, to_python_boolean, send_share_link_emails
+from seahub.api2.endpoints.utils import convert_file_token, sdoc_export_to_md
 from seahub.repo_metadata.constants import METADATA_RECORD_UPDATE_LIMIT
 from seahub.repo_metadata.metadata_server_api import (
     InvalidMetadataColumnName, MetadataServerAPI, list_metadata_view_records,
@@ -511,6 +514,67 @@ class ViaRepoDownloadLinkView(APIView):
             use_onetime=settings.FILESERVER_TOKEN_ONCE_ONLY)
         download_url = gen_file_get_url(token, filename)
         return Response(download_url)
+
+
+class ViaRepoSdocToMarkdownView(APIView):
+    authentication_classes = (RepoAPITokenAuthentication, )
+    throttle_classes = (UserRateThrottle,)
+
+    class ContentNegotiation(DefaultContentNegotiation):
+        def select_renderer(self, request, renderers, format_suffix=None):
+            if 'text/markdown' in request.META.get('HTTP_ACCEPT', ''):
+                for renderer in renderers:
+                    if renderer.media_type == 'application/json':
+                        return renderer, renderer.media_type
+            return super().select_renderer(request, renderers, format_suffix)
+
+    content_negotiation_class = ContentNegotiation
+
+    def get(self, request):
+        path = request.GET.get('path')
+        if not path:
+            return api_error(status.HTTP_400_BAD_REQUEST, 'path invalid.')
+
+        path = normalize_file_path(path)
+        if not path or not path.lower().endswith('.sdoc'):
+            return api_error(status.HTTP_400_BAD_REQUEST, 'sdoc path invalid.')
+
+        repo_id = request.repo_api_token_obj.repo_id
+        repo = seafile_api.get_repo(repo_id)
+        if not repo:
+            return api_error(status.HTTP_404_NOT_FOUND, 'Library %s not found.' % repo_id)
+
+        if not check_folder_permission_by_repo_api(request, repo_id, path):
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+
+        try:
+            file_id = seafile_api.get_file_id_by_path(repo_id, path)
+        except SearpcError as e:
+            logger.error(e)
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
+
+        if not file_id:
+            return api_error(status.HTTP_404_NOT_FOUND, 'File not found')
+
+        filename = os.path.basename(path)
+        doc_uuid = get_seadoc_file_uuid(repo, path)
+        file_token = convert_file_token(
+            repo_id, file_id, filename, request.repo_api_token_obj.app_name, doc_uuid)
+        try:
+            markdown_response = sdoc_export_to_md(path, doc_uuid, file_token, 'sdoc', 'md')
+        except Exception as e:
+            logger.exception('Failed to export sdoc %s to Markdown: %s', path, e)
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Failed to convert sdoc to Markdown')
+
+        if not markdown_response.ok:
+            logger.error('Failed to export sdoc %s to Markdown: %s', path, markdown_response.text)
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Failed to convert sdoc to Markdown')
+
+        response = HttpResponse(content_type='text/markdown; charset=utf-8')
+        markdown_filename = quote('%s.md' % filename[:-5])
+        response['Content-Disposition'] = 'attachment; filename=%s' % markdown_filename
+        response.write(markdown_response.content)
+        return response
 
 
 class RepoInfoView(APIView):

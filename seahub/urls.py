@@ -116,7 +116,8 @@ from seahub.api2.endpoints.public_repos_search import PublishedRepoSearchView
 from seahub.api2.endpoints.recent_added_files import RecentAddedFilesView
 from seahub.api2.endpoints.repo_api_tokens import RepoAPITokensView, RepoAPITokenView, RepoNotificationJwtTokenView
 from seahub.api2.endpoints.via_repo_token import ViaRepoDirView, ViaRepoUploadLinkView, RepoInfoView, \
-    ViaRepoDownloadLinkView, ViaRepoBatchMove, ViaRepoBatchCopy, ViaRepoBatchDelete, ViaRepoTokenFile, \
+    ViaRepoDownloadLinkView, ViaRepoSdocToMarkdownView, ViaRepoBatchMove, ViaRepoBatchCopy, \
+    ViaRepoBatchDelete, ViaRepoTokenFile, \
     ViaRepoMoveDir, ViaRepoMetadataRecords, \
     ViaRepoMetadataViews, ViaRepoMetadataTags, ViaRepoMetadataViewsDuplicateView, ViaRepoMetadataViewsMoveView, \
     ViaRepoMetadataTagsStatusManage, ViaRepoMetadataViewsDetailView, ViaRepoMetadataTagsLinks, ViaRepoMetadataFileTags, \
@@ -518,6 +519,8 @@ urlpatterns = [
     re_path(r'^api/v2.1/via-repo-token/dir/$', ViaRepoDirView.as_view(), name='via-repo-dir'),
     re_path(r'^api/v2.1/via-repo-token/upload-link/$', ViaRepoUploadLinkView.as_view(), name='via-upload-link'),
     re_path(r'^api/v2.1/via-repo-token/download-link/$', ViaRepoDownloadLinkView.as_view(), name='via-download-link'),
+    re_path(r'^api/v2.1/via-repo-token/sdoc-to-markdown/$',
+            ViaRepoSdocToMarkdownView.as_view(), name='via-sdoc-to-markdown'),
     re_path(r'^api/v2.1/via-repo-token/repo-info/$', RepoInfoView.as_view(), name='via-fetch-repo'),
     re_path(r'^api/v2.1/via-repo-token/search-files/$', ViaRepoSearchFilesView.as_view(), name='via-repo-token-search-files'),
     re_path(r'^api/v2.1/via-repo-token/sync-batch-move-item/$', ViaRepoBatchMove.as_view(), name='via-repo-token-move'),

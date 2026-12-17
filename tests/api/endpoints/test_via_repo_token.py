@@ -5,6 +5,7 @@ import os
 
 import json
 import uuid
+from unittest.mock import Mock, patch
 
 from django.urls import reverse
 from seaserv import seafile_api
@@ -309,6 +310,82 @@ class ViaUploadLinkTest(BaseTestCase):
         resp = self.client.get(self.url, data=data, **headers)
         self.assertEqual(200, resp.status_code)
         assert resp.content
+
+
+class ViaRepoSdocToMarkdownTest(BaseTestCase):
+
+    def setUp(self):
+        self.repo_id = self.repo.id
+        self.file_path = self.create_file(
+            repo_id=self.repo_id,
+            parent_dir='/',
+            filename='document.sdoc',
+            username=self.user.username,
+        )
+        self.read_token = RepoAPITokens.objects.create_token(
+            'sdoc-app', self.repo_id, self.user.username, permission='r')
+        self.url = reverse('via-sdoc-to-markdown')
+        self.logout()
+
+    def tearDown(self):
+        RepoAPITokens.objects.filter(repo_id=self.repo_id).delete()
+        self.remove_repo(self.repo_id)
+
+    def _auth_header(self, token=None):
+        token = token or self.read_token
+        return {'HTTP_AUTHORIZATION': 'token ' + token.token}
+
+    @patch('seahub.api2.endpoints.via_repo_token.sdoc_export_to_md')
+    @patch('seahub.api2.endpoints.via_repo_token.convert_file_token', return_value='file-token')
+    @patch('seahub.api2.endpoints.via_repo_token.get_seadoc_file_uuid', return_value='doc-uuid')
+    def test_get_converts_sdoc_to_markdown(self, get_doc_uuid, convert_token, export):
+        export.return_value = Mock(ok=True, content=b'# Markdown', text='')
+        resp = self.client.get(
+            self.url,
+            {'path': self.file_path},
+            HTTP_ACCEPT='text/markdown',
+            **self._auth_header(),
+        )
+
+        self.assertEqual(200, resp.status_code)
+        self.assertEqual(b'# Markdown', resp.content)
+        self.assertEqual('text/markdown; charset=utf-8', resp['Content-Type'])
+        get_doc_uuid.assert_called_once()
+        convert_token.assert_called_once()
+        export.assert_called_once_with(self.file_path, 'doc-uuid', 'file-token', 'sdoc', 'md')
+
+    def test_get_rejects_missing_path(self):
+        resp = self.client.get(self.url, **self._auth_header())
+
+        self.assertEqual(400, resp.status_code)
+
+    def test_get_rejects_non_sdoc_path(self):
+        resp = self.client.get(
+            self.url,
+            {'path': '/document.txt'},
+            HTTP_ACCEPT='text/markdown',
+            **self._auth_header(),
+        )
+
+        self.assertEqual(400, resp.status_code)
+        self.assertEqual('application/json', resp['Content-Type'].split(';')[0])
+
+    def test_get_requires_repo_read_permission(self):
+        no_permission_token = RepoAPITokens.objects.create_token(
+            'no-permission-app', self.repo_id, self.user.username, permission='')
+        resp = self.client.get(
+            self.url, {'path': self.file_path}, **self._auth_header(no_permission_token))
+
+        self.assertEqual(403, resp.status_code)
+
+    @patch('seahub.api2.endpoints.via_repo_token.sdoc_export_to_md')
+    @patch('seahub.api2.endpoints.via_repo_token.convert_file_token', return_value='file-token')
+    @patch('seahub.api2.endpoints.via_repo_token.get_seadoc_file_uuid', return_value='doc-uuid')
+    def test_get_returns_error_when_conversion_fails(self, get_doc_uuid, convert_token, export):
+        export.return_value = Mock(ok=False, content=b'', text='conversion failed')
+        resp = self.client.get(self.url, {'path': self.file_path}, **self._auth_header())
+
+        self.assertEqual(500, resp.status_code)
 
 
 # class ViaRepoMetadataViewsTest(BaseTestCase):
