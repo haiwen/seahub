@@ -186,7 +186,7 @@ class RepoTagView(APIView):
             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
         # resource check
-        repo_tag = RepoTags.objects.get_repo_tag_by_id(repo_tag_id)
+        repo_tag = RepoTags.objects.get_repo_tag_in_repo(repo_id, repo_tag_id)
         if not repo_tag:
             error_msg = 'repo_tag not found.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
@@ -211,7 +211,7 @@ class RepoTagView(APIView):
         """delete one repo_tag
         """
         # resource check
-        repo_tag = RepoTags.objects.get_repo_tag_by_id(repo_tag_id)
+        repo_tag = RepoTags.objects.get_repo_tag_in_repo(repo_id, repo_tag_id)
         if not repo_tag:
             error_msg = 'repo_tag not found.'
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
@@ -222,7 +222,7 @@ class RepoTagView(APIView):
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         try:
-            RepoTags.objects.delete_repo_tag(repo_tag_id)
+            repo_tag.delete()
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'

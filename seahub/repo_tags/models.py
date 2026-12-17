@@ -20,6 +20,12 @@ class RepoTagsManager(models.Manager):
         except self.model.DoesNotExist:
             return None
 
+    def get_repo_tag_in_repo(self, repo_id, repo_tag_id):
+        try:
+            return self.get(repo_id=repo_id, pk=repo_tag_id)
+        except self.model.DoesNotExist:
+            return None
+
     def create_repo_tag(self, repo_id, tag_name, tag_color):
         try:
             return super(RepoTagsManager, self).get(repo_id=repo_id, name=tag_name, color=tag_color)
