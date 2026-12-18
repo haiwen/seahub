@@ -22,12 +22,9 @@ class InputItem extends Component {
     super(props);
     this.state = {
       isBtnsShown: false,
+      isSubmitEnabled: false,
       value: props.value,
     };
-  }
-
-  UNSAFE_componentWillReceiveProps(nextProps) {
-    this.setState({ value: nextProps.value });
   }
 
   toggleBtns = () => {
@@ -46,7 +43,10 @@ class InputItem extends Component {
   };
 
   onInputChange = (e) => {
-    this.setState({ value: e.target.value });
+    this.setState({
+      value: e.target.value,
+      isSubmitEnabled: e.target.value != this.props.value
+    });
   };
 
   onSubmit = () => {
@@ -58,7 +58,7 @@ class InputItem extends Component {
   };
 
   render() {
-    const { isBtnsShown, value } = this.state;
+    const { isBtnsShown, isSubmitEnabled, value } = this.state;
     const { helpTip, displayName, inputType, disabled, inputAddon } = this.props;
     const input = (
       <Input
@@ -98,6 +98,7 @@ class InputItem extends Component {
                 className="web-setting-icon-btn web-setting-icon-btn-submit"
                 onMouseDown={this.onSubmit}
                 title={gettext('Submit')}
+                disabled={!isSubmitEnabled}
               >
                 <Icon symbol="check" />
               </Button>
