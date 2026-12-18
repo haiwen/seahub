@@ -34,7 +34,7 @@ class TaggedFilesView(APIView):
             error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        repo_tag = RepoTags.objects.get_repo_tag_by_id(repo_tag_id)
+        repo_tag = RepoTags.objects.get_repo_tag_in_repo(repo_id, repo_tag_id)
         if not repo_tag:
             error_msg = 'repo_tag %s not found.' % repo_tag_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
@@ -45,6 +45,6 @@ class TaggedFilesView(APIView):
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         # get tagged files dict
-        tagged_files = get_tagged_files(repo, repo_tag_id)
+        tagged_files = get_tagged_files(repo, repo_tag.pk)
 
         return Response(tagged_files, status=status.HTTP_200_OK)

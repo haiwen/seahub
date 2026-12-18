@@ -31,6 +31,32 @@ VALID_SHARE_LINK_SCOPE = [
 ]
 
 
+def check_share_link_creator_permission(share_link, path, *, operation):
+    from seahub.utils.repo import parse_repo_perm
+
+    permission = seafile_api.check_permission_by_path(share_link.repo_id, path, share_link.username)
+    if not permission or permission == PERMISSION_INVISIBLE:
+        return False
+    if operation == 'upload':
+        # Match the write permission required to create an upload-enabled share link.
+        return permission == PERMISSION_READ_WRITE
+    if operation == 'download':
+        return parse_repo_perm(permission).can_download
+    if operation == 'view':
+        return parse_repo_perm(permission).can_preview
+    return False
+
+
+def resolve_share_link_relative_path(share_path, relative_path):
+    """Resolve a URL path relative to a shared directory without leaving it."""
+    if not isinstance(relative_path, str) or '\\' in relative_path or '\0' in relative_path:
+        return None
+    components = relative_path.split('/')
+    if any(part in ('.', '..') for part in components):
+        return None
+    return '/' + '/'.join(part for part in share_path.split('/') + components if part)
+
+
 def normalize_custom_permission_name(permission):
     try:
         if CUSTOM_PERMISSION_PREFIX in permission:

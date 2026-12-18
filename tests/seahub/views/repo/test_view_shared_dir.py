@@ -1,4 +1,5 @@
 import os
+from unittest.mock import patch
 from django.urls import reverse
 from django.test import TestCase
 from seaserv import seafile_api
@@ -41,6 +42,13 @@ class SharedDirTest(TestCase, Fixtures):
         )
         self.assertEqual(200, resp.status_code)
         self.assertTemplateUsed(resp, 'error.html')
+
+    def test_creator_permission_is_checked_on_requested_subdir(self):
+        path = self.folder.rstrip('/') + '/'
+        with patch('seahub.share.utils.seafile_api.check_permission_by_path', return_value=None) as check:
+            response = self.client.get(reverse('view_shared_dir', args=[self.fs.token]), {'p': path})
+        check.assert_called_once_with(self.repo.id, path, self.fs.username)
+        self.assertContains(response, 'Permission denied')
 
     def test_view_raw_file_via_shared_dir(self):
         resp = self.client.get(

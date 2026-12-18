@@ -3,12 +3,12 @@ import hashlib
 import os
 import json
 import logging
-import posixpath
 import datetime
 
 from django.utils.translation import gettext as _
 from urllib.parse import quote
 from django.http import HttpResponse
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import condition
 
 from seaserv import get_repo, get_file_id_by_path
@@ -21,7 +21,8 @@ import seahub.settings as settings
 from seahub.thumbnail.utils import generate_thumbnail, generate_thumbnail_key, \
     get_thumbnail_src, get_share_link_thumbnail_src
 from seahub.thumbnail.sizes import parse_thumbnail_size
-from seahub.share.models import FileShare, check_share_link_common
+from seahub.share.models import FileShare, check_share_link_access_by_scope, check_share_link_common
+from seahub.share.utils import check_share_link_creator_permission, resolve_share_link_relative_path
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -98,16 +99,17 @@ def get_real_path_by_fs_and_req_path(fileshare, req_path):
     """
 
     if fileshare.s_type == 'd':
-        if fileshare.path == '/':
-            real_path = req_path
-        else:
-            real_path = posixpath.join(fileshare.path, req_path.lstrip('/'))
-    else:
-        real_path = fileshare.path
-
-    return real_path
+        return resolve_share_link_relative_path(fileshare.path, req_path)
+    return fileshare.path
 
 
+def _share_link_thumbnail_scope_allowed(request, fileshare):
+    if settings.SHARE_LINK_LOGIN_REQUIRED and not request.user.is_authenticated:
+        return False
+    return check_share_link_access_by_scope(request, fileshare)
+
+
+@never_cache
 def share_link_thumbnail_create(request, token):
     """generate thumbnail from dir download link page
 
@@ -121,6 +123,12 @@ def share_link_thumbnail_create(request, token):
     if not fileshare:
         err_msg = _("Invalid token.")
         return HttpResponse(json.dumps({"error": err_msg}), status=400,
+                            content_type=content_type)
+
+    if (not _share_link_thumbnail_scope_allowed(request, fileshare)
+            or not check_share_link_common(request, fileshare)[0]):
+        err_msg = _("Permission denied.")
+        return HttpResponse(json.dumps({"error": err_msg}), status=403,
                             content_type=content_type)
 
     repo_id = fileshare.repo_id
@@ -142,6 +150,9 @@ def share_link_thumbnail_create(request, token):
                             content_type=content_type)
 
     real_path = get_real_path_by_fs_and_req_path(fileshare, req_path)
+    if not real_path or not check_share_link_creator_permission(fileshare, real_path, operation='view'):
+        return HttpResponse(json.dumps({'error': _('Permission denied.')}), status=403,
+                            content_type=content_type)
 
     size = request.GET.get('size', THUMBNAIL_DEFAULT_SIZE)
     size, err_msg = parse_thumbnail_size(size)
@@ -160,35 +171,7 @@ def share_link_thumbnail_create(request, token):
                             status=status_code, content_type=content_type)
 
 
-def share_link_latest_entry(request, token, size, path):
-    """Get the last modified time of the thumbnail file for share link."""
-    size, err_msg = parse_thumbnail_size(size)
-    if err_msg:
-        return None
-
-    fileshare = FileShare.objects.get_valid_file_link_by_token(token)
-    if not fileshare:
-        return None
-
-    repo_id = fileshare.repo_id
-    repo = get_repo(repo_id)
-    if not repo:
-        return None
-
-    image_path = get_real_path_by_fs_and_req_path(fileshare, path)
-    thumbnail_key = generate_thumbnail_key(repo_id, image_path)
-    
-    try:
-        thumbnail_file = os.path.join(THUMBNAIL_ROOT, str(size), thumbnail_key)
-        last_modified_time = os.path.getmtime(thumbnail_file)
-        # convert float to datetime obj
-        return datetime.datetime.fromtimestamp(last_modified_time)
-    except Exception as e:
-        logger.error(e)
-        return None
-
-
-@condition(last_modified_func=share_link_latest_entry)
+@never_cache
 def share_link_thumbnail_get(request, token, size, path):
     """ handle thumbnail src from dir download link page
 
@@ -202,11 +185,20 @@ def share_link_thumbnail_get(request, token, size, path):
     if not fileshare:
         return HttpResponse()
 
-    password_check_passed, err_msg = check_share_link_common(request, fileshare)
+    if not _share_link_thumbnail_scope_allowed(request, fileshare):
+        return HttpResponse(status=403)
+
+    password_check_passed, _ = check_share_link_common(request, fileshare)
     if not password_check_passed:
         return HttpResponse()
 
+    return _get_authorized_share_link_thumbnail(request, fileshare, size, path)
+
+
+def _get_authorized_share_link_thumbnail(request, fileshare, size, path):
     image_path = get_real_path_by_fs_and_req_path(fileshare, path)
+    if not image_path or not check_share_link_creator_permission(fileshare, image_path, operation='view'):
+        return HttpResponse(status=403)
 
     repo_id = fileshare.repo_id
     repo = get_repo(repo_id)
@@ -220,10 +212,15 @@ def share_link_thumbnail_get(request, token, size, path):
     if repo.encrypted:
         return HttpResponse()
 
+    return _serve_share_link_thumbnail(request, repo_id, size, image_path)
+
+
+@condition(last_modified_func=latest_entry)
+def _serve_share_link_thumbnail(request, repo_id, size, image_path):
     # Use MD5 of repo_id + path as thumbnail filename
     thumbnail_key = generate_thumbnail_key(repo_id, image_path)
     thumbnail_file = os.path.join(THUMBNAIL_ROOT, str(size), thumbnail_key)
-    
+
     # generate_thumbnail will handle mtime comparison internally
     success, status_code = generate_thumbnail(request, repo_id, size, image_path)
 

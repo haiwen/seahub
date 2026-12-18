@@ -12,7 +12,7 @@ from seahub.auth import login as auth_login, authenticate
 from seahub.auth import get_backends
 from seahub.auth.utils import get_virtual_id_by_email
 from seahub.base.accounts import User
-from seahub.constants import GUEST_USER
+from seahub.constants import DEFAULT_USER, GUEST_USER
 from seahub.invitations.models import Invitation, RepoShareInvitation
 from seahub.invitations.signals import accept_guest_invitation_successful
 from seahub.settings import SITE_ROOT, NOTIFY_ADMIN_AFTER_REGISTRATION
@@ -54,9 +54,9 @@ def token_view(request, token):
                 messages.error(request, _('A user with this email already exists.'))
                 return render(request, 'invitations/token_view.html', {'iv': i, })
             else:
-                # user is inactive
-                # non-guest role user can not accept invitation
-                if user.role != GUEST_USER:
+                # Org admins pre-create inactive accounts for regular user invitations.
+                is_pending_org_invite = i.invite_type == DEFAULT_USER and i.accept_time is None
+                if user.role != GUEST_USER and not is_pending_org_invite:
                     messages.error(request, _('An (inactive) regular account already exists for this mail address, can not proceed to accept the invitation.'))
                     return render(request, 'invitations/token_view.html', {'iv': i, })
                 

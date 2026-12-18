@@ -89,6 +89,7 @@ class ViewFileViaSharedDirTest(TestCase, Fixtures):
 
         with patch('seahub.views.file.seafile_api.check_permission_by_path', side_effect=check_permission) as permission:
             response = self.client.get(url, {'p': path})
+            permission.assert_any_call(self.repo.id, path, self.fs.username)
             permission.assert_any_call(self.repo.id, os.path.dirname(path), self.fs.username)
         self.assertTemplateUsed(response, 'shared_file_view_react.html')
         self.assertFalse(response.context['permissions']['can_edit'])
