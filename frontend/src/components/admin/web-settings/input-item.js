@@ -26,10 +26,8 @@ class InputItem extends Component {
     };
   }
 
-  componentDidUpdate(prevProps) {
-    if (prevProps.value !== this.props.value && this.props.value !== this.state.value) {
-      this.setState({ value: this.props.value });
-    }
+  UNSAFE_componentWillReceiveProps(nextProps) {
+    this.setState({ value: nextProps.value });
   }
 
   toggleBtns = () => {
@@ -50,11 +48,9 @@ class InputItem extends Component {
     this.setState({ value: e.target.value });
   };
 
-  onSubmit = (e) => {
-    e.preventDefault();
-    const value = String(this.state.value == null ? '' : this.state.value).trim();
-    const currentValue = String(this.props.value == null ? '' : this.props.value).trim();
-    if (value != currentValue) {
+  onSubmit = () => {
+    const value = this.state.value.trim();
+    if (value != this.props.value) {
       this.props.saveSetting(this.props.keyText, value);
     }
     this.toggleBtns();
