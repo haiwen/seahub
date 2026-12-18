@@ -124,20 +124,6 @@
   color: var(--bs-body-secondary-color);
 }
 
-.file-chooser-search-empty-img {
-  width: 88px;
-  height: 88px;
-  object-fit: contain;
-  margin-bottom: 1rem;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-.file-chooser-search-empty-text {
-  font-size: .875rem;
-  color: #666;
-}
-
 .file-chooser-search-input {
   position: relative;
 }

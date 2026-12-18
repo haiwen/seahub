@@ -172,7 +172,7 @@ class RepoShareAdminUserShares extends Component {
             : errorMsg
               ? <p className="error text-center mt-8">{errorMsg}</p>
               : items.length == 0
-                ? <EmptyTip text={gettext('No items')} className="h-100 m-0" />
+                ? <EmptyTip text={gettext('No items')} size="sm" className="h-100 m-0" />
                 :
                 <table className="table-hover">
                   <thead>

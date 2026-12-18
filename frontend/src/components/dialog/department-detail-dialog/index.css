@@ -135,16 +135,6 @@
   background-color: transparent;
 }
 
-.department-dialog-member .empty-tip .no-items-img-tip {
-  margin-bottom: 10px;
-}
-
-.department-dialog-member .empty-tip h2 {
-  color: #666;
-  font-weight: normal;
-  font-size: 1rem;
-}
-
 .department-dialog-content .avatar {
   width: 24px;
   height: 24px;

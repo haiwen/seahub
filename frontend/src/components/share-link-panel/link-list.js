@@ -75,7 +75,7 @@ class LinkList extends React.Component {
         </div>
         <div className='share-list-container share-link-list flex-fill'>
           {shareLinks.length == 0 ? (
-            <EmptyTip text={gettext('No items')} className="h-100 m-0" />
+            <EmptyTip text={gettext('No items')} size="sm" className="h-100 m-0" />
           ) : (
             <>
               <table className="table-place-header w-xs-250">

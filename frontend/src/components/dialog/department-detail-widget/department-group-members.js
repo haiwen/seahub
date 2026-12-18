@@ -1,7 +1,8 @@
 import React, { Component, Fragment } from 'react';
 import PropTypes from 'prop-types';
+import SearchEmptyTip from '@/components/search-empty-tip';
 import Tooltip from '@/components/tooltip';
-import { gettext, mediaUrl } from '@/utils/constants';
+import { gettext } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
 import EmptyTip from '../../empty-tip';
 import Icon from '../../icon';
@@ -176,10 +177,10 @@ class DepartmentGroupMembers extends Component {
                 </tbody>
               </table>
             </Fragment>
-            :
-            <EmptyTip tipSrc={`${mediaUrl}img/no-users-tip.png`}>
-              <h2>{keyword ? gettext('No users found') : gettext('No members')}</h2>
-            </EmptyTip>
+            : keyword ?
+              <SearchEmptyTip text={gettext('No users found')} />
+              :
+              <EmptyTip size="sm" text={gettext('No members')} />
           }
         </div>
       </div>

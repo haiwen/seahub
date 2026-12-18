@@ -136,7 +136,7 @@ class RepoWebhookDialog extends React.Component {
           <ModalBody className='webhook-content-body'>
             {loading && <Loading />}
             {!loading && webhookList.length === 0 && (
-              <EmptyTip text={gettext('No webhook')} className="h-100 m-0" />
+              <EmptyTip text={gettext('No webhook')} size="sm" className="h-100 m-0" />
             )}
             {!loading && webhookList.length > 0 && (
               <table className='table-thead-hidden'>
