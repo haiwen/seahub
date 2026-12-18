@@ -1,10 +1,12 @@
 import json
+from unittest.mock import patch
 
 from django.utils import timezone
 from django.urls import reverse
 from django.core import mail
 from django.test import override_settings
 
+from seahub.auth.utils import get_virtual_id_by_email
 from seahub.base.accounts import User
 from seahub.constants import DEFAULT_USER
 from seahub.invitations.models import Invitation
@@ -43,6 +45,17 @@ class TokenViewTest(BaseTestCase):
         self.assertEqual(302, resp.status_code)
         assert Invitation.objects.get(pk=self.iv.pk).accept_time is not None
 
+    @patch('seahub.invitations.views.user_number_over_limit', return_value=True)
+    def test_guest_invitation_does_not_create_user_when_license_is_full(self, mock_limit):
+        resp = self.client.post(self.url, {'password': 'NewPassword123!'})
+
+        self.assertContains(resp, 'The number of users exceeds the limit.')
+        mock_limit.assert_called_once_with(new_users=1)
+        with self.assertRaises(User.DoesNotExist):
+            User.objects.get(email=get_virtual_id_by_email(self.accepter))
+        self.iv.refresh_from_db()
+        self.assertIsNone(self.iv.accept_time)
+
     def _create_inactive_regular_user(self):
         user = User.objects.create_user(self.accepter, '!', is_active=False)
         self.addCleanup(user.delete)
@@ -59,6 +72,30 @@ class TokenViewTest(BaseTestCase):
         user = User.objects.get(email=user.email)
         self.assertTrue(user.is_active)
         self.assertTrue(user.check_password('NewPassword123!'))
+        self.iv.refresh_from_db()
+        self.assertIsNotNone(self.iv.accept_time)
+
+    @patch('seahub.invitations.views.user_number_over_limit', return_value=True)
+    def test_org_invitation_can_be_retried_after_a_license_slot_frees_up(self, mock_limit):
+        user = self._create_inactive_regular_user()
+        self.iv.invite_type = DEFAULT_USER
+        self.iv.save(update_fields=['invite_type'])
+        data = {'password': 'NewPassword123!'}
+
+        resp = self.client.post(self.url, data)
+
+        self.assertContains(resp, 'The number of users exceeds the limit.')
+        user_after_post = User.objects.get(email=user.email)
+        self.assertFalse(user_after_post.is_active)
+        self.assertEqual(user_after_post.enc_password, user.enc_password)
+        self.iv.refresh_from_db()
+        self.assertIsNone(self.iv.accept_time)
+
+        mock_limit.return_value = False
+        resp = self.client.post(self.url, data)
+
+        self.assertEqual(302, resp.status_code)
+        self.assertTrue(User.objects.get(email=user.email).is_active)
         self.iv.refresh_from_db()
         self.assertIsNotNone(self.iv.accept_time)
 

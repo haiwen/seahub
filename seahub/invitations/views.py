@@ -18,6 +18,7 @@ from seahub.invitations.signals import accept_guest_invitation_successful
 from seahub.settings import SITE_ROOT, NOTIFY_ADMIN_AFTER_REGISTRATION
 from registration.models import notify_admins_on_register_complete
 from seahub.utils import send_perm_audit_msg
+from seahub.utils.licenseparse import user_number_over_limit
 from seahub.share.utils import share_dir_to_user
 
 logger = logging.getLogger(__name__)
@@ -49,23 +50,30 @@ def token_view(request, token):
 
         try:
             user = User.objects.get(email=vid)
+        except User.DoesNotExist:
+            user = None
+        else:
             if user.is_active is True:
                 # user is active return exist
                 messages.error(request, _('A user with this email already exists.'))
                 return render(request, 'invitations/token_view.html', {'iv': i, })
-            else:
-                # Org admins pre-create inactive accounts for regular user invitations.
-                is_pending_org_invite = i.invite_type == DEFAULT_USER and i.accept_time is None
-                if user.role != GUEST_USER and not is_pending_org_invite:
-                    messages.error(request, _('An (inactive) regular account already exists for this mail address, can not proceed to accept the invitation.'))
-                    return render(request, 'invitations/token_view.html', {'iv': i, })
-                
-                user.set_password(passwd)
-                user.is_active = True
-                user.save()
-                user = authenticate(username=user.username, password=passwd)
 
-        except User.DoesNotExist:
+            # Org admins pre-create inactive accounts for regular user invitations.
+            is_pending_org_invite = i.invite_type == DEFAULT_USER and i.accept_time is None
+            if user.role != GUEST_USER and not is_pending_org_invite:
+                messages.error(request, _('An (inactive) regular account already exists for this mail address, can not proceed to accept the invitation.'))
+                return render(request, 'invitations/token_view.html', {'iv': i, })
+
+        if user_number_over_limit(new_users=1):
+            messages.error(request, _('The number of users exceeds the limit.'))
+            return render(request, 'invitations/token_view.html', {'iv': i, })
+
+        if user is not None:
+            user.set_password(passwd)
+            user.is_active = True
+            user.save()
+            user = authenticate(username=user.username, password=passwd)
+        else:
             # Create user, set that user as guest.
             user = User.objects.create_user(
                 email=i.accepter, password=passwd, is_active=True)
