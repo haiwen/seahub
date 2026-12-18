@@ -38,6 +38,7 @@ class InputItem extends Component {
     if (!this.state.isBtnsShown) {
       return;
     }
+
     if (this.props.value != this.state.value) {
       this.setState({ value: this.props.value });
     }
@@ -75,24 +76,39 @@ class InputItem extends Component {
         displayName={displayName}
         helpTip={helpTip}
         mainContent={
-          disabled ?
-            <Input type={inputType || 'text'} className={inputType == 'textarea' ? 'web-setting-textarea' : ''} value={value} disabled /> :
-            inputAddon ?
-              <InputGroup>
-                {input}
-                {inputAddon}
-              </InputGroup> : input
+          disabled ? (
+            <Input
+              type={inputType || 'text'}
+              className={inputType == 'textarea' ? 'web-setting-textarea' : ''}
+              value={value}
+              disabled
+            />
+          ) : inputAddon ? (
+            <InputGroup>
+              {input}
+              {inputAddon}
+            </InputGroup>
+          ) : input
         }
         extraContent={
-          isBtnsShown ?
+          isBtnsShown ? (
             <Fragment>
-              <Button color="primary" className="web-setting-icon-btn web-setting-icon-btn-submit" onMouseDown={this.onSubmit} title={gettext('Submit')}>
+              <Button
+                color="primary"
+                className="web-setting-icon-btn web-setting-icon-btn-submit"
+                onMouseDown={this.onSubmit}
+                title={gettext('Submit')}
+              >
                 <Icon symbol="check" />
               </Button>
-              <Button className="ml-1 web-setting-icon-btn web-setting-icon-btn-cancel" title={gettext('Cancel')}>
+              <Button
+                className="ml-1 web-setting-icon-btn web-setting-icon-btn-cancel"
+                title={gettext('Cancel')}
+              >
                 <Icon symbol="close" />
               </Button>
-            </Fragment> : null
+            </Fragment>
+          ) : null
         }
       />
     );
