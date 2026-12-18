@@ -16,7 +16,7 @@ const ViewDetails = ({ viewId, onClose }) => {
       <Header title={view.name} onClose={onClose} />
       <Body>
         <div className="detail-content detail-content-empty">
-          <EmptyTip text={gettext('There is no information to display.')} className="m-0 px-0 py-8" />
+          <EmptyTip text={gettext('There is no information to display.')} size="sm" className="m-0 px-0 py-8" />
         </div>
       </Body>
     </Detail>

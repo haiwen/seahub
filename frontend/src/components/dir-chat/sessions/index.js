@@ -129,7 +129,7 @@ const Sessions = ({ sessionId, embedded = false, onSelect }) => {
           <CenteredLoading />
         )}
         {!shouldShowLoading && displaySessions.length === 0 && (
-          <EmptyTip className="sea-ai-ask-sessions-empty" {...emptyTipProps} />
+          <EmptyTip size="sm" className="sea-ai-ask-sessions-empty" {...emptyTipProps} />
         )}
         {!shouldShowLoading && displaySessions.map((session) => (
           <Session
