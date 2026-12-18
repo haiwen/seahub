@@ -166,11 +166,11 @@
 }
 
 [data-bs-theme="light"] .search-result-none.search-result-no-results-tip::before {
-  background-image: url(../../../media/img/no-results.png);
+  background-image: url(../../../media/img/no-results-48.png);
 }
 
 [data-bs-theme="dark"] .search-result-none.search-result-no-results-tip::before {
-  background-image: url(../../../media/img/no-results-dark.png);
+  background-image: url(../../../media/img/no-results-48-dark.png);
 }
 
 .search-result-container .search-result-none .none-tip {

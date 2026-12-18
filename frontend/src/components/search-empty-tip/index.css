@@ -16,6 +16,18 @@
   flex-shrink: 0;
 }
 
+.search-empty-tip-md .search-empty-tip-img {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+}
+
+.search-empty-tip-lg .search-empty-tip-img {
+  width: 88px;
+  height: 88px;
+  margin-bottom: 24px;
+}
+
 .search-empty-tip-img-dark {
   display: none;
 }
