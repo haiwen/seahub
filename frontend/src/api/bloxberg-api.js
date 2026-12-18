@@ -43,29 +43,22 @@ class BloxbergAPI {
     return this.req.get(url);
   }
 
-  getPdfUrl(transactionId, checksum, path = '', download = false) {
-    const params = new URLSearchParams();
-    if (path) {
-      params.set('p', path);
-    }
-    if (download) {
-      params.set('dl', '1');
-    }
-    const query = params.toString();
-    return `${this.server}/api/v2.1/bloxberg/pdf/${encodeURIComponent(transactionId)}/${encodeURIComponent(checksum)}/${query ? '?' + query : ''}`;
+  listSnapshotDir(certObjId, path = '/') {
+    const url = `${this.server}/api/v2.1/bloxberg/certificates/${encodeURIComponent(certObjId)}/dir/`;
+    return this.req.get(url, { params: { path } });
   }
 
-  getMetadataUrl(transactionId, checksum, path = '') {
-    const query = path ? `?p=${encodeURIComponent(path)}` : '';
-    return `${this.server}/api/v2.1/bloxberg/metadata/${encodeURIComponent(transactionId)}/${encodeURIComponent(checksum)}/${query}`;
+  getPdfUrl(certObjId, download = false) {
+    const query = download ? '?dl=1' : '';
+    return `${this.server}/api/v2.1/bloxberg/certificates/${encodeURIComponent(certObjId)}/pdf/${query}`;
   }
 
-  getCertPageUrl(transactionId, checksum = '', path = '') {
-    if (!checksum) {
-      return `${this.server}/bloxberg/cert/${encodeURIComponent(transactionId)}/`;
-    }
-    const query = path ? `?p=${encodeURIComponent(path)}` : '';
-    return `${this.server}/bloxberg/cert/${encodeURIComponent(transactionId)}/${encodeURIComponent(checksum)}/${query}`;
+  getMetadataUrl(certObjId) {
+    return `${this.server}/api/v2.1/bloxberg/certificates/${encodeURIComponent(certObjId)}/metadata/`;
+  }
+
+  getCertPageUrl(certObjId) {
+    return `${this.server}/bloxberg/cert/${encodeURIComponent(certObjId)}/`;
   }
 }
 

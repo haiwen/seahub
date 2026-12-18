@@ -1,7 +1,7 @@
 import React from 'react';
 import { processor } from '@seafile/seafile-editor';
 import PropTypes from 'prop-types';
-import { gettext, siteRoot, mediaUrl, lang } from '@/utils/constants';
+import { gettext, siteRoot, mediaUrl, lang, enableBloxberg } from '@/utils/constants';
 import dayjs from '@/utils/dayjs';
 import { Utils } from '@/utils/utils';
 import './index.css';
@@ -461,16 +461,22 @@ class NoticeItem extends React.Component {
       const certUrl = parsedDetail.cert_url;
       const safeRepoName = Utils.HTMLescape(parsedDetail.repo_name || '');
       const safeFileName = Utils.HTMLescape(parsedDetail.file_name || '');
-      if (status === 'done' && certUrl) {
+      if (status === 'done') {
         const targetLabel = parsedDetail.content_type === 'dir'
           ? gettext('library {name}').replace('{name}', safeRepoName)
           : gettext('file {name}').replace('{name}', safeFileName);
-        const linkText = parsedDetail.content_type === 'dir'
-          ? gettext('View certified snapshot')
-          : gettext('View & verify certificate');
-        const safeCertUrl = Utils.HTMLescape(certUrl);
-        const notice = `${gettext('Blockchain certification completed for')} ${targetLabel}. <a href="${safeCertUrl}" target="_blank" rel="noopener noreferrer">${linkText}</a>`;
-        return { avatar_url, notice };
+        if (enableBloxberg && certUrl) {
+          const linkText = parsedDetail.content_type === 'dir'
+            ? gettext('View certified snapshot')
+            : gettext('View & verify certificate');
+          const safeCertUrl = Utils.HTMLescape(certUrl);
+          const notice = `${gettext('Blockchain certification completed for')} ${targetLabel}. <a href="${safeCertUrl}" target="_blank" rel="noopener noreferrer">${linkText}</a>`;
+          return { avatar_url, notice };
+        }
+        return {
+          avatar_url,
+          notice: `${gettext('Blockchain certification completed for')} ${targetLabel}.`,
+        };
       }
       return {
         avatar_url,

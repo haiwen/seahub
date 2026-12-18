@@ -3,7 +3,6 @@ import { navigate } from '@gatsbyjs/reach-router';
 import PropTypes from 'prop-types';
 import { createRoot } from 'react-dom/client';
 import { bloxbergAPI } from '@/api/bloxberg-api';
-import { seafileAPI } from '@/api/seafile-api';
 import Loading from '@/components/loading';
 import CommonToolbar from '@/components/toolbar/common-toolbar';
 import {
@@ -22,12 +21,10 @@ import '@/css/search.css';
 import '@/css/repo-snapshot.css';
 
 const {
-  repoID,
+  certObjId,
   repoName,
-  checksums,
   transactionId,
   explorerUrl,
-  commitID,
   commitTime,
   commitDesc,
   commitRelativeTime,
@@ -36,13 +33,6 @@ const {
   authorName,
   authorNickName,
 } = window.app.pageOptions;
-
-let parsedChecksums = {};
-try {
-  parsedChecksums = typeof checksums === 'string' ? JSON.parse(checksums || '{}') : (checksums || {});
-} catch (e) {
-  parsedChecksums = {};
-}
 
 class BloxbergRepoSnapshot extends React.Component {
 
@@ -77,13 +67,14 @@ class BloxbergRepoSnapshot extends React.Component {
     this.setState({
       folderPath,
       folderItems: [],
+      errorMsg: '',
       isLoading: true,
     });
 
-    seafileAPI.listCommitDir(repoID, commitID, folderPath).then((res) => {
+    bloxbergAPI.listSnapshotDir(certObjId, folderPath).then((res) => {
       this.setState({
         isLoading: false,
-        folderItems: res.data.dirent_list || [],
+        folderItems: (res.data && res.data.dirent_list) || [],
       });
     }).catch((error) => {
       this.setState({
@@ -244,7 +235,7 @@ class SnapshotContent extends React.Component {
         <tbody>
           {folderItems.map((item, index) => (
             <SnapshotFolderItem
-              key={index}
+              key={item.path || index}
               item={item}
               folderPath={folderPath}
               renderFolder={this.props.renderFolder}
@@ -281,15 +272,12 @@ class SnapshotFolderItem extends React.Component {
   renderFolder = (e) => {
     e.preventDefault();
     const { item, folderPath } = this.props;
-    this.props.renderFolder(Utils.joinPath(folderPath, item.name));
+    this.props.renderFolder(item.path || Utils.joinPath(folderPath, item.name));
   };
 
   render() {
-    const { item, folderPath } = this.props;
+    const { item } = this.props;
     const { isIconShown } = this.state;
-    const fullPath = Utils.joinPath(folderPath, item.name);
-    const normalizedPath = fullPath.startsWith('/') ? fullPath : `/${fullPath}`;
-    const fileChecksum = parsedChecksums[normalizedPath] || parsedChecksums[fullPath] || '';
 
     if (item.type === 'dir') {
       return (
@@ -308,9 +296,9 @@ class SnapshotFolderItem extends React.Component {
       );
     }
 
-    const certPageUrl = fileChecksum ? bloxbergAPI.getCertPageUrl(transactionId, fileChecksum, normalizedPath) : '';
-    const pdfDownloadUrl = fileChecksum ? bloxbergAPI.getPdfUrl(transactionId, fileChecksum, normalizedPath, true) : '';
-    const fileDownloadUrl = `${siteRoot}repo/${repoID}/${item.obj_id}/download/?file_name=${encodeURIComponent(item.name)}&p=${encodeURIComponent(normalizedPath)}`;
+    const certPageUrl = item.cert_url || '';
+    const pdfDownloadUrl = item.pdf_url ? `${item.pdf_url}${item.pdf_url.includes('?') ? '&' : '?'}dl=1` : '';
+    const fileDownloadUrl = item.file_url || '';
 
     return (
       <tr onMouseOver={this.handleMouseOver} onMouseOut={this.handleMouseOut}>
@@ -318,13 +306,13 @@ class SnapshotFolderItem extends React.Component {
           <img src={Utils.getFileIconUrl(item.name)} alt={gettext('File')} width="24" />
         </td>
         <td>
-          <a
-            href={`${siteRoot}repo/${repoID}/snapshot/files/?obj_id=${item.obj_id}&commit_id=${commitID}&p=${encodeURIComponent(normalizedPath)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {item.name}
-          </a>
+          {certPageUrl ? (
+            <a href={certPageUrl} target="_blank" rel="noopener noreferrer">
+              {item.name}
+            </a>
+          ) : (
+            <span>{item.name}</span>
+          )}
         </td>
         <td>{Utils.bytesToSize(item.size)}</td>
         <td className="text-center">
@@ -351,12 +339,14 @@ class SnapshotFolderItem extends React.Component {
           )}
         </td>
         <td className="text-center">
-          <a
-            href={fileDownloadUrl}
-            className={isIconShown ? '' : 'invisible'}
-          >
-            {gettext('Download File')}
-          </a>
+          {fileDownloadUrl && (
+            <a
+              href={fileDownloadUrl}
+              className={isIconShown ? '' : 'invisible'}
+            >
+              {gettext('Download File')}
+            </a>
+          )}
         </td>
       </tr>
     );

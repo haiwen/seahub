@@ -8,12 +8,13 @@ import shutil
 import tempfile
 import threading
 import zipfile
+from datetime import timedelta
 from pathlib import Path, PurePosixPath, PureWindowsPath
-from urllib.parse import urlencode
 
 import requests
 from django.conf import settings
 from django.db import close_old_connections, transaction
+from django.db.models import F, Q
 from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
@@ -27,7 +28,8 @@ from seahub.utils import get_site_scheme_and_netloc, send_html_email
 from .models import BloxbergCertificate
 from .protocol import CHECKSUM_PATTERN, TRANSACTION_ID_PATTERN, decode_transaction_id, extract_pdf_attachments
 from .settings import get_bloxberg_api_key, get_bloxberg_ca_bundle, get_bloxberg_certs_limit, \
-    get_bloxberg_certs_storage, get_bloxberg_explorer_url, get_bloxberg_public_key, get_bloxberg_server
+    get_bloxberg_certs_storage, get_bloxberg_explorer_url, get_bloxberg_lease_seconds, get_bloxberg_max_attempts, \
+    get_bloxberg_public_key, get_bloxberg_server, is_bloxberg_enabled
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +38,10 @@ CHUNK_SIZE = 64 * 1024
 
 
 class CertificationError(Exception):
+    pass
+
+
+class RetryableCertificationError(CertificationError):
     pass
 
 
@@ -112,8 +118,8 @@ def _post(endpoint, payload, stream=False):
         response.close()
         logger.warning('Bloxberg %s returned HTTP %s on attempt %s', endpoint, status_code, attempt + 1)
         if status_code < 500 and status_code != 429:
-            break
-    raise CertificationError(_('The Bloxberg server could not complete the request.'))
+            raise CertificationError(_('The Bloxberg server could not complete the request.'))
+    raise RetryableCertificationError(_('The Bloxberg server could not complete the request.'))
 
 
 def request_create_certificate(checksums, user_email, metadata):
@@ -181,14 +187,7 @@ def scan_certificates(directory, transaction_id, checksums):
 
 
 def certificate_url(certificate, view_name='bloxberg_certificate'):
-    if not certificate.transaction_id:
-        return ''
-    if certificate.content_type == 'dir':
-        return reverse(view_name, args=[certificate.transaction_id])
-    if not certificate.checksum:
-        return ''
-    url = reverse(view_name, args=[certificate.transaction_id, certificate.checksum])
-    return url + '?' + urlencode({'p': certificate.path})
+    return reverse(view_name, args=[certificate.obj_id]) if certificate.obj_id else ''
 
 
 def explorer_url(transaction_id):
@@ -236,24 +235,40 @@ def send_failure_notification(certificate, metadata):
     _send_notification(certificate, metadata, 'failed', _('Blockchain certification failed'))
 
 
-def _store_certificates(certificate, metadata, transaction_id, checksums, pdfs, storage):
+def _task_state(certificate):
+    # A worker that lost its lease cannot overwrite a newer claim.
+    return BloxbergCertificate.objects.filter(
+        pk=certificate.pk, status=certificate.status,
+        lease_until=certificate.lease_until, attempts=certificate.attempts,
+    )
+
+
+def _update_claimed_task(certificate, **fields):
+    now = timezone.now()
+    fields['lease_until'] = now + timedelta(seconds=get_bloxberg_lease_seconds())
+    if _task_state(certificate).update(updated=now, **fields) != 1:
+        return False
+    for field, value in fields.items():
+        setattr(certificate, field, value)
+    return True
+
+
+def _store_certificates(certificate, checksums, pdfs, storage):
     stored_pdfs = {}
     try:
         with transaction.atomic():
-            current = BloxbergCertificate.objects.select_for_update().get(pk=certificate.pk)
-            if current.status != 'IN_PROGRESS':
+            if not _task_state(certificate).select_for_update().first():
                 return False
             for pdf, _ in pdfs.values():
                 if pdf not in stored_pdfs:
-                    filename = '%s-%s' % (certificate.obj_id, pdf.name)
+                    filename = '%s-%s-%s' % (certificate.obj_id, certificate.attempts, pdf.name)
                     pdf.replace(storage / filename)
                     stored_pdfs[pdf] = filename
 
-            certificate.transaction_id = transaction_id
-            certificate.md = json.dumps(metadata)
             certificate.status = 'DONE'
+            certificate.lease_until = None
+            certificate.error_msg = None
             if certificate.content_type == 'file':
-                certificate.checksum = checksums[certificate.path]
                 pdf, certificate.md_json = pdfs[certificate.checksum]
                 certificate.pdf = stored_pdfs[pdf]
             else:
@@ -262,12 +277,12 @@ def _store_certificates(certificate, metadata, transaction_id, checksums, pdfs, 
                     pdf, md_json = pdfs[checksum]
                     children.append(BloxbergCertificate(
                         repo_id=certificate.repo_id, commit_id=certificate.commit_id, path=path,
-                        transaction_id=transaction_id, content_type='child', content_name=posixpath.basename(path),
+                        transaction_id=certificate.transaction_id, content_type='child', content_name=posixpath.basename(path),
                         owner=certificate.owner, created=certificate.created, checksum=checksum,
                         md=certificate.md, md_json=md_json, pdf=stored_pdfs[pdf], status='DONE',
                     ))
                 BloxbergCertificate.objects.bulk_create(children)
-            certificate.save(update_fields=['transaction_id', 'md', 'status', 'checksum', 'md_json', 'pdf'])
+            certificate.save(update_fields=['status', 'lease_until', 'error_msg', 'md_json', 'pdf', 'updated'])
     except Exception:
         for filename in stored_pdfs.values():
             try:
@@ -278,66 +293,120 @@ def _store_certificates(certificate, metadata, transaction_id, checksums, pdfs, 
     return True
 
 
-def _fail_certification(obj_id, metadata, error):
-    try:
-        message = str(error) if isinstance(error, CertificationError) else _('Blockchain certification could not be completed.')
-        updated = BloxbergCertificate.objects.filter(pk=obj_id, status='IN_PROGRESS').update(
-            status='FAILED', error_msg=message,
-        )
-        if updated:
-            send_failure_notification(BloxbergCertificate.objects.get(pk=obj_id), metadata)
-    except Exception:
-        logger.exception('Could not mark Bloxberg certificate %s as failed', obj_id)
+def _fail_certification(certificate, metadata, message):
+    if _task_state(certificate).update(
+        status='FAILED', error_msg=message, lease_until=None, updated=timezone.now(),
+    ):
+        send_failure_notification(certificate, metadata)
 
 
-def _certify(obj_id, repo):
-    metadata = {'repo_name': repo.name}
+def claim_certification_task(obj_id=None):
+    pending = BloxbergCertificate.objects.filter(status__in=('IN_PROGRESS', 'CERTIFIED')).exclude(content_type='child')
+    if obj_id is not None:
+        pending = pending.filter(pk=obj_id)
+    max_attempts = get_bloxberg_max_attempts()
+    while True:
+        now = timezone.now()
+        candidate = pending.filter(Q(lease_until__isnull=True) | Q(lease_until__lt=now)).order_by('obj_id').first()
+        if not candidate:
+            return None
+        if candidate.attempts >= max_attempts:
+            _fail_certification(candidate, json.loads(candidate.md), 'Exceeded maximum certification retry attempts.')
+            continue
+        lease_until = now + timedelta(seconds=get_bloxberg_lease_seconds())
+        if _task_state(candidate).update(lease_until=lease_until, attempts=F('attempts') + 1, updated=now) == 1:
+            candidate.attempts += 1
+            candidate.lease_until = lease_until
+            return candidate
+
+
+def _certify(certificate):
+    metadata = {}
     try:
-        certificate = BloxbergCertificate.objects.get(pk=obj_id, status='IN_PROGRESS')
-        metadata = build_repo_metadata(certificate.repo_id)
-        send_start_notification(certificate, metadata)
+        repo = seafile_api.get_repo(certificate.repo_id)
+        if not repo:
+            raise CertificationError(_('Library not found.'))
+        if certificate.status == 'IN_PROGRESS':
+            metadata = build_repo_metadata(certificate.repo_id)
+            if certificate.attempts == 1:
+                send_start_notification(certificate, metadata)
+        else:
+            metadata = json.loads(certificate.md)
 
         checksums = _snapshot_checksums(certificate, repo)
         unique_checksums = set(checksums.values())
-        certificates = request_create_certificate(list(dict.fromkeys(checksums.values())), certificate.owner, metadata)
-        transaction_id = decode_transaction_id(certificates).lower()
-        if not re.fullmatch(TRANSACTION_ID_PATTERN, transaction_id):
-            raise CertificationError(_('The Bloxberg server returned an invalid transaction ID.'))
-        for item in certificates:
-            if not re.fullmatch(CHECKSUM_PATTERN, item['crid']) or decode_transaction_id(item).lower() != transaction_id:
+        if not _update_claimed_task(certificate):
+            return
+        if certificate.status == 'IN_PROGRESS':
+            certificates = request_create_certificate(list(dict.fromkeys(checksums.values())), certificate.owner, metadata)
+            transaction_id = decode_transaction_id(certificates).lower()
+            if not re.fullmatch(TRANSACTION_ID_PATTERN, transaction_id):
+                raise CertificationError(_('The Bloxberg server returned an invalid transaction ID.'))
+            for item in certificates:
+                if not isinstance(item, dict) or not isinstance(item.get('crid'), str) or \
+                        not re.fullmatch(CHECKSUM_PATTERN, item['crid']) or decode_transaction_id(item).lower() != transaction_id:
+                    raise CertificationError(_('The Bloxberg server returned inconsistent certificate data.'))
+            if {item['crid'].lower() for item in certificates} != unique_checksums:
                 raise CertificationError(_('The Bloxberg server returned inconsistent certificate data.'))
-        if {item['crid'].lower() for item in certificates} != unique_checksums:
-            raise CertificationError(_('The Bloxberg server returned inconsistent certificate data.'))
+            # Save the on-chain receipt before requesting PDFs.
+            if not _update_claimed_task(
+                certificate, status='CERTIFIED', transaction_id=transaction_id,
+                md=json.dumps(metadata), md_json=json.dumps(certificates),
+                checksum=checksums[certificate.path] if certificate.content_type == 'file' else '',
+            ):
+                return
+        else:
+            certificates = json.loads(certificate.md_json)
 
         storage = Path(get_bloxberg_certs_storage()).resolve()
         storage.mkdir(mode=0o700, parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=storage) as directory:
             directory = Path(directory)
             _download_pdfs(certificates, directory)
-            pdfs = scan_certificates(directory, transaction_id, unique_checksums)
-            if _store_certificates(certificate, metadata, transaction_id, checksums, pdfs, storage):
+            pdfs = scan_certificates(directory, certificate.transaction_id, unique_checksums)
+            if _store_certificates(certificate, checksums, pdfs, storage):
                 send_success_notification(certificate, metadata)
-    except Exception as error:
-        logger.exception('Bloxberg certification %s failed', obj_id)
-        _fail_certification(obj_id, metadata, error)
+    except RetryableCertificationError as error:
+        logger.warning('Bloxberg certification %s will be retried: %s', certificate.obj_id, error)
+    except CertificationError as error:
+        logger.exception('Bloxberg certification %s failed', certificate.obj_id)
+        _fail_certification(certificate, metadata, str(error))
+    except Exception:
+        logger.exception('Bloxberg certification %s will be retried after its lease expires', certificate.obj_id)
 
 
-def start_certification_task(obj_id, repo):
+def process_pending_certifications(target_obj_id=None, max_tasks=None):
+    processed = 0
+    while is_bloxberg_enabled() and (max_tasks is None or processed < max_tasks):
+        certificate = None
+        if target_obj_id is not None:
+            certificate = claim_certification_task(target_obj_id)
+            target_obj_id = None
+        if certificate is None:
+            certificate = claim_certification_task()
+        if certificate is None:
+            break
+        _certify(certificate)
+        processed += 1
+    return processed
+
+
+def start_certification_task(obj_id, repo=None):
     if getattr(settings, 'BLOXBERG_SYNC_EXECUTION', False):
-        _certify(obj_id, repo)
+        process_pending_certifications(target_obj_id=obj_id, max_tasks=1)
         return
 
     language = translation.get_language()
 
     def run():
+        close_old_connections()
         try:
             with translation.override(language):
-                _certify(obj_id, repo)
+                process_pending_certifications(target_obj_id=obj_id)
         finally:
             close_old_connections()
 
     try:
         threading.Thread(target=run, daemon=True).start()
-    except RuntimeError as error:
+    except RuntimeError:
         logger.exception('Could not start Bloxberg certification %s', obj_id)
-        _fail_certification(obj_id, {'repo_name': repo.name}, error)

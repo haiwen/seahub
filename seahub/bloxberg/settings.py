@@ -29,6 +29,14 @@ def get_bloxberg_certs_limit():
     return int(getattr(settings, 'BLOXBERG_CERTS_LIMIT', 1000))
 
 
+def get_bloxberg_lease_seconds():
+    return max(1, int(getattr(settings, 'BLOXBERG_LEASE_SECONDS', 300)))
+
+
+def get_bloxberg_max_attempts():
+    return max(1, int(getattr(settings, 'BLOXBERG_MAX_ATTEMPTS', 3)))
+
+
 def get_bloxberg_public_key():
     return getattr(settings, 'BLOXBERG_PUBLIC_KEY', '')
 

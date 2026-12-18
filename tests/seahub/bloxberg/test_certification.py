@@ -2,25 +2,27 @@ import hashlib
 import importlib
 import io
 import json
+import stat
 import zipfile
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import requests
+from django.core.management import call_command
 from django.http import Http404, HttpResponse
 from django.template.loader import get_template
 from django.test import RequestFactory, TestCase, override_settings
-from django.urls import clear_url_caches, include, path, resolve
+from django.urls import clear_url_caches, include, path, resolve, reverse
 from django.urls.exceptions import Resolver404
 from django.utils import timezone
 from rest_framework.test import APIRequestFactory, force_authenticate
 from seaserv import seafile_api
 
-from seahub.bloxberg.apis import BloxbergCertifyView, BloxbergMetadataJsonView, BloxbergPdfView, \
-    CanCertifyView, RepoCertificatesView
+from seahub.bloxberg.apis import BloxbergCertifyView, BloxbergFileDownloadView, BloxbergMetadataJsonView, \
+    BloxbergPdfView, BloxbergSnapshotDirView, CanCertifyView, RepoCertificatesView
 from seahub.bloxberg.manager import MSG_TYPE_BLOXBERG, _snapshot_checksums, certificate_url
 from seahub.bloxberg.mock_server import make_certificates, make_pdf, make_pdf_zip
 from seahub.bloxberg.models import BloxbergCertificate
@@ -28,6 +30,7 @@ from seahub.bloxberg.settings import is_bloxberg_enabled
 from seahub.bloxberg.views import bloxberg_cert_view
 from seahub.notifications.management.commands import send_notices
 from seahub.notifications.models import UserNotification
+from seahub.utils import gen_file_get_url
 
 urlpatterns = [
     path('api/v2.1/bloxberg/', include('seahub.bloxberg.api_urls')),
@@ -61,6 +64,7 @@ class CertificationTests(TestCase):
 
     def setUp(self):
         self.owner = SimpleNamespace(id=1, username=OWNER, is_authenticated=True)
+        self.member = SimpleNamespace(id=2, username='member@example.com', is_authenticated=True)
         self.repo = SimpleNamespace(id=REPO_ID, version=1, store_id=REPO_ID, encrypted=False,
                                     head_cmmt_id=COMMIT_ID, file_count=2, name='Research', desc='Example')
         self.storage = Path(self.enterContext(TemporaryDirectory()))
@@ -117,6 +121,13 @@ class CertificationTests(TestCase):
         force_authenticate(request, user=self.owner)
         return view.as_view()(request, **kwargs)
 
+    def _open(self, url, user=None):
+        request = APIRequestFactory().get(url)
+        request.user = user or self.owner
+        force_authenticate(request, user=request.user)
+        match = resolve(request.path)
+        return match.func(request, **match.kwargs)
+
     def _new_certificate(self, **kwargs):
         values = {'repo_id': REPO_ID, 'commit_id': COMMIT_ID, 'content_type': 'file', 'content_name': 'notes.txt',
                   'path': FILE_PATH, 'owner': OWNER}
@@ -163,7 +174,11 @@ class CertificationTests(TestCase):
         pending = self._new_certificate(created=timezone.now() - timedelta(minutes=59))
         self.assertEqual(self._post().status_code, 400)
         pending.created -= timedelta(minutes=2)
-        pending.save(update_fields=['created'])
+        pending.lease_until = timezone.now() + timedelta(minutes=5)
+        pending.save(update_fields=['created', 'lease_until'])
+        self.assertEqual(self._post().status_code, 400)
+        pending.lease_until = timezone.now() - timedelta(seconds=1)
+        pending.save(update_fields=['lease_until'])
         self.assertEqual(self._post().status_code, 200)
         pending.refresh_from_db()
         self.assertEqual((pending.status, pending.error_msg), ('FAILED', 'timeout(lazy update)'))
@@ -219,8 +234,6 @@ class CertificationTests(TestCase):
         self.assertCountEqual(children.values_list('path', 'checksum', 'status'),
                               [(FILE_PATH, checksum, 'DONE'), ('/folder/notes.txt', checksum, 'DONE')])
         self.assertEqual(len(self.http_post.call_args_list[0].kwargs['json']['crid']), 1)
-        chosen = BloxbergCertificate.objects.get_certificate_for_view(snapshot.transaction_id, checksum, FILE_PATH)
-        self.assertEqual(chosen.path, FILE_PATH)
         self._assert_notices(['started', 'done'], snapshot)
 
     def _assert_notices(self, expected_statuses, certificate):
@@ -251,7 +264,7 @@ class CertificationTests(TestCase):
         self._assert_notices(['started', 'failed'], snapshot)
 
     def test_list_excludes_children_and_checks_read_permission(self):
-        self._new_certificate(status='DONE', transaction_id=TX_ID, checksum=CHECKSUM, pdf='certificate.pdf')
+        expected = self._new_certificate(status='DONE', transaction_id=TX_ID, checksum=CHECKSUM, pdf='certificate.pdf')
         self._new_certificate(content_type='child', status='DONE')
         result = self._get(RepoCertificatesView, repo_id=REPO_ID)
         self.assertEqual(result.status_code, 200)
@@ -259,7 +272,8 @@ class CertificationTests(TestCase):
         self.assertEqual(certificate['owner'], OWNER)
         self.assertEqual(certificate['content_name'], 'notes.txt')
         self.assertEqual(certificate['status'], 'DONE')
-        self.assertIn('p=%2Fnotes.txt', certificate['pdf_url'])
+        self.assertEqual(certificate['cert_url'], reverse('bloxberg_certificate', args=[expected.obj_id]))
+        self.assertEqual(certificate['pdf_url'], reverse('bloxberg_pdf', args=[expected.obj_id]))
         self.assertTrue(certificate['explorer_url'].endswith('/tx/' + TX_ID))
         self.permission.return_value = None
         self.assertEqual(self._get(RepoCertificatesView, repo_id=REPO_ID).status_code, 403)
@@ -270,7 +284,7 @@ class CertificationTests(TestCase):
         certificate = self._new_certificate(status='DONE', transaction_id=TX_ID, checksum=CHECKSUM,
                                             pdf='certificate.pdf')
         (self.storage / certificate.pdf).write_bytes(b'%PDF-1.4')
-        kwargs = {'transaction_id': TX_ID, 'checksum': CHECKSUM}
+        kwargs = {'obj_id': certificate.obj_id}
         inline = self._get(BloxbergPdfView, **kwargs)
         try:
             self.assertEqual(inline['Content-Type'], 'application/pdf')
@@ -278,7 +292,7 @@ class CertificationTests(TestCase):
             self.assertEqual(b''.join(inline.streaming_content), b'%PDF-1.4')
         finally:
             inline.close()
-        download = self._get(BloxbergPdfView, {'dl': '1', 'p': FILE_PATH}, **kwargs)
+        download = self._get(BloxbergPdfView, {'dl': '1'}, **kwargs)
         try:
             self.assertTrue(download['Content-Disposition'].startswith('attachment;'))
         finally:
@@ -286,7 +300,6 @@ class CertificationTests(TestCase):
         self.permission.return_value = None
         self.assertEqual(self._get(BloxbergPdfView, **kwargs).status_code, 403)
         self.permission.return_value = 'r'
-        self.assertEqual(self._get(BloxbergPdfView, {'p': '/other'}, **kwargs).status_code, 404)
         with TemporaryDirectory() as outside:
             outside_pdf = Path(outside) / 'outside.pdf'
             outside_pdf.write_bytes(b'%PDF-1.4')
@@ -298,60 +311,263 @@ class CertificationTests(TestCase):
                     self.assertEqual(self._get(BloxbergPdfView, **kwargs).status_code, 404)
 
     def test_metadata_normalizes_context_and_checks_permissions(self):
-        self._new_certificate(content_type='child', status='DONE', checksum=CHECKSUM, transaction_id=TX_ID,
-                              md_json=json.dumps({'context': ['example'], 'crid': CHECKSUM}))
-        kwargs = {'transaction_id': TX_ID, 'checksum': CHECKSUM}
-        response = self._get(BloxbergMetadataJsonView, {'p': FILE_PATH}, **kwargs)
+        certificate = self._new_certificate(content_type='child', status='DONE', checksum=CHECKSUM, transaction_id=TX_ID,
+                                            md_json=json.dumps({'context': ['example'], 'crid': CHECKSUM}))
+        kwargs = {'obj_id': certificate.obj_id}
+        response = self._get(BloxbergMetadataJsonView, **kwargs)
         self.assertEqual(response['Content-Type'], 'application/json; charset=utf-8')
         self.assertEqual(json.loads(response.content), {'@context': ['example'], 'crid': CHECKSUM})
-        verifier_response = self._get(BloxbergMetadataJsonView, {'p': FILE_PATH + '?format=json'}, **kwargs)
+        verifier_response = self._get(BloxbergMetadataJsonView, {'format': 'json'}, **kwargs)
         self.assertEqual(verifier_response.status_code, 200)
         self.permission.return_value = None
         self.assertEqual(self._get(BloxbergMetadataJsonView, **kwargs).status_code, 403)
 
     def test_certificate_pages_for_snapshot_file_and_child(self):
-        self._new_certificate(content_type='dir', path='/', status='DONE', transaction_id=TX_ID)
-        self._new_certificate(content_type='child', path='/folder/notes.txt', status='DONE',
-                              transaction_id=TX_ID, checksum=CHECKSUM)
-        self._new_certificate(status='DONE', transaction_id=TX_ID, checksum=CHECKSUM)
-        snapshots = {
-            '': ('bloxberg/repo_snapshot.html', {'/folder/notes.txt': CHECKSUM}),
-            FILE_PATH: ('bloxberg/cert_page.html', FILE_PATH),
-            '/folder/notes.txt': ('bloxberg/cert_page.html', '/folder/notes.txt'),
-        }
+        snapshot = self._new_certificate(content_type='dir', path='/', status='DONE', transaction_id=TX_ID)
+        child = self._new_certificate(content_type='child', path='/folder/notes.txt', status='DONE',
+                                      transaction_id=TX_ID, checksum=CHECKSUM)
+        file = self._new_certificate(status='DONE', transaction_id=TX_ID, checksum=CHECKSUM)
         with patch('seahub.bloxberg.views.render', return_value=HttpResponse()) as render:
-            for certificate_path, (template, expected) in snapshots.items():
-                request = RequestFactory().get('/cert/', {'p': certificate_path})
-                request.user = self.owner
-                response = bloxberg_cert_view(request, TX_ID, CHECKSUM if certificate_path else '')
+            for certificate in (snapshot, file, child):
+                url = certificate_url(certificate)
+                self.assertEqual(url, '/bloxberg/cert/%s/' % certificate.obj_id)
+                response = self._open(url)
                 self.assertEqual(response.status_code, 200)
-                self.assertEqual(render.call_args.args[1], template)
-                context = render.call_args.args[2]
-                if certificate_path:
-                    self.assertEqual(context['path'], expected)
-                    self.assertIn('p=', context['pdf_url'])
-                    self.assertIn(FILE_ID, context['history_file_url'])
+                _, template, context = render.call_args.args
+                self.assertEqual(context['cert_obj_id'], certificate.obj_id)
+                if certificate.content_type == 'dir':
+                    self.assertEqual(template, 'bloxberg/repo_snapshot.html')
+                    self.assertEqual(context['transaction_id'], TX_ID)
+                    self.assertIs(context['current_commit'], self.api.get_commit.return_value)
                 else:
-                    self.assertEqual(json.loads(context['checksums']), expected)
+                    self.assertEqual(template, 'bloxberg/cert_page.html')
+                    self.assertEqual(context['path'], certificate.path)
+                    for key, view in (
+                        ('pdf_url', 'bloxberg_pdf'),
+                        ('metadata_url', 'bloxberg_metadata'),
+                        ('history_file_url', 'bloxberg_file'),
+                    ):
+                        self.assertEqual(context[key], reverse(view, args=[certificate.obj_id]))
                 get_template(template)
-        request = RequestFactory().get('/cert/')
-        request.user = self.owner
         with self.assertRaises(Http404):
-            bloxberg_cert_view(request, '0x' + 'd' * 64)
+            self._open('/bloxberg/cert/999999/')
         self.permission.return_value = None
         with patch('seahub.bloxberg.views.render_error', return_value=HttpResponse()):
-            self.assertEqual(bloxberg_cert_view(request, TX_ID).status_code, 403)
+            self.assertEqual(self._open(certificate_url(snapshot)).status_code, 403)
 
     def test_locked_encrypted_snapshot_uses_decrypt_form(self):
-        self._new_certificate(content_type='dir', path='/', status='DONE', transaction_id=TX_ID)
+        certificate = self._new_certificate(content_type='dir', path='/', status='DONE', transaction_id=TX_ID)
         self.repo.encrypted = True
         self.repo.enc_version = 1
         self.api.is_password_set.return_value = False
         request = RequestFactory().get('/cert/')
         request.user = self.owner
         with patch('seahub.bloxberg.views.render') as render:
-            bloxberg_cert_view(request, TX_ID)
+            bloxberg_cert_view(request, certificate.obj_id)
             self.assertEqual(render.call_args.args[1:], ('decrypt_repo_form.html', {'repo': self.repo, 'next': '/cert/'}))
+
+    def test_snapshot_directory_and_download_check_current_folder_permissions(self):
+        snapshot = self._new_certificate(content_type='dir', path='/', status='DONE', transaction_id=TX_ID)
+        child = self._new_certificate(content_type='child', status='DONE', transaction_id=TX_ID)
+        restricted = self._new_certificate(content_type='child', path='/restricted/notes.txt',
+                                           status='DONE', transaction_id=TX_ID)
+        self.permission.side_effect = lambda request, repo_id, path: (
+            None if path.rstrip('/') == '/restricted' else 'preview'
+        )
+        self.api.list_dir_by_dir_id.return_value = [
+            SimpleNamespace(mode=stat.S_IFDIR, obj_name='restricted'),
+            SimpleNamespace(mode=stat.S_IFDIR, obj_name='allowed'),
+            SimpleNamespace(mode=stat.S_IFREG, obj_name='notes.txt', size=len(NOTES)),
+        ]
+        self.api.get_dir_id_by_commit_and_path.return_value = 'root'
+        dir_url = certificate_url(snapshot, 'bloxberg_snapshot_dir')
+        result = self._open(dir_url, self.member)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.data['dirent_list'], [
+            {'type': 'dir', 'name': 'allowed', 'path': '/allowed'},
+            {'type': 'file', 'name': 'notes.txt', 'path': FILE_PATH, 'size': len(NOTES),
+             'cert_obj_id': child.obj_id, 'cert_url': certificate_url(child), 'pdf_url': '', 'file_url': ''},
+        ])
+        self.api.get_dir_id_by_commit_and_path.assert_called_once_with(REPO_ID, COMMIT_ID, '/')
+        self.api.list_dir_by_dir_id.assert_called_once_with(REPO_ID, 'root')
+        self.assertEqual(self._open(dir_url + '?path=restricted', self.member).status_code, 403)
+        for path in ('/allowed/..', '/allowed/./', '/%00'):
+            with self.subTest(path=path):
+                self.assertEqual(self._open(dir_url + '?path=' + path, self.member).status_code, 400)
+        self.api.get_dir_id_by_commit_and_path.assert_called_once()
+
+        file_url = certificate_url(child, 'bloxberg_file')
+        self.assertEqual(self._open(file_url, self.member).status_code, 403)
+        self.assertEqual(self._open(certificate_url(restricted, 'bloxberg_file'), self.member).status_code, 403)
+        self.api.get_fileserver_access_token.assert_not_called()
+        with patch('seahub.bloxberg.views.render', return_value=HttpResponse()) as render:
+            self.assertEqual(self._open(certificate_url(child), self.member).status_code, 200)
+            self.assertEqual(render.call_args.args[2]['history_file_url'], '')
+        self.permission.side_effect = None
+        self.permission.return_value = 'r'
+        self.api.get_fileserver_access_token.return_value = 'download-token'
+        result = self._open(file_url, self.member)
+        self.assertEqual(result.status_code, 302)
+        self.assertEqual(result['Location'], gen_file_get_url('download-token', child.content_name))
+        self.api.get_file_id_by_commit_and_path.assert_called_once_with(REPO_ID, COMMIT_ID, FILE_PATH)
+        self.api.get_fileserver_access_token.assert_called_once_with(REPO_ID, FILE_ID, 'download', self.member.username)
+        self.assertEqual(self._open(dir_url, self.member).data['dirent_list'][-1]['file_url'], file_url)
+
+    def test_snapshot_and_download_require_unlocked_library(self):
+        snapshot = self._new_certificate(content_type='dir', path='/', status='DONE', transaction_id=TX_ID)
+        child = self._new_certificate(content_type='child', status='DONE', transaction_id=TX_ID)
+        self.repo.encrypted = True
+        self.api.is_password_set.return_value = False
+        self.assertEqual(self._get(BloxbergSnapshotDirView, obj_id=snapshot.obj_id).status_code, 403)
+        self.assertEqual(self._get(BloxbergFileDownloadView, obj_id=child.obj_id).status_code, 403)
+        self.api.get_dir_id_by_commit_and_path.assert_not_called()
+        self.api.get_file_id_by_commit_and_path.assert_not_called()
+
+    def test_duplicate_checksum_artifacts_resolve_each_child_by_id(self):
+        self._new_certificate(content_type='dir', path='/', status='DONE', transaction_id=TX_ID)
+        children = {}
+        for folder in ('allowed', 'restricted'):
+            path = '/%s/same.txt' % folder
+            pdf = '%s.pdf' % folder
+            (self.storage / pdf).write_bytes(b'%PDF-1.4 ' + path.encode())
+            children[folder] = self._new_certificate(
+                content_type='child', content_name='same.txt', path=path, status='DONE',
+                transaction_id=TX_ID, checksum=CHECKSUM, pdf=pdf,
+                md_json=json.dumps({'crid': CHECKSUM, 'path': path}),
+            )
+
+        def permission(request, repo_id, path):
+            if request.user == self.member and path.rstrip('/') == '/restricted':
+                return None
+            return 'r'
+
+        self.permission.side_effect = permission
+        with patch('seahub.bloxberg.views.render', return_value=HttpResponse()) as render, \
+                patch('seahub.bloxberg.views.render_error', return_value=HttpResponse()):
+            for folder, user in (('allowed', self.member), ('allowed', self.owner), ('restricted', self.owner)):
+                with self.subTest(folder=folder, user=user.username):
+                    child = children[folder]
+                    self.assertEqual(self._open(certificate_url(child), user).status_code, 200)
+                    context = render.call_args.args[2]
+                    self.assertEqual(context['cert_obj_id'], child.obj_id)
+                    self.assertEqual(context['path'], child.path)
+                    pdf = self._open(context['pdf_url'], user)
+                    try:
+                        self.assertEqual(pdf.status_code, 200)
+                        self.assertEqual(b''.join(pdf.streaming_content), b'%PDF-1.4 ' + child.path.encode())
+                    finally:
+                        pdf.close()
+                    for query in ('', '?format=json'):
+                        metadata = self._open(context['metadata_url'] + query, user)
+                        self.assertEqual(metadata.status_code, 200)
+                        self.assertEqual(json.loads(metadata.content), {'crid': CHECKSUM, 'path': child.path})
+            child = children['restricted']
+            for view_name in ('bloxberg_certificate', 'bloxberg_pdf', 'bloxberg_metadata', 'bloxberg_file'):
+                with self.subTest(view=view_name):
+                    self.assertEqual(self._open(certificate_url(child, view_name), self.member).status_code, 403)
+
+    def test_worker_recovers_accepted_task_after_lease_expires(self):
+        with patch('seahub.bloxberg.apis.start_certification_task'):
+            response = self._post(BloxbergCertifyView)
+        self.assertEqual(response.status_code, 202)
+        certificate = BloxbergCertificate.objects.get_by_obj_id(response.data['obj_id'])
+        self.assertEqual(certificate.status, 'IN_PROGRESS')
+        certificate.lease_until = timezone.now() - timedelta(seconds=1)
+        certificate.attempts = 1
+        certificate.save(update_fields=['lease_until', 'attempts'])
+
+        call_command('process_bloxberg_certifications', once=True)
+
+        certificate.refresh_from_db()
+        self.assertEqual((certificate.status, certificate.attempts, certificate.lease_until), ('DONE', 2, None))
+        self.assertEqual(self.http_post.call_count, 2)
+        self._assert_notices(['done'], certificate)
+
+    def test_worker_resumes_checkpoint_without_repeating_on_chain_request(self):
+        def stop_during_pdf_generation(certificates):
+            raise SystemExit()
+
+        self.generated_pdf = stop_during_pdf_generation
+        with self.assertRaises(SystemExit):
+            self._post(BloxbergCertifyView)
+        certificate = BloxbergCertificate.objects.get()
+        self.assertEqual(certificate.status, 'CERTIFIED')
+        self.assertTrue(certificate.transaction_id)
+        receipt = json.loads(certificate.md_json)
+        self.assertEqual(receipt[0]['crid'], certificate.checksum)
+        self.assertEqual([call.args[0].rsplit('/', 1)[-1] for call in self.http_post.call_args_list],
+                         ['createBloxbergCertificate', 'generatePDF'])
+        expired = timezone.now() - timedelta(hours=2)
+        BloxbergCertificate.objects.filter(pk=certificate.pk).update(
+            created=expired, updated=expired, lease_until=expired,
+        )
+        self.assertEqual(self._post().data['error_msg'], 'Certification is awaiting PDF generation.')
+
+        self.generated_pdf = make_pdf_zip
+        self.http_post.reset_mock()
+        call_command('process_bloxberg_certifications', once=True)
+
+        self.http_post.assert_called_once()
+        self.assertTrue(self.http_post.call_args.args[0].endswith('/generatePDF'))
+        self.assertEqual(self.http_post.call_args.kwargs['json'], receipt)
+        transaction_id = certificate.transaction_id
+        certificate.refresh_from_db()
+        self.assertEqual((certificate.status, certificate.transaction_id, certificate.lease_until),
+                         ('DONE', transaction_id, None))
+        self.assertTrue((self.storage / certificate.pdf).is_file())
+        self._assert_notices(['started', 'done'], certificate)
+
+    @override_settings(BLOXBERG_MAX_ATTEMPTS=2)
+    def test_worker_marks_exhausted_tasks_failed_and_leaves_active_leases(self):
+        now = timezone.now()
+        exhausted = self._new_certificate(attempts=2, lease_until=now - timedelta(seconds=1))
+        active = self._new_certificate(attempts=2, lease_until=now + timedelta(minutes=5))
+
+        call_command('process_bloxberg_certifications', once=True)
+
+        exhausted.refresh_from_db()
+        active.refresh_from_db()
+        self.assertEqual((exhausted.status, exhausted.lease_until), ('FAILED', None))
+        self.assertEqual(exhausted.error_msg, 'Exceeded maximum certification retry attempts.')
+        self.assertEqual(active.status, 'IN_PROGRESS')
+        self.http_post.assert_not_called()
+        self._assert_notices(['failed'], exhausted)
+
+    def test_disabling_feature_preserves_certificates_and_notices(self):
+        response = self._post(BloxbergCertifyView)
+        certificate = BloxbergCertificate.objects.get_by_obj_id(response.data['obj_id'])
+        self.assertEqual(certificate.status, 'DONE')
+        self._assert_notices(['started', 'done'], certificate)
+        pending = self._new_certificate()
+        self.http_post.reset_mock()
+        with override_settings(ENABLE_BLOXBERG=False):
+            self.assertEqual(self._post().status_code, 404)
+            for view_name in ('bloxberg_pdf', 'bloxberg_metadata', 'bloxberg_file'):
+                self.assertEqual(self._open(certificate_url(certificate, view_name)).status_code, 404)
+            with self.assertRaises(Http404):
+                self._open(certificate_url(certificate))
+            output = io.StringIO()
+            call_command('process_bloxberg_certifications', once=True, stdout=output)
+            self.assertIn('disabled', output.getvalue())
+
+            notices = list(UserNotification.objects.filter(to_user=OWNER, msg_type=MSG_TYPE_BLOXBERG))
+            command = send_notices.Command(stdout=io.StringIO())
+            with patch.object(command, 'get_user_intervals_and_notices', return_value=[(OWNER, 0, notices, [], None)]), \
+                    patch.object(command, 'get_user_language', return_value='en'), \
+                    patch.object(send_notices.User.objects, 'get', return_value=Mock(is_active=True)), \
+                    patch.object(send_notices.Profile.objects, 'get_contact_email_by_user', return_value=OWNER), \
+                    patch.object(send_notices, 'seafile_api') as digest_api, \
+                    patch.object(send_notices, 'send_html_email') as mail:
+                command.do_action()
+            digest_api.get_repo.assert_not_called()
+            mail.assert_not_called()
+
+        self.http_post.assert_not_called()
+        pending.refresh_from_db()
+        certificate.refresh_from_db()
+        self.assertEqual((pending.status, pending.attempts), ('IN_PROGRESS', 0))
+        self.assertEqual(certificate.status, 'DONE')
+        self._assert_notices(['started', 'done'], certificate)
 
 
 class DisabledFeatureTests(TestCase):
@@ -363,7 +579,7 @@ class DisabledFeatureTests(TestCase):
                 importlib.reload(seahub.urls)
                 clear_url_caches()
                 self.assertFalse(is_bloxberg_enabled())
-                for url in (API_PATH + 'can-certify/', '/bloxberg/cert/' + TX_ID + '/'):
+                for url in (API_PATH + 'can-certify/', API_PATH + 'certificates/1/metadata/', '/bloxberg/cert/1/'):
                     with self.assertRaises(Resolver404):
                         resolve(url, urlconf='seahub.urls')
             with override_settings(ENABLE_BLOXBERG=True):
@@ -371,24 +587,10 @@ class DisabledFeatureTests(TestCase):
                 clear_url_caches()
                 self.assertEqual(resolve(API_PATH + 'can-certify/', urlconf='seahub.urls').url_name,
                                  'bloxberg_can_certify')
-                self.assertEqual(resolve('/bloxberg/cert/' + TX_ID + '/' + CHECKSUM + '/',
-                                         urlconf='seahub.urls').url_name, 'bloxberg_certificate')
+                self.assertEqual(resolve('/bloxberg/cert/1/', urlconf='seahub.urls').url_name, 'bloxberg_certificate')
         finally:
             importlib.reload(seahub.urls)
             clear_url_caches()
-
-    @override_settings(ENABLE_BLOXBERG=False)
-    def test_digest_skips_bloxberg_notices_even_when_feature_is_disabled(self):
-        notice = SimpleNamespace(msg_type=MSG_TYPE_BLOXBERG, to_user=OWNER,
-                                 timestamp=datetime.now() + timedelta(seconds=1), detail='invalid JSON')
-        command = send_notices.Command()
-        with patch.object(command, 'get_user_intervals_and_notices', return_value=[(OWNER, 0, [notice], [], None)]), \
-                patch.object(command, 'get_user_language', return_value='en'), \
-                patch.object(send_notices.User.objects, 'get', return_value=Mock(is_active=True)), \
-                patch.object(send_notices.Profile.objects, 'get_contact_email_by_user', return_value=OWNER), \
-                patch.object(send_notices, 'send_html_email') as mail:
-            command.do_action()
-        mail.assert_not_called()
 
 
 class SnapshotStorageTests(TestCase):

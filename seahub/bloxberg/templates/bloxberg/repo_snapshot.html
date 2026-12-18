@@ -1,5 +1,5 @@
 {% extends 'base_for_react.html' %}
-{% load seahub_tags i18n avatar_tags %}
+{% load seahub_tags i18n l10n avatar_tags %}
 {% load render_bundle from webpack_loader %}
 
 {% block sub_title %}{% trans "Snapshot" %} - {% endblock %}
@@ -17,7 +17,7 @@ Object.assign(window.app.pageOptions, {
   commitTime: '{{ current_commit.props.ctime|tsstr_sec }}',
   commitDesc: '{{ current_commit.props.desc|translate_commit_desc|escapejs }}',
   commitRelativeTime: '{{ current_commit.props.ctime|translate_seahub_time|escapejs }}',
-  checksums: JSON.parse('{{ checksums|escapejs }}'),
+  certObjId: {{ cert_obj_id|unlocalize }},
   transactionId: '{{ transaction_id|escapejs }}',
   explorerUrl: '{{ explorer_url|escapejs }}',
   {% if current_commit.props.creator_name %}

@@ -32,7 +32,7 @@ function renderStatusBadge(status, errorMsg) {
   if (status === 'DONE') {
     return <span className="bloxberg-cert-badge bloxberg-cert-badge-done">{gettext('Certified')}</span>;
   }
-  if (status === 'IN_PROGRESS') {
+  if (status === 'IN_PROGRESS' || status === 'CERTIFIED') {
     return <span className="bloxberg-cert-badge bloxberg-cert-badge-progress">{gettext('In Progress')}</span>;
   }
   return (

@@ -1,5 +1,5 @@
 import json
-from urllib.parse import urlencode
+import posixpath
 
 from django.http import Http404
 from django.shortcuts import render
@@ -10,21 +10,20 @@ from seaserv import seafile_api
 from seahub.auth.decorators import login_required
 from seahub.options.models import CryptoOptionNotSetError, UserOptions
 from seahub.utils import render_error
+from seahub.utils.repo import parse_repo_perm
 from seahub.views import check_folder_permission
 
 from .apis import can_read_certificate_path
-from .manager import certificate_url, explorer_url
+from .manager import explorer_url
 from .models import BloxbergCertificate
 from .settings import is_bloxberg_enabled
 
 
 @login_required
-def bloxberg_cert_view(request, transaction_id, checksum=''):
+def bloxberg_cert_view(request, obj_id):
     if not is_bloxberg_enabled():
         raise Http404
-    certificate = BloxbergCertificate.objects.get_certificate_for_view(
-        transaction_id, checksum, request.GET.get('p', ''),
-    )
+    certificate = BloxbergCertificate.objects.get_by_obj_id(obj_id)
     if not certificate or certificate.status != 'DONE':
         raise Http404
 
@@ -49,25 +48,23 @@ def bloxberg_cert_view(request, transaction_id, checksum=''):
         commit = seafile_api.get_commit(repo.id, repo.version, certificate.commit_id)
         if not commit:
             raise Http404
-        checksums = {
-            child.path: child.checksum
-            for child in BloxbergCertificate.objects.get_children_certificates(certificate.transaction_id, repo.id)
-            if child.status == 'DONE' and can_read_certificate_path(request, child)
-        }
         return render(request, 'bloxberg/repo_snapshot.html', {
+            'cert_obj_id': certificate.obj_id,
             'repo': repo,
             'current_commit': commit,
-            'checksums': json.dumps(checksums),
             'transaction_id': certificate.transaction_id,
             'explorer_url': explorer_url(certificate.transaction_id),
         })
 
     history_file_url = ''
-    file_id = seafile_api.get_file_id_by_commit_and_path(repo.id, certificate.commit_id, certificate.path)
-    if file_id:
-        history_file_url = reverse('download_file', args=[repo.id, file_id]) + '?' + urlencode({'p': certificate.path})
+    folder = posixpath.dirname(certificate.path) or '/'
+    perm = check_folder_permission(request, repo.id, folder)
+    if perm is not None and parse_repo_perm(perm).can_download is True and \
+            seafile_api.get_file_id_by_commit_and_path(repo.id, certificate.commit_id, certificate.path):
+        history_file_url = reverse('bloxberg_file', args=[certificate.obj_id])
     metadata = json.loads(certificate.md)
     return render(request, 'bloxberg/cert_page.html', {
+        'cert_obj_id': certificate.obj_id,
         'repo_id': repo.id,
         'repo_name': metadata.get('repo_name', repo.name),
         'repo_desc': metadata.get('repo_desc', repo.desc),
@@ -78,8 +75,8 @@ def bloxberg_cert_view(request, transaction_id, checksum=''):
         'checksum': certificate.checksum,
         'transaction_id': certificate.transaction_id,
         'path': certificate.path,
-        'pdf_url': certificate_url(certificate, 'bloxberg_pdf'),
-        'metadata_url': reverse('bloxberg_metadata', args=[certificate.transaction_id, certificate.checksum]),
+        'pdf_url': reverse('bloxberg_pdf', args=[certificate.obj_id]),
+        'metadata_url': reverse('bloxberg_metadata', args=[certificate.obj_id]),
         'history_file_url': history_file_url,
         'explorer_url': explorer_url(certificate.transaction_id),
     })

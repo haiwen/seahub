@@ -1,5 +1,5 @@
 {% extends 'base_for_react.html' %}
-{% load i18n %}
+{% load i18n l10n %}
 {% load render_bundle from webpack_loader %}
 
 {% block sub_title %}{% trans "bloxberg Certificate" %} - {% endblock %}
@@ -15,6 +15,7 @@
 <script>
 window.bloxbergCertificate = {
   pageOptions: {
+    certObjId: {{ cert_obj_id|unlocalize }},
     repoId: '{{ repo_id|escapejs }}',
     repoName: '{{ repo_name|escapejs }}',
     repoDesc: '{{ repo_desc|escapejs }}',

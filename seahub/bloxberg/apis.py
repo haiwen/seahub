@@ -3,12 +3,13 @@ import json
 import os
 import posixpath
 import re
+import stat
 from collections.abc import Mapping
 from datetime import timedelta
 
 from django.core.cache import cache
 from django.db import transaction
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirect
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
@@ -23,8 +24,8 @@ from seahub.api2.authentication import TokenAuthentication
 from seahub.api2.throttling import UserRateThrottle
 from seahub.api2.utils import api_error
 from seahub.base.templatetags.seahub_tags import email2nickname
-from seahub.utils import normalize_file_path
-from seahub.utils.repo import get_repo_owner
+from seahub.utils import gen_file_get_url, normalize_dir_path, normalize_file_path
+from seahub.utils.repo import get_repo_owner, parse_repo_perm
 from seahub.views import check_folder_permission
 
 from .manager import certificate_url, explorer_url, start_certification_task
@@ -72,9 +73,15 @@ def _check_latest_certificate(repo, path):
     certificate = BloxbergCertificate.objects.get_latest_snapshot_certificate(repo.id, repo.head_cmmt_id, path)
     if not certificate or certificate.status == 'FAILED':
         return None
-    if certificate.status == 'IN_PROGRESS' and timezone.now() - certificate.created > timedelta(seconds=3600):
-        updated = BloxbergCertificate.objects.filter(pk=certificate.pk, status='IN_PROGRESS').update(
-            status='FAILED', error_msg='timeout(lazy update)',
+    now = timezone.now()
+    if (certificate.status == 'IN_PROGRESS' and not certificate.transaction_id
+            and now - certificate.created > timedelta(hours=1)
+            and (certificate.lease_until is None or certificate.lease_until < now)):
+        updated = BloxbergCertificate.objects.filter(
+            pk=certificate.pk, status='IN_PROGRESS', transaction_id='',
+            lease_until=certificate.lease_until, attempts=certificate.attempts,
+        ).update(
+            status='FAILED', error_msg='timeout(lazy update)', lease_until=None, updated=now,
         )
         if updated:
             return None
@@ -83,6 +90,8 @@ def _check_latest_certificate(repo, path):
             return None
     if certificate.status == 'DONE':
         return api_error(status.HTTP_400_BAD_REQUEST, _('This version has already been certified.'))
+    if certificate.status == 'CERTIFIED':
+        return api_error(status.HTTP_400_BAD_REQUEST, _('Certification is awaiting PDF generation.'))
     return api_error(status.HTTP_400_BAD_REQUEST, _('Certification is already in progress.'))
 
 
@@ -136,7 +145,7 @@ class BloxbergCertifyView(BloxbergAPIView):
         finally:
             cache.delete(lock_key)
 
-        start_certification_task(certificate.obj_id, repo)
+        start_certification_task(certificate.obj_id)
         return Response({
             'obj_id': certificate.obj_id,
             'status': 'IN_PROGRESS',
@@ -181,26 +190,89 @@ class RepoCertificatesView(BloxbergAPIView):
 
 
 def can_read_certificate_path(request, certificate):
-    folder = posixpath.dirname(certificate.path)
-    return folder in ('', '/') or check_folder_permission(request, certificate.repo_id, folder) is not None
+    folder = posixpath.dirname(certificate.path) or '/'
+    return check_folder_permission(request, certificate.repo_id, folder) is not None
 
 
-def _get_artifact_certificate(request, transaction_id, checksum):
-    raw_path = request.query_params.get('p', '')
-    if '?format=json' in raw_path:
-        raw_path = raw_path.split('?format=json', 1)[0]
-    certificate = BloxbergCertificate.objects.get_certificate_for_view(
-        transaction_id, checksum, raw_path,
-    )
-    if not certificate or certificate.status != 'DONE' or not seafile_api.get_repo(certificate.repo_id):
+def _get_completed_certificate(obj_id, content_types):
+    certificate = BloxbergCertificate.objects.get_by_obj_id(obj_id)
+    if not certificate or certificate.status != 'DONE' or certificate.content_type not in content_types:
         raise Http404
-    return certificate
+    repo = seafile_api.get_repo(certificate.repo_id)
+    if not repo:
+        raise Http404
+    return certificate, repo
+
+
+class BloxbergSnapshotDirView(BloxbergAPIView):
+
+    def get(self, request, obj_id):
+        certificate, repo = _get_completed_certificate(obj_id, ('dir',))
+        path = request.query_params.get('path', '/')
+        if not isinstance(path, str) or '\x00' in path or {'.', '..'}.intersection(path.split('/')):
+            return api_error(status.HTTP_400_BAD_REQUEST, _('Invalid directory path.'))
+        path = normalize_dir_path(normalize_file_path(path))
+        if check_folder_permission(request, repo.id, '/') is None:
+            return api_error(status.HTTP_403_FORBIDDEN, _('Permission denied.'))
+        dir_perm = check_folder_permission(request, repo.id, path)
+        if dir_perm is None:
+            return api_error(status.HTTP_403_FORBIDDEN, _('Permission denied.'))
+        if repo.encrypted and not seafile_api.is_password_set(repo.id, request.user.username):
+            return api_error(status.HTTP_403_FORBIDDEN, _('Library password is not set.'))
+
+        dir_id = seafile_api.get_dir_id_by_commit_and_path(repo.id, certificate.commit_id, path)
+        if not dir_id:
+            raise Http404
+        entries = seafile_api.list_dir_by_dir_id(repo.id, dir_id)
+        children = BloxbergCertificate.objects.get_children_certificates(certificate.transaction_id, repo.id)
+        children_by_path = {child.path: child for child in children.filter(status='DONE')}
+        can_download = parse_repo_perm(dir_perm).can_download is True
+        dirent_list = []
+        for entry in entries:
+            entry_path = posixpath.join(path, entry.obj_name)
+            if stat.S_ISDIR(entry.mode):
+                if check_folder_permission(request, repo.id, entry_path) is not None:
+                    dirent_list.append({'type': 'dir', 'name': entry.obj_name, 'path': entry_path})
+                continue
+            child = children_by_path.get(entry_path)
+            dirent_list.append({
+                'type': 'file',
+                'name': entry.obj_name,
+                'path': entry_path,
+                'size': entry.size,
+                'cert_obj_id': child.obj_id if child else None,
+                'cert_url': certificate_url(child) if child else '',
+                'pdf_url': certificate_url(child, 'bloxberg_pdf') if child and child.pdf else '',
+                'file_url': certificate_url(child, 'bloxberg_file') if child and can_download else '',
+            })
+        return Response({'dirent_list': dirent_list})
+
+
+class BloxbergFileDownloadView(BloxbergAPIView):
+
+    def get(self, request, obj_id):
+        certificate, repo = _get_completed_certificate(obj_id, ('file', 'child'))
+        folder = posixpath.dirname(certificate.path) or '/'
+        perm = check_folder_permission(request, repo.id, folder)
+        if perm is None or parse_repo_perm(perm).can_download is not True:
+            return api_error(status.HTTP_403_FORBIDDEN, _('Permission denied.'))
+        username = request.user.username
+        if repo.encrypted and not seafile_api.is_password_set(repo.id, username):
+            return api_error(status.HTTP_403_FORBIDDEN, _('Library password is not set.'))
+
+        file_id = seafile_api.get_file_id_by_commit_and_path(repo.id, certificate.commit_id, certificate.path)
+        if not file_id:
+            raise Http404
+        token = seafile_api.get_fileserver_access_token(repo.id, file_id, 'download', username)
+        if not token:
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, _('Failed to get a download token.'))
+        return HttpResponseRedirect(gen_file_get_url(token, certificate.content_name))
 
 
 class BloxbergPdfView(BloxbergAPIView):
 
-    def get(self, request, transaction_id, checksum):
-        certificate = _get_artifact_certificate(request, transaction_id, checksum)
+    def get(self, request, obj_id):
+        certificate, _repo = _get_completed_certificate(obj_id, ('file', 'child'))
         if check_folder_permission(request, certificate.repo_id, '/') is None or not can_read_certificate_path(request, certificate):
             return api_error(status.HTTP_403_FORBIDDEN, _('Permission denied.'))
         if not certificate.pdf:
@@ -222,8 +294,8 @@ class BloxbergPdfView(BloxbergAPIView):
 
 class BloxbergMetadataJsonView(BloxbergAPIView):
 
-    def get(self, request, transaction_id, checksum):
-        certificate = _get_artifact_certificate(request, transaction_id, checksum)
+    def get(self, request, obj_id):
+        certificate, _repo = _get_completed_certificate(obj_id, ('file', 'child'))
         if check_folder_permission(request, certificate.repo_id, '/') is None or not can_read_certificate_path(request, certificate):
             return api_error(status.HTTP_403_FORBIDDEN, _('Permission denied.'))
         if not certificate.md_json:
