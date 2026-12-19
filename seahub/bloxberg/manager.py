@@ -35,6 +35,7 @@ logger = logging.getLogger(__name__)
 
 MSG_TYPE_BLOXBERG = 'bloxberg_msg'
 CHUNK_SIZE = 64 * 1024
+SNAPSHOT_CHECKSUMS_KEY = '_snapshot_checksums'
 
 
 class CertificationError(Exception):
@@ -73,7 +74,7 @@ def hash_file(file):
     return digest.hexdigest()
 
 
-def _snapshot_checksums(certificate, repo):
+def _snapshot_checksums(certificate, repo, enforce_limit=True):
     if certificate.content_type == 'file':
         file_id = seafile_api.get_file_id_by_commit_and_path(repo.id, certificate.commit_id, certificate.path)
         if not file_id:
@@ -89,7 +90,7 @@ def _snapshot_checksums(certificate, repo):
         path, dir_id = directories.pop()
         directory = fs_mgr.load_seafdir(repo.store_id, repo.version, dir_id)
         for entry in directory.get_files_list():
-            if len(checksums) >= limit:
+            if enforce_limit and len(checksums) >= limit:
                 raise CertificationError(_('The library exceeds the certification file limit.'))
             if entry.id not in hashes:
                 hashes[entry.id] = hash_file(fs_mgr.load_seafile(repo.store_id, repo.version, entry.id))
@@ -294,8 +295,9 @@ def _update_claimed_task(certificate, **fields):
     return True
 
 
-def _store_certificates(certificate, checksums, pdfs, storage):
+def _store_certificates(certificate, metadata, checksums, pdfs, storage):
     stored_pdfs = {}
+    clean_md = json.dumps(metadata)
     try:
         with transaction.atomic():
             if not _task_state(certificate).select_for_update().first():
@@ -309,6 +311,7 @@ def _store_certificates(certificate, checksums, pdfs, storage):
             certificate.status = 'DONE'
             certificate.lease_until = None
             certificate.error_msg = None
+            certificate.md = clean_md
             if certificate.content_type == 'file':
                 pdf, certificate.md_json = pdfs[certificate.checksum]
                 certificate.pdf = stored_pdfs[pdf]
@@ -320,10 +323,10 @@ def _store_certificates(certificate, checksums, pdfs, storage):
                         repo_id=certificate.repo_id, commit_id=certificate.commit_id, path=path,
                         transaction_id=certificate.transaction_id, content_type='child', content_name=posixpath.basename(path),
                         owner=certificate.owner, created=certificate.created, checksum=checksum,
-                        md=certificate.md, md_json=md_json, pdf=stored_pdfs[pdf], status='DONE',
+                        md=clean_md, md_json=md_json, pdf=stored_pdfs[pdf], status='DONE',
                     ))
                 BloxbergCertificate.objects.bulk_create(children)
-            certificate.save(update_fields=['status', 'lease_until', 'error_msg', 'md_json', 'pdf', 'updated'])
+            certificate.save(update_fields=['status', 'lease_until', 'error_msg', 'md', 'md_json', 'pdf', 'updated'])
     except Exception:
         for filename in stored_pdfs.values():
             try:
@@ -390,13 +393,16 @@ def _certify(certificate):
             metadata = build_repo_metadata(certificate.repo_id)
             if certificate.attempts == 1:
                 send_start_notification(certificate, metadata)
-        else:
-            metadata = json.loads(certificate.md)
-
-        if certificate.status == 'CERTIFIED' and certificate.content_type == 'file' and certificate.checksum:
-            checksums = {certificate.path: certificate.checksum}
-        else:
             checksums = _snapshot_checksums(certificate, repo)
+        else:
+            metadata = json.loads(certificate.md or '{}')
+            saved_checksums = metadata.pop(SNAPSHOT_CHECKSUMS_KEY, None)
+            if certificate.content_type == 'file' and certificate.checksum:
+                checksums = {certificate.path: certificate.checksum}
+            elif certificate.content_type == 'dir' and isinstance(saved_checksums, dict) and saved_checksums:
+                checksums = saved_checksums
+            else:
+                checksums = _snapshot_checksums(certificate, repo, enforce_limit=False)
         unique_checksums = set(checksums.values())
         if not _update_claimed_task(certificate):
             return
@@ -431,10 +437,11 @@ def _certify(certificate):
                     raise UnknownSubmissionError(_('The Bloxberg server returned inconsistent certificate data; verification required.'))
             if {item['crid'].lower() for item in certificates} != unique_checksums:
                 raise UnknownSubmissionError(_('The Bloxberg server returned inconsistent certificate data; verification required.'))
-            # Save the on-chain receipt before requesting PDFs.
+            # Save the on-chain receipt (and snapshot manifest for dir) before requesting PDFs.
+            persisted_md = {**metadata, SNAPSHOT_CHECKSUMS_KEY: checksums} if certificate.content_type == 'dir' else metadata
             if not _update_claimed_task(
                 certificate, status='CERTIFIED', transaction_id=transaction_id,
-                md=json.dumps(metadata), md_json=json.dumps(certificates),
+                md=json.dumps(persisted_md), md_json=json.dumps(certificates),
                 checksum=checksums[certificate.path] if certificate.content_type == 'file' else '',
             ):
                 return
@@ -447,7 +454,7 @@ def _certify(certificate):
             directory = Path(directory)
             _download_pdfs(certificates, directory)
             pdfs = scan_certificates(directory, certificate.transaction_id, unique_checksums)
-            if _store_certificates(certificate, checksums, pdfs, storage):
+            if _store_certificates(certificate, metadata, checksums, pdfs, storage):
                 send_success_notification(certificate, metadata)
     except UnknownSubmissionError as error:
         logger.warning('Bloxberg certification %s requires manual verification: %s', certificate.obj_id, error)

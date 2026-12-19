@@ -756,46 +756,58 @@ class CertificationTests(TestCase):
         self.api.get_file_id_by_commit_and_path.return_value = FILE_ID
         self.assertEqual(self._post().status_code, 200)
 
-    def test_retry_pdf_by_obj_id_for_library_snapshot_after_repo_advances(self):
-        commit = self._snapshot_fixture()
-        self.generated_pdf = lambda certificates: b'corrupt zip'
-        first_response = self._post(BloxbergCertifyView, content_type='dir')
-        snapshot = BloxbergCertificate.objects.get_by_obj_id(first_response.data['obj_id'])
-        self.assertEqual(snapshot.status, 'PDF_FAILED')
-        transaction_id = snapshot.transaction_id
-        receipt = json.loads(snapshot.md_json)
-        self.assertFalse(BloxbergCertificate.objects.filter(content_type='child').exists())
-
-        # Advance library HEAD to a new commit; retry must still load the original snapshot commit.
-        self.repo.head_cmmt_id = 'd' * 40
-        file = SimpleNamespace(id=FILE_ID, name='notes.txt')
-        subdir = SimpleNamespace(id='subdir', name='folder')
-        self.fs.load_seafdir.side_effect = [
-            SimpleNamespace(get_files_list=lambda: [file], get_subdirs_list=lambda: [subdir]),
-            SimpleNamespace(get_files_list=lambda: [file], get_subdirs_list=lambda: []),
-        ]
-        commit.load_commit.reset_mock()
-        self.generated_pdf = make_pdf_zip
-        self.http_post.reset_mock()
-
-        retry_response = self._open(certificate_url(snapshot, 'bloxberg_retry_pdf'), method='post')
-        self.assertEqual(retry_response.status_code, 202)
-        self.assertEqual(retry_response.data['obj_id'], snapshot.obj_id)
-        self.assertEqual(retry_response.data['status'], 'CERTIFIED')
-        self.http_post.assert_called_once()
-        self.assertTrue(self.http_post.call_args.args[0].endswith('/generatePDF'))
-        self.assertEqual(self.http_post.call_args.kwargs['json'], receipt)
-        commit.load_commit.assert_called_once_with(REPO_ID, self.repo.version, COMMIT_ID)
-
-        snapshot.refresh_from_db()
-        self.assertEqual((snapshot.status, snapshot.commit_id, snapshot.transaction_id, snapshot.lease_until),
-                         ('DONE', COMMIT_ID, transaction_id, None))
-        children = BloxbergCertificate.objects.get_children_certificates(transaction_id, REPO_ID)
+    def test_retry_pdf_by_obj_id_for_library_snapshot_with_lower_limit_and_unreadable_commit(self):
         checksum = hashlib.sha256(NOTES).hexdigest()
-        self.assertCountEqual(children.values_list('path', 'checksum', 'status'),
-                              [(FILE_PATH, checksum, 'DONE'), ('/folder/notes.txt', checksum, 'DONE')])
-        # Child records cannot be retried via retry-pdf.
-        self.assertEqual(self._open(certificate_url(children.first(), 'bloxberg_retry_pdf'), method='post').status_code, 404)
+        for case in ('lowered_limit', 'unreadable_commit'):
+            with self.subTest(case=case):
+                BloxbergCertificate.objects.all().delete()
+                UserNotification.objects.all().delete()
+                self.http_post.reset_mock()
+                self.repo.head_cmmt_id = COMMIT_ID
+                commit = self._snapshot_fixture()
+                self.generated_pdf = lambda certificates: b'corrupt zip'
+
+                first_response = self._post(BloxbergCertifyView, content_type='dir')
+                snapshot = BloxbergCertificate.objects.get_by_obj_id(first_response.data['obj_id'])
+                self.assertEqual(snapshot.status, 'PDF_FAILED')
+                transaction_id = snapshot.transaction_id
+                receipt = json.loads(snapshot.md_json)
+                submitted_meta = json.loads(self.http_post.call_args_list[0].kwargs['json']['metadataJson'])
+                self.assertNotIn('_snapshot_checksums', submitted_meta['repo_metadata'])
+                self.assertFalse(BloxbergCertificate.objects.filter(content_type='child').exists())
+
+                # Advance library HEAD to a new commit; retry must rely on persisted manifest without re-reading commit.
+                self.repo.head_cmmt_id = 'd' * 40
+                commit.load_commit.reset_mock()
+                self.fs.load_seafdir.reset_mock()
+                if case == 'unreadable_commit':
+                    commit.load_commit.side_effect = OSError('commit pruned by GC')
+                self.generated_pdf = make_pdf_zip
+                self.http_post.reset_mock()
+
+                limit_ctx = override_settings(BLOXBERG_CERTS_LIMIT=1) if case == 'lowered_limit' else override_settings()
+                with limit_ctx:
+                    retry_response = self._open(certificate_url(snapshot, 'bloxberg_retry_pdf'), method='post')
+
+                self.assertEqual(retry_response.status_code, 202)
+                self.assertEqual(retry_response.data['obj_id'], snapshot.obj_id)
+                self.assertEqual(retry_response.data['status'], 'CERTIFIED')
+                self.http_post.assert_called_once()
+                self.assertTrue(self.http_post.call_args.args[0].endswith('/generatePDF'))
+                self.assertEqual(self.http_post.call_args.kwargs['json'], receipt)
+                commit.load_commit.assert_not_called()
+                self.fs.load_seafdir.assert_not_called()
+
+                snapshot.refresh_from_db()
+                self.assertEqual((snapshot.status, snapshot.commit_id, snapshot.transaction_id, snapshot.lease_until),
+                                 ('DONE', COMMIT_ID, transaction_id, None))
+                self.assertNotIn('_snapshot_checksums', json.loads(snapshot.md))
+                children = BloxbergCertificate.objects.get_children_certificates(transaction_id, REPO_ID)
+                self.assertCountEqual(children.values_list('path', 'checksum', 'status'),
+                                      [(FILE_PATH, checksum, 'DONE'), ('/folder/notes.txt', checksum, 'DONE')])
+                self.assertNotIn('_snapshot_checksums', json.loads(children.first().md))
+                # Child records cannot be retried via retry-pdf.
+                self.assertEqual(self._open(certificate_url(children.first(), 'bloxberg_retry_pdf'), method='post').status_code, 404)
 
     def test_disabling_feature_preserves_certificates_and_notices(self):
         response = self._post(BloxbergCertifyView)
