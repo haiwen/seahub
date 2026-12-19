@@ -32,8 +32,15 @@ function renderStatusBadge(status, errorMsg) {
   if (status === 'DONE') {
     return <span className="bloxberg-cert-badge bloxberg-cert-badge-done">{gettext('Certified')}</span>;
   }
-  if (status === 'IN_PROGRESS' || status === 'CERTIFIED') {
+  if (status === 'IN_PROGRESS' || status === 'SUBMITTING' || status === 'CERTIFIED') {
     return <span className="bloxberg-cert-badge bloxberg-cert-badge-progress">{gettext('In Progress')}</span>;
+  }
+  if (status === 'NEEDS_VERIFICATION') {
+    return (
+      <span className="bloxberg-cert-badge bloxberg-cert-badge-progress" title={errorMsg || ''}>
+        {gettext('Needs Verification')}
+      </span>
+    );
   }
   return (
     <span className="bloxberg-cert-badge bloxberg-cert-badge-failed" title={errorMsg || ''}>

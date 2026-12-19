@@ -5,12 +5,10 @@ import posixpath
 import re
 import stat
 from collections.abc import Mapping
-from datetime import timedelta
 
 from django.core.cache import cache
 from django.db import transaction
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirect
-from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from rest_framework import status
@@ -73,25 +71,15 @@ def _check_latest_certificate(repo, path):
     certificate = BloxbergCertificate.objects.get_latest_snapshot_certificate(repo.id, repo.head_cmmt_id, path)
     if not certificate or certificate.status == 'FAILED':
         return None
-    now = timezone.now()
-    if (certificate.status == 'IN_PROGRESS' and not certificate.transaction_id
-            and now - certificate.created > timedelta(hours=1)
-            and (certificate.lease_until is None or certificate.lease_until < now)):
-        updated = BloxbergCertificate.objects.filter(
-            pk=certificate.pk, status='IN_PROGRESS', transaction_id='',
-            lease_until=certificate.lease_until, attempts=certificate.attempts,
-        ).update(
-            status='FAILED', error_msg='timeout(lazy update)', lease_until=None, updated=now,
-        )
-        if updated:
-            return None
-        certificate.refresh_from_db(fields=['status'])
-        if certificate.status == 'FAILED':
-            return None
     if certificate.status == 'DONE':
         return api_error(status.HTTP_400_BAD_REQUEST, _('This version has already been certified.'))
     if certificate.status == 'CERTIFIED':
         return api_error(status.HTTP_400_BAD_REQUEST, _('Certification is awaiting PDF generation.'))
+    if certificate.status == 'NEEDS_VERIFICATION':
+        return api_error(
+            status.HTTP_400_BAD_REQUEST,
+            _('Previous certification submission outcome is unknown and requires verification.'),
+        )
     return api_error(status.HTTP_400_BAD_REQUEST, _('Certification is already in progress.'))
 
 

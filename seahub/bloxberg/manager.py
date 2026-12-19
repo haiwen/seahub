@@ -45,6 +45,10 @@ class RetryableCertificationError(CertificationError):
     pass
 
 
+class UnknownSubmissionError(CertificationError):
+    pass
+
+
 def build_repo_metadata(repo_id):
     repo = seafile_api.get_repo(repo_id)
     if not repo:
@@ -130,11 +134,48 @@ def request_create_certificate(checksums, user_email, metadata):
         'enableIPFS': False,
         'metadataJson': json.dumps({'email': user_email, 'repo_metadata': metadata}),
     }
-    with _post('createBloxbergCertificate', payload) as response:
-        certificates = response.json()
-    if not isinstance(certificates, list) or not certificates:
-        raise CertificationError(_('The Bloxberg server returned an invalid certificate.'))
-    return certificates
+    headers = {
+        'accept': 'application/json',
+        'content-type': 'application/json',
+        'api-key': get_bloxberg_api_key(),
+    }
+    url = get_bloxberg_server() + '/createBloxbergCertificate'
+    try:
+        response = requests.post(
+            url, headers=headers, json=payload, stream=False,
+            verify=get_bloxberg_ca_bundle(), timeout=(5, 300), allow_redirects=False,
+        )
+    except requests.ConnectTimeout as error:
+        logger.warning('Bloxberg createBloxbergCertificate connection timed out before submission: %s', error)
+        raise RetryableCertificationError(_('Could not connect to the Bloxberg server.')) from error
+    except requests.RequestException as error:
+        logger.warning('Bloxberg createBloxbergCertificate outcome unknown: %s', error)
+        raise UnknownSubmissionError(
+            _('The Bloxberg certification submission outcome is unknown and requires verification.')
+        ) from error
+
+    with response:
+        if response.status_code == 200:
+            try:
+                certificates = response.json()
+            except ValueError as error:
+                raise UnknownSubmissionError(
+                    _('The Bloxberg server returned an unreadable certification response; verification required.')
+                ) from error
+            if not isinstance(certificates, list) or not certificates:
+                raise UnknownSubmissionError(
+                    _('The Bloxberg server returned an invalid certification response; verification required.')
+                )
+            return certificates
+        status_code = response.status_code
+        logger.warning('Bloxberg createBloxbergCertificate returned HTTP %s', status_code)
+        if status_code == 429:
+            raise RetryableCertificationError(_('The Bloxberg server rate-limited the request.'))
+        if status_code < 500:
+            raise CertificationError(_('The Bloxberg server rejected the certification request.'))
+        raise UnknownSubmissionError(
+            _('The Bloxberg server returned an error after submission; verification required.')
+        )
 
 
 def request_generate_pdf(certificates):
@@ -300,8 +341,17 @@ def _fail_certification(certificate, metadata, message):
         send_failure_notification(certificate, metadata)
 
 
+def _mark_needs_verification(certificate, metadata, message):
+    if _task_state(certificate).update(
+        status='NEEDS_VERIFICATION', error_msg=message, lease_until=None, updated=timezone.now(),
+    ):
+        _send_notification(certificate, metadata, 'failed', message)
+
+
 def claim_certification_task(obj_id=None):
-    pending = BloxbergCertificate.objects.filter(status__in=('IN_PROGRESS', 'CERTIFIED')).exclude(content_type='child')
+    pending = BloxbergCertificate.objects.filter(
+        status__in=('IN_PROGRESS', 'SUBMITTING', 'CERTIFIED')
+    ).exclude(content_type='child')
     if obj_id is not None:
         pending = pending.filter(pk=obj_id)
     max_attempts = get_bloxberg_max_attempts()
@@ -310,8 +360,16 @@ def claim_certification_task(obj_id=None):
         candidate = pending.filter(Q(lease_until__isnull=True) | Q(lease_until__lt=now)).order_by('obj_id').first()
         if not candidate:
             return None
+        if candidate.status == 'SUBMITTING':
+            # A worker crashed after sending an un-reconcilable on-chain request; do not auto-resubmit.
+            _mark_needs_verification(
+                candidate,
+                json.loads(candidate.md or '{}'),
+                _('Certification worker was interrupted while awaiting Bloxberg response; manual verification required.'),
+            )
+            continue
         if candidate.attempts >= max_attempts:
-            _fail_certification(candidate, json.loads(candidate.md), 'Exceeded maximum certification retry attempts.')
+            _fail_certification(candidate, json.loads(candidate.md or '{}'), 'Exceeded maximum certification retry attempts.')
             continue
         lease_until = now + timedelta(seconds=get_bloxberg_lease_seconds())
         if _task_state(candidate).update(lease_until=lease_until, attempts=F('attempts') + 1, updated=now) == 1:
@@ -338,16 +396,36 @@ def _certify(certificate):
         if not _update_claimed_task(certificate):
             return
         if certificate.status == 'IN_PROGRESS':
-            certificates = request_create_certificate(list(dict.fromkeys(checksums.values())), certificate.owner, metadata)
-            transaction_id = decode_transaction_id(certificates).lower()
+            # Persist SUBMITTING before calling the non-idempotent on-chain endpoint.
+            if not _update_claimed_task(certificate, status='SUBMITTING', md=json.dumps(metadata)):
+                return
+            try:
+                certificates = request_create_certificate(
+                    list(dict.fromkeys(checksums.values())), certificate.owner, metadata,
+                )
+            except RetryableCertificationError:
+                _update_claimed_task(certificate, status='IN_PROGRESS')
+                raise
+            try:
+                transaction_id = decode_transaction_id(certificates).lower()
+            except (AttributeError, IndexError, KeyError, TypeError, ValueError) as error:
+                raise UnknownSubmissionError(
+                    _('The Bloxberg server returned an invalid transaction ID; verification required.')
+                ) from error
             if not re.fullmatch(TRANSACTION_ID_PATTERN, transaction_id):
-                raise CertificationError(_('The Bloxberg server returned an invalid transaction ID.'))
+                raise UnknownSubmissionError(_('The Bloxberg server returned an invalid transaction ID; verification required.'))
             for item in certificates:
+                try:
+                    item_tx_id = decode_transaction_id(item).lower()
+                except (AttributeError, IndexError, KeyError, TypeError, ValueError) as error:
+                    raise UnknownSubmissionError(
+                        _('The Bloxberg server returned inconsistent certificate data; verification required.')
+                    ) from error
                 if not isinstance(item, dict) or not isinstance(item.get('crid'), str) or \
-                        not re.fullmatch(CHECKSUM_PATTERN, item['crid']) or decode_transaction_id(item).lower() != transaction_id:
-                    raise CertificationError(_('The Bloxberg server returned inconsistent certificate data.'))
+                        not re.fullmatch(CHECKSUM_PATTERN, item['crid']) or item_tx_id != transaction_id:
+                    raise UnknownSubmissionError(_('The Bloxberg server returned inconsistent certificate data; verification required.'))
             if {item['crid'].lower() for item in certificates} != unique_checksums:
-                raise CertificationError(_('The Bloxberg server returned inconsistent certificate data.'))
+                raise UnknownSubmissionError(_('The Bloxberg server returned inconsistent certificate data; verification required.'))
             # Save the on-chain receipt before requesting PDFs.
             if not _update_claimed_task(
                 certificate, status='CERTIFIED', transaction_id=transaction_id,
@@ -366,6 +444,9 @@ def _certify(certificate):
             pdfs = scan_certificates(directory, certificate.transaction_id, unique_checksums)
             if _store_certificates(certificate, checksums, pdfs, storage):
                 send_success_notification(certificate, metadata)
+    except UnknownSubmissionError as error:
+        logger.warning('Bloxberg certification %s requires manual verification: %s', certificate.obj_id, error)
+        _mark_needs_verification(certificate, metadata, str(error))
     except RetryableCertificationError as error:
         logger.warning('Bloxberg certification %s will be retried: %s', certificate.obj_id, error)
     except CertificationError as error:

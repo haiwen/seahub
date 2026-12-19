@@ -165,23 +165,27 @@ class CertificationTests(TestCase):
         self.repo.file_count = 3
         self.assertEqual(self._post(content_type='dir').status_code, 400)
 
-    def test_completed_in_progress_and_expired_certificates(self):
+    def test_can_certify_is_read_only_before_worker_recovery(self):
         self._new_certificate(status='DONE')
         self.assertEqual(self._post().status_code, 400)
         self._new_certificate(content_type='child', status='FAILED')
         self.assertEqual(self._post().status_code, 400)
         BloxbergCertificate.objects.all().delete()
-        pending = self._new_certificate(created=timezone.now() - timedelta(minutes=59))
+        pending = self._new_certificate(
+            created=timezone.now() - timedelta(hours=2),
+            lease_until=timezone.now() - timedelta(seconds=1),
+        )
         self.assertEqual(self._post().status_code, 400)
-        pending.created -= timedelta(minutes=2)
-        pending.lease_until = timezone.now() + timedelta(minutes=5)
-        pending.save(update_fields=['created', 'lease_until'])
-        self.assertEqual(self._post().status_code, 400)
-        pending.lease_until = timezone.now() - timedelta(seconds=1)
-        pending.save(update_fields=['lease_until'])
-        self.assertEqual(self._post().status_code, 200)
         pending.refresh_from_db()
-        self.assertEqual((pending.status, pending.error_msg), ('FAILED', 'timeout(lazy update)'))
+        self.assertEqual((pending.status, pending.error_msg), ('IN_PROGRESS', None))
+        self.assertEqual(self._post(BloxbergCertifyView).status_code, 400)
+
+        call_command('process_bloxberg_certifications', once=True)
+
+        pending.refresh_from_db()
+        self.assertEqual((pending.status, pending.attempts, pending.lease_until), ('DONE', 1, None))
+        self.assertEqual(BloxbergCertificate.objects.count(), 1)
+        self.assertEqual(self.http_post.call_count, 2)
 
     @override_settings(BLOXBERG_SERVER='')
     def test_missing_server(self):
@@ -209,9 +213,9 @@ class CertificationTests(TestCase):
         self._assert_notices(['started', 'done'], certificate)
 
     @override_settings(BLOXBERG_REQUEST_RETRIES=2)
-    def test_transient_service_failure_is_retried(self):
+    def test_transient_pdf_failure_is_retried(self):
         def request(url, **kwargs):
-            if self.http_post.call_count == 1:
+            if url.endswith('/generatePDF') and self.http_post.call_count == 2:
                 raise requests.ConnectionError()
             return self._mock_bloxberg(url, **kwargs)
 
@@ -220,6 +224,91 @@ class CertificationTests(TestCase):
         certificate = BloxbergCertificate.objects.get_by_obj_id(response.data['obj_id'])
         self.assertEqual(certificate.status, 'DONE')
         self.assertEqual(self.http_post.call_count, 3)
+
+    @override_settings(BLOXBERG_REQUEST_RETRIES=2)
+    def test_create_certificate_connect_timeout_and_429_are_retryable_by_worker(self):
+        def rate_limited_response():
+            response = requests.Response()
+            response.status_code = 429
+            response._content = b'rate limited'
+            response._content_consumed = True
+            return response
+
+        for case, failure in (
+            ('connect_timeout', lambda: (_ for _ in ()).throw(requests.ConnectTimeout('timed out'))),
+            ('http_429', rate_limited_response),
+        ):
+            with self.subTest(case=case):
+                BloxbergCertificate.objects.all().delete()
+                UserNotification.objects.all().delete()
+                self.http_post.reset_mock()
+
+                def request(url, **kwargs):
+                    if url.endswith('/createBloxbergCertificate') and self.http_post.call_count == 1:
+                        return failure()
+                    return self._mock_bloxberg(url, **kwargs)
+
+                self.http_post.side_effect = request
+                response = self._post(BloxbergCertifyView)
+                certificate = BloxbergCertificate.objects.get_by_obj_id(response.data['obj_id'])
+                self.assertEqual(certificate.status, 'IN_PROGRESS')
+                self.assertEqual(self.http_post.call_count, 1)
+
+                BloxbergCertificate.objects.filter(pk=certificate.pk).update(
+                    lease_until=timezone.now() - timedelta(seconds=1),
+                )
+                call_command('process_bloxberg_certifications', once=True)
+
+                certificate.refresh_from_db()
+                self.assertEqual((certificate.status, certificate.attempts, certificate.lease_until), ('DONE', 2, None))
+                self.assertEqual(self.http_post.call_count, 3)
+
+    @override_settings(BLOXBERG_REQUEST_RETRIES=3)
+    def test_create_certificate_unknown_outcome_marks_needs_verification_without_retrying(self):
+        def gateway_timeout_response():
+            response = requests.Response()
+            response.status_code = 504
+            response._content = b'gateway timeout'
+            response._content_consumed = True
+            return response
+
+        for case, failure in (
+            ('read_timeout', lambda: (_ for _ in ()).throw(requests.ReadTimeout('read timed out'))),
+            ('http_504', gateway_timeout_response),
+        ):
+            with self.subTest(case=case):
+                BloxbergCertificate.objects.all().delete()
+                UserNotification.objects.all().delete()
+                self.email.reset_mock()
+                self.http_post.reset_mock()
+                self.http_post.side_effect = lambda url, **kwargs: failure()
+
+                response = self._post(BloxbergCertifyView)
+                certificate = BloxbergCertificate.objects.get_by_obj_id(response.data['obj_id'])
+                self.assertEqual(self.http_post.call_count, 1)
+                self.assertEqual((certificate.status, certificate.lease_until), ('NEEDS_VERIFICATION', None))
+                self.assertEqual(self._post().status_code, 400)
+                self.assertEqual(self._post(BloxbergCertifyView).status_code, 400)
+
+                call_command('process_bloxberg_certifications', once=True)
+                self.assertEqual(self.http_post.call_count, 1)
+                self._assert_notices(['started', 'failed'], certificate)
+
+    def test_worker_marks_expired_submitting_task_needs_verification_without_retrying(self):
+        certificate = self._new_certificate(
+            status='SUBMITTING',
+            attempts=1,
+            lease_until=timezone.now() - timedelta(seconds=1),
+            md=json.dumps({'repo_name': self.repo.name, 'owner_name': OWNER}),
+        )
+
+        call_command('process_bloxberg_certifications', once=True)
+
+        certificate.refresh_from_db()
+        self.assertEqual((certificate.status, certificate.lease_until), ('NEEDS_VERIFICATION', None))
+        self.assertEqual(self.http_post.call_count, 0)
+        self.assertEqual(self._post().status_code, 400)
+        self._assert_notices(['failed'], certificate)
 
     def test_library_snapshot_and_duplicate_contents(self):
         commit = self._snapshot_fixture()
