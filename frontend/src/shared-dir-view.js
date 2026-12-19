@@ -10,6 +10,7 @@ import ImageDialog from '@/components/dialog/image-dialog';
 import SaveSharedDirDialog from '@/components/dialog/save-shared-dir-dialog';
 import ZipDownloadDialog from '@/components/dialog/zip-download-dialog';
 import CustomDropdown from '@/components/dropdown';
+import ErrorTip from '@/components/error-tip';
 import Icon from '@/components/icon';
 import Loading from '@/components/loading';
 import MobileItemMenu from '@/components/mobile-item-menu';
@@ -1069,7 +1070,7 @@ class Content extends React.Component {
     }
 
     if (errorMsg) {
-      return <p className="error mt-6 text-center">{errorMsg}</p>;
+      return <ErrorTip title={errorMsg} />;
     }
 
     const tbody = (

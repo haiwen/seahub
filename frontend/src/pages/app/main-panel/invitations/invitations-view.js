@@ -7,12 +7,13 @@ import InvitationRevokeDialog from '@/components/dialog/invitation-revoke-dialog
 import InvitePeopleDialog from '@/components/dialog/invite-people-dialog';
 import CustomDropdown from '@/components/dropdown';
 import EmptyTip from '@/components/empty-tip';
+import ErrorTip from '@/components/error-tip';
 import Icon from '@/components/icon';
 import Loading from '@/components/loading';
 import MobileItemMenu from '@/components/mobile-item-menu';
 import OpIcon from '@/components/op-icon';
 import toaster from '@/components/toast';
-import { gettext, mediaUrl } from '@/utils/constants';
+import { gettext } from '@/utils/constants';
 import dayjs from '@/utils/dayjs';
 import { Utils } from '@/utils/utils';
 
@@ -174,12 +175,7 @@ class Content extends React.Component {
     }
 
     if (errorMsg) {
-      return (
-        <div className="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center">
-          <img src={`${mediaUrl}img/error-tip.png`} alt="" width="100" />
-          <p className="mt-2">{errorMsg}</p>
-        </div>
-      );
+      return <ErrorTip title={errorMsg} />;
     }
 
     if (!invitationsList.length) {

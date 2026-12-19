@@ -2,8 +2,9 @@ import React from 'react';
 import { Modal, ModalBody } from 'reactstrap';
 import PropTypes from 'prop-types';
 import { seafileAPI } from '@/api/seafile-api';
+import ErrorTip from '@/components/error-tip';
 import SeahubModalHeader from '@/components/seahub-modal-header';
-import { mediaUrl, gettext, fileServerRoot } from '@/utils/constants';
+import { gettext, fileServerRoot } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
 import Loading from '../loading';
 
@@ -142,12 +143,7 @@ class Content extends React.Component {
     }
 
     if (errorMsg) {
-      return (
-        <div className="text-center mt-7 mb-8">
-          <img src={`${mediaUrl}img/error-tip.png`} alt="" width="100" />
-          <p className="mt-3">{errorMsg}</p>
-        </div>
-      );
+      return <ErrorTip title={errorMsg} />;
     }
 
     return <p className="mt-4 text-center">{`${gettext('Packaging...')} ${zipProgress}`}</p>;

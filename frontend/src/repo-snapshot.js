@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import { createRoot } from 'react-dom/client';
 import { seafileAPI } from '@/api/seafile-api';
 import ConfirmRestoreRepo from '@/components/dialog/confirm-restore-repo';
+import ErrorTip from '@/components/error-tip';
 import Icon from '@/components/icon';
 import Loading from '@/components/loading';
 import ModalPortal from '@/components/modal-portal';
@@ -213,7 +214,7 @@ class Content extends React.Component {
     }
 
     if (errorMsg) {
-      return <p className="error mt-6 text-center">{errorMsg}</p>;
+      return <ErrorTip title={errorMsg} />;
     }
 
     return (

@@ -6,6 +6,7 @@ import PropTypes from 'prop-types';
 import { seafileAPI } from '@/api/seafile-api';
 import SortOptionsDialog from '@/components/dialog/sort-options';
 import EmptyTip from '@/components/empty-tip';
+import ErrorTip from '@/components/error-tip';
 import Icon from '@/components/icon';
 import Loading from '@/components/loading';
 import SharedRepoListView from '@/components/shared-repo-list-view/shared-repo-list-view';
@@ -15,7 +16,7 @@ import ViewModes from '@/components/view-modes';
 import { EVENT_BUS_TYPE } from '@/constants/event-bus-type';
 import { LIST_MODE, GRID_MODE } from '@/constants/view-mode';
 import { Group, Repo } from '@/models';
-import { gettext, siteRoot, username, mediaUrl } from '@/utils/constants';
+import { gettext, siteRoot, username } from '@/utils/constants';
 import EventBus from '@/utils/event-bus';
 import { Utils } from '@/utils/utils';
 import GroupOperationMenu from './group-op-menu';
@@ -372,12 +373,7 @@ class GroupView extends React.Component {
               {isLoading
                 ? <Loading />
                 : errMessage
-                  ? (
-                    <div className="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center">
-                      <img src={`${mediaUrl}img/error-tip.png`} alt="" width="100" />
-                      <p className="mt-2">{errMessage}</p>
-                    </div>
-                  )
+                  ? <ErrorTip title={errMessage} />
                   : repoList.length == 0
                     ? emptyTip
                     : (

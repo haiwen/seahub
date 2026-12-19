@@ -2,6 +2,7 @@ import React, { Component, Fragment } from 'react';
 import { Modal, ModalBody, ModalFooter, InputGroup, InputGroupText, Input, Button } from 'reactstrap';
 import PropTypes from 'prop-types';
 import { subscriptionAPI } from '@/api/subscription-api';
+import ErrorTip from '@/components/error-tip';
 import SeahubModalHeader from '@/components/seahub-modal-header';
 import { gettext, serviceURL } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
@@ -453,7 +454,7 @@ class Subscription extends Component {
       return <Loading />;
     }
     if (errorMsg) {
-      return <p className="text-center mt-8 error">{errorMsg}</p>;
+      return <ErrorTip title={errorMsg} />;
     }
     return (
       <Fragment>

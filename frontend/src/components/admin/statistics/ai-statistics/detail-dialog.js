@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Input, Modal, ModalBody, ModalFooter } from 'reactstrap';
 import PropTypes from 'prop-types';
 import DateTimePicker from '@/components/date-and-time-picker';
+import ErrorTip from '@/components/error-tip';
 import { gettext } from '@/utils/constants';
 import dayjs from '@/utils/dayjs';
 import { Utils } from '@/utils/utils';
@@ -137,7 +138,7 @@ const AIStatisticsDetailDialog = ({ condition, detailOptions, loadDetails, onTog
           <Button color="primary" onClick={fetchItems}>{gettext('Apply')}</Button>
         </div>
         {isLoading && <Loading />}
-        {!isLoading && errorMessage && <p className="error text-center">{errorMessage}</p>}
+        {!isLoading && errorMessage && <ErrorTip title={errorMessage} />}
         {!isLoading && !errorMessage && items.length === 0 && <EmptyTip text={gettext('No record')} />}
         {!isLoading && !errorMessage && items.length > 0 && (
           <table className="w-100">
