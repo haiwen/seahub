@@ -291,18 +291,25 @@ class CcnetDB:
             sub_groups = cursor.fetchall()
         return [s[0] for s in sub_groups]
 
-    def move_department(self, department_id, target_department_id):
+    def move_department(self, department_id, target_department_id, new_name=None):
         get_current_path_sql = f"""
         SELECT path
         FROM `{self.db_name}`.`GroupStructure`
         WHERE group_id = %s
         """
 
-        update_group_sql = f"""
-        UPDATE `{self.db_name}`.`Group`
-        SET parent_group_id = %s
-        WHERE group_id = %s
-        """
+        if new_name is not None:
+            update_group_sql = f"""
+            UPDATE `{self.db_name}`.`Group`
+            SET parent_group_id = %s, group_name = %s
+            WHERE group_id = %s
+            """
+        else:
+            update_group_sql = f"""
+            UPDATE `{self.db_name}`.`Group`
+            SET parent_group_id = %s
+            WHERE group_id = %s
+            """
 
         update_structure_sql = f"""
         UPDATE `{self.db_name}`.`GroupStructure`
@@ -323,8 +330,11 @@ class CcnetDB:
                 current_path_result = cursor.fetchone()
                 current_path = current_path_result[0] if current_path_result else str(department_id)
 
-                # Update parent in Group table
-                cursor.execute(update_group_sql, [target_department_id, department_id])
+                # Update parent (and name if provided) in Group table
+                if new_name is not None:
+                    cursor.execute(update_group_sql, [target_department_id, new_name, department_id])
+                else:
+                    cursor.execute(update_group_sql, [target_department_id, department_id])
                 # Create new path prefix
                 new_path_prefix = f"{target_path}, {department_id}" if target_path else str(department_id)
                 old_path_prefix = current_path
