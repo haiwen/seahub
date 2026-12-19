@@ -1,19 +1,10 @@
-.option-editor-start-searching-tip,
-.option-editor-no-results-tip {
+.option-editor-empty-tip {
   min-height: 126px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #999;
-  font-size: 13px;
-  text-align: center;
-  padding: 12px;
 }
 
-.option-editor-empty-tip-img {
-  width: 76px;
-  height: 76px;
-  margin-bottom: 12px;
-  flex-shrink: 0;
+.option-editor-empty-tip .search-empty-tip {
+  padding: 12px;
 }

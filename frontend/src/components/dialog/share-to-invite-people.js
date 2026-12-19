@@ -310,7 +310,7 @@ class ShareToInvitePeople extends React.Component {
           ) : (
             <>
               {sharedItems.length === 0 ? (
-                <EmptyTip text={gettext('No items')} className="h-100 m-0" />
+                <EmptyTip text={gettext('No items')} size="sm" className="h-100 m-0" />
               ) : (
                 <table className="w-xs-200">
                   <thead>

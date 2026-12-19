@@ -434,7 +434,7 @@ class ShareToGroup extends React.Component {
           ) : (
             <>
               {this.state.sharedItems.length === 0 ? (
-                <EmptyTip text={gettext('No items')} className="h-100 m-0" />
+                <EmptyTip text={gettext('No items')} size="sm" className="h-100 m-0" />
               ) : (
                 <table className="table-thead-hidden">
                   {thead}

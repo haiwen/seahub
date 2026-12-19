@@ -8,21 +8,33 @@ const IMAGE_TYPE = {
   START_SEARCHING: 'start-searching',
 };
 
-const IMAGE_SRC = {
-  [IMAGE_TYPE.NO_RESULTS]: {
-    light: 'no-results.png',
-    dark: 'no-results-dark.png',
+const NO_RESULTS_IMAGE_SRC = {
+  sm: {
+    light: 'no-results-48.png',
+    dark: 'no-results-48-dark.png',
   },
-  [IMAGE_TYPE.START_SEARCHING]: {
-    light: 'start-searching.png',
-    dark: 'start-searching-dark.png',
+  md: {
+    light: 'no-results-64.png',
+    dark: 'no-results-64-dark.png',
+  },
+  lg: {
+    light: 'no-results-88.png',
+    dark: 'no-results-88-dark.png',
   },
 };
 
-const SearchEmptyTip = ({ text, showImage = true, imageType = IMAGE_TYPE.NO_RESULTS }) => {
-  const imageSrc = IMAGE_SRC[imageType] || IMAGE_SRC[IMAGE_TYPE.NO_RESULTS];
+const START_SEARCHING_IMAGE_SRC = {
+  light: 'start-searching.png',
+  dark: 'start-searching-dark.png',
+};
+
+const SearchEmptyTip = ({ text, showImage = true, imageType = IMAGE_TYPE.NO_RESULTS, size = 'sm' }) => {
+  const resolvedSize = NO_RESULTS_IMAGE_SRC[size] ? size : 'sm';
+  const imageSrc = imageType === IMAGE_TYPE.START_SEARCHING
+    ? START_SEARCHING_IMAGE_SRC
+    : NO_RESULTS_IMAGE_SRC[resolvedSize];
   return (
-    <div className={`search-empty-tip ${showImage ? '' : 'search-empty-tip-text-only'}`}>
+    <div className={`search-empty-tip search-empty-tip-${resolvedSize} ${showImage ? '' : 'search-empty-tip-text-only'}`}>
       {showImage &&
         <>
           <img
@@ -46,6 +58,7 @@ SearchEmptyTip.propTypes = {
   text: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   showImage: PropTypes.bool,
   imageType: PropTypes.oneOf(Object.values(IMAGE_TYPE)),
+  size: PropTypes.oneOf(['sm', 'md', 'lg']),
 };
 
 export default SearchEmptyTip;
