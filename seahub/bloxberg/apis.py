@@ -3,7 +3,6 @@ import json
 import os
 import posixpath
 import re
-import stat
 from collections.abc import Mapping
 
 from django.core.cache import cache
@@ -12,6 +11,7 @@ from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirec
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
+from pysearpc import SearpcError
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
@@ -32,6 +32,18 @@ from .models import BloxbergCertificate
 from .settings import get_bloxberg_certs_limit, get_bloxberg_certs_storage, get_bloxberg_server, is_bloxberg_enabled
 
 REPO_ID_PATTERN = r'[-0-9a-f]{36}'
+MISSING_HISTORY_ERRORS = (
+    'bad commit id',
+    'no such commit',
+    'directory is missing',
+    'no such file',
+    'file does not exist',
+)
+
+
+def _is_missing_history_error(error):
+    msg = str(error).lower()
+    return any(token in msg for token in MISSING_HISTORY_ERRORS)
 
 
 def _certification_target(request):
@@ -295,42 +307,14 @@ class BloxbergSnapshotDirView(BloxbergAPIView):
 
         children = BloxbergCertificate.objects.get_children_certificates(certificate.transaction_id, repo.id)
         children_by_path = {child.path: child for child in children.filter(status='DONE')}
-        if not seafile_api.get_commit(repo.id, repo.version, certificate.commit_id):
-            return Response({'dirent_list': _build_snapshot_dir_from_children(
-                request, repo.id, path, children_by_path, is_owner
-            )})
-        dir_id = seafile_api.get_dir_id_by_commit_and_path(repo.id, certificate.commit_id, path)
-        if not dir_id:
-            raise Http404
-        entries = seafile_api.list_dir_by_dir_id(repo.id, dir_id)
-        if entries is None:
-            return Response({'dirent_list': _build_snapshot_dir_from_children(
-                request, repo.id, path, children_by_path, is_owner
-            )})
         can_download = parse_repo_perm(dir_perm).can_download is True
-        dirent_list = []
-        for entry in entries:
-            entry_path = posixpath.join(path, entry.obj_name)
-            if stat.S_ISDIR(entry.mode):
-                if is_owner or check_folder_permission(request, repo.id, entry_path) is not None:
-                    dirent_list.append({'type': 'dir', 'name': entry.obj_name, 'path': entry_path})
-                continue
-            child = children_by_path.get(entry_path)
-            dirent_list.append({
-                'type': 'file',
-                'name': entry.obj_name,
-                'path': entry_path,
-                'size': entry.size,
-                'cert_obj_id': child.obj_id if child else None,
-                'cert_url': certificate_url(child) if child else '',
-                'pdf_url': certificate_url(child, 'bloxberg_pdf') if child and child.pdf else '',
-                'file_url': certificate_url(child, 'bloxberg_file') if child and can_download else '',
-            })
-        return Response({'dirent_list': dirent_list})
+        return Response({'dirent_list': _build_snapshot_dir_from_children(
+            request, repo.id, path, children_by_path, is_owner, can_download
+        )})
 
 
-def _build_snapshot_dir_from_children(request, repo_id, path, children_by_path, is_owner):
-    # Reconstruct the certified directory listing from persisted child records when the historical commit is unavailable.
+def _build_snapshot_dir_from_children(request, repo_id, path, children_by_path, is_owner, can_download):
+    # Build the certified directory listing directly from persisted child records so browsing does not depend on historical objects.
     dirs = {}
     files = []
     for raw_path, child in children_by_path.items():
@@ -362,7 +346,7 @@ def _build_snapshot_dir_from_children(request, repo_id, path, children_by_path, 
             'cert_obj_id': child.obj_id,
             'cert_url': certificate_url(child),
             'pdf_url': certificate_url(child, 'bloxberg_pdf') if child.pdf else '',
-            'file_url': '',
+            'file_url': certificate_url(child, 'bloxberg_file') if can_download else '',
         })
     return dirent_list
 
@@ -379,9 +363,12 @@ class BloxbergFileDownloadView(BloxbergAPIView):
         if repo.encrypted and not seafile_api.is_password_set(repo.id, username):
             return api_error(status.HTTP_403_FORBIDDEN, _('Library password is not set.'))
 
-        if not seafile_api.get_commit(repo.id, repo.version, certificate.commit_id):
-            raise Http404
-        file_id = seafile_api.get_file_id_by_commit_and_path(repo.id, certificate.commit_id, certificate.path)
+        try:
+            file_id = seafile_api.get_file_id_by_commit_and_path(repo.id, certificate.commit_id, certificate.path)
+        except SearpcError as error:
+            if _is_missing_history_error(error):
+                raise Http404 from error
+            raise
         if not file_id:
             raise Http404
         token = seafile_api.get_fileserver_access_token(repo.id, file_id, 'download', username)

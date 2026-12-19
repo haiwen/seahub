@@ -60,9 +60,7 @@ def bloxberg_cert_view(request, obj_id):
     history_file_url = ''
     folder = posixpath.dirname(certificate.path) or '/'
     perm = certificate_folder_permission(request, repo.id, folder)
-    if perm is not None and parse_repo_perm(perm).can_download is True and \
-            seafile_api.get_commit(repo.id, repo.version, certificate.commit_id) and \
-            seafile_api.get_file_id_by_commit_and_path(repo.id, certificate.commit_id, certificate.path):
+    if perm is not None and parse_repo_perm(perm).can_download is True:
         history_file_url = reverse('bloxberg_file', args=[certificate.obj_id])
     metadata = json.loads(certificate.md)
     return render(request, 'bloxberg/cert_page.html', {

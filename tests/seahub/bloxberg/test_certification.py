@@ -2,7 +2,6 @@ import hashlib
 import importlib
 import io
 import json
-import stat
 import zipfile
 from datetime import timedelta
 from pathlib import Path
@@ -464,32 +463,27 @@ class CertificationTests(TestCase):
     def test_snapshot_directory_and_download_check_current_folder_permissions(self):
         snapshot = self._new_certificate(content_type='dir', path='/', status='DONE', transaction_id=TX_ID)
         child = self._new_certificate(content_type='child', status='DONE', transaction_id=TX_ID)
+        self._new_certificate(content_type='child', path='/allowed/other.txt', content_name='other.txt',
+                              status='DONE', transaction_id=TX_ID)
         restricted = self._new_certificate(content_type='child', path='/restricted/notes.txt',
                                            status='DONE', transaction_id=TX_ID)
         self.permission.side_effect = lambda request, repo_id, path: (
             None if path.rstrip('/') == '/restricted' else 'preview'
         )
-        self.api.list_dir_by_dir_id.return_value = [
-            SimpleNamespace(mode=stat.S_IFDIR, obj_name='restricted'),
-            SimpleNamespace(mode=stat.S_IFDIR, obj_name='allowed'),
-            SimpleNamespace(mode=stat.S_IFREG, obj_name='notes.txt', size=len(NOTES)),
-        ]
-        self.api.get_dir_id_by_commit_and_path.return_value = 'root'
         dir_url = certificate_url(snapshot, 'bloxberg_snapshot_dir')
         result = self._open(dir_url, self.member)
         self.assertEqual(result.status_code, 200)
         self.assertEqual(result.data['dirent_list'], [
             {'type': 'dir', 'name': 'allowed', 'path': '/allowed'},
-            {'type': 'file', 'name': 'notes.txt', 'path': FILE_PATH, 'size': len(NOTES),
+            {'type': 'file', 'name': 'notes.txt', 'path': FILE_PATH, 'size': None,
              'cert_obj_id': child.obj_id, 'cert_url': certificate_url(child), 'pdf_url': '', 'file_url': ''},
         ])
-        self.api.get_dir_id_by_commit_and_path.assert_called_once_with(REPO_ID, COMMIT_ID, '/')
-        self.api.list_dir_by_dir_id.assert_called_once_with(REPO_ID, 'root')
+        self.api.get_dir_id_by_commit_and_path.assert_not_called()
+        self.api.list_dir_by_dir_id.assert_not_called()
         self.assertEqual(self._open(dir_url + '?path=restricted', self.member).status_code, 403)
         for path in ('/allowed/..', '/allowed/./', '/%00'):
             with self.subTest(path=path):
                 self.assertEqual(self._open(dir_url + '?path=' + path, self.member).status_code, 400)
-        self.api.get_dir_id_by_commit_and_path.assert_called_once()
 
         file_url = certificate_url(child, 'bloxberg_file')
         self.assertEqual(self._open(file_url, self.member).status_code, 403)
@@ -815,12 +809,7 @@ class CertificationTests(TestCase):
                 nested_child = children.get(path='/folder/notes.txt')
 
                 if case == 'lowered_limit':
-                    # Control case: when the historical commit is still readable, View Snapshot, dir listing, and file downloads stay active.
-                    self.api.get_dir_id_by_commit_and_path.return_value = 'root'
-                    self.api.list_dir_by_dir_id.return_value = [
-                        SimpleNamespace(mode=stat.S_IFDIR, obj_name='folder'),
-                        SimpleNamespace(mode=stat.S_IFREG, obj_name='notes.txt', size=len(NOTES)),
-                    ]
+                    # Control case: historical commit is readable, and certificate browsing stays independent of history RPCs.
                     with patch('seahub.bloxberg.views.render', return_value=HttpResponse()) as render:
                         self.assertEqual(self._open(certificate_url(snapshot)).status_code, 200)
                         _, template, context = render.call_args.args
@@ -834,15 +823,22 @@ class CertificationTests(TestCase):
                         self.assertEqual(self._open(certificate_url(nested_child)).status_code, 200)
                         self.assertEqual(render.call_args.args[2]['history_file_url'],
                                          certificate_url(nested_child, 'bloxberg_file'))
-                    # Unrelated RPC failures must not be masked as pruned history.
-                    self.api.get_dir_id_by_commit_and_path.side_effect = SearpcError('Transport error')
+                    # Partial GC (commit exists, fs directory pruned): browsing & verification still return 200, download returns 404.
+                    self.api.get_dir_id_by_commit_and_path.side_effect = SearpcError('directory is missing')
+                    self.api.get_file_id_by_commit_and_path.side_effect = SearpcError('directory is missing')
+                    self.assertEqual(self._open(dir_url).status_code, 200)
+                    with patch('seahub.bloxberg.views.render', return_value=HttpResponse()):
+                        self.assertEqual(self._open(certificate_url(nested_child)).status_code, 200)
+                    self.assertEqual(self._open(certificate_url(nested_child, 'bloxberg_file')).status_code, 404)
+                    # Unrelated RPC failures on file download must not be masked as 404.
+                    self.api.get_file_id_by_commit_and_path.side_effect = SearpcError('Transport error')
                     with self.assertRaises(SearpcError):
-                        self._open(dir_url)
+                        self._open(certificate_url(nested_child, 'bloxberg_file'))
                     self.api.get_dir_id_by_commit_and_path.side_effect = None
+                    self.api.get_file_id_by_commit_and_path.side_effect = None
                     continue
 
-                # Simulate real seafile-server RPC behavior when GC prunes the commit:
-                # get_commit returns None while commit/path RPCs raise SearpcError.
+                # Full commit GC: get_commit returns None while commit/path RPCs raise SearpcError.
                 self.api.get_commit.return_value = None
                 self.api.get_dir_id_by_commit_and_path.reset_mock()
                 self.api.get_dir_id_by_commit_and_path.side_effect = SearpcError('No such commit')
@@ -869,14 +865,16 @@ class CertificationTests(TestCase):
                     {'type': 'dir', 'name': 'folder', 'path': '/folder'},
                     {'type': 'file', 'name': 'notes.txt', 'path': FILE_PATH, 'size': None,
                      'cert_obj_id': root_child.obj_id, 'cert_url': certificate_url(root_child),
-                     'pdf_url': certificate_url(root_child, 'bloxberg_pdf'), 'file_url': ''},
+                     'pdf_url': certificate_url(root_child, 'bloxberg_pdf'),
+                     'file_url': certificate_url(root_child, 'bloxberg_file')},
                 ])
                 sub_res = self._open(dir_url + '?path=/folder')
                 self.assertEqual(sub_res.status_code, 200)
                 self.assertEqual(sub_res.data['dirent_list'], [
                     {'type': 'file', 'name': 'notes.txt', 'path': '/folder/notes.txt', 'size': None,
                      'cert_obj_id': nested_child.obj_id, 'cert_url': certificate_url(nested_child),
-                     'pdf_url': certificate_url(nested_child, 'bloxberg_pdf'), 'file_url': ''},
+                     'pdf_url': certificate_url(nested_child, 'bloxberg_pdf'),
+                     'file_url': certificate_url(nested_child, 'bloxberg_file')},
                 ])
                 self.assertEqual(self._open(dir_url + '?path=/missing').status_code, 404)
 
@@ -890,19 +888,20 @@ class CertificationTests(TestCase):
                 self.assertEqual(self._open(dir_url + '?path=/folder', user=self.member).status_code, 403)
                 self.permission.side_effect = None
 
-                # End-to-end navigation to child verification page, Proof JSON, and PDF succeeds without probing pruned commit.
+                # End-to-end navigation to child verification page, Proof JSON, and PDF succeeds; download returns 404 on pruned history.
                 entry = sub_res.data['dirent_list'][0]
                 with patch('seahub.bloxberg.views.render', return_value=HttpResponse()) as render:
                     self.assertEqual(self._open(entry['cert_url']).status_code, 200)
-                    self.assertEqual(render.call_args.args[2]['history_file_url'], '')
+                    self.assertEqual(render.call_args.args[2]['history_file_url'],
+                                     certificate_url(nested_child, 'bloxberg_file'))
+                self.api.get_file_id_by_commit_and_path.assert_not_called()
                 self.assertEqual(self._open(certificate_url(nested_child, 'bloxberg_metadata')).status_code, 200)
                 pdf_res = self._open(entry['pdf_url'])
                 try:
                     self.assertEqual(pdf_res.status_code, 200)
                 finally:
                     pdf_res.close()
-                self.assertEqual(self._open(certificate_url(nested_child, 'bloxberg_file')).status_code, 404)
-                self.api.get_file_id_by_commit_and_path.assert_not_called()
+                self.assertEqual(self._open(entry['file_url']).status_code, 404)
                 # Still only the single generatePDF call from retry; never re-submitted on-chain.
                 self.http_post.assert_called_once()
 

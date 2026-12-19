@@ -195,12 +195,12 @@ class BloxbergRepoSnapshot extends React.Component {
                     <span>{gettext('Original commit history is no longer available.')}</span>
                     {certifiedAt && (
                       <span className="ml-2">
-                        {gettext('Certified at')}: {certifiedAt}
+                        {gettext('Requested at')}: {certifiedAt}
                       </span>
                     )}
                     {certifiedBy && (
                       <span className="ml-2">
-                        {gettext('Certified by')}: {certifiedBy}
+                        {gettext('Requested by')}: {certifiedBy}
                       </span>
                     )}
                   </div>
