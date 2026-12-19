@@ -41,7 +41,7 @@ class BloxbergCertificate(models.Model):
     md = models.TextField(default='{}')
     md_json = models.TextField(default='')
     pdf = models.TextField(null=True, blank=True, default=None)
-    # IN_PROGRESS, SUBMITTING, CERTIFIED (receipt saved, PDF pending), NEEDS_VERIFICATION, DONE, or FAILED.
+    # IN_PROGRESS, SUBMITTING, CERTIFIED (receipt saved, PDF pending), PDF_FAILED, NEEDS_VERIFICATION, DONE, or FAILED.
     status = models.CharField(max_length=30, default='IN_PROGRESS')
     error_msg = models.TextField(null=True, blank=True, default=None)
 

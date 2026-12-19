@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from django.core.cache import cache
 from django.db import transaction
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirect
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from rest_framework import status
@@ -67,20 +68,38 @@ def _certification_target(request):
     return repo, content_type, path
 
 
+def _has_pdf_receipt(certificate):
+    return bool(certificate and certificate.transaction_id and certificate.md_json)
+
+
 def _check_latest_certificate(repo, path):
     certificate = BloxbergCertificate.objects.get_latest_snapshot_certificate(repo.id, repo.head_cmmt_id, path)
-    if not certificate or certificate.status == 'FAILED':
-        return None
+    if not certificate:
+        return None, None
+    if certificate.status == 'FAILED' and not certificate.transaction_id:
+        return certificate, None
+    if certificate.status == 'PDF_FAILED':
+        if _has_pdf_receipt(certificate):
+            return certificate, None
+        return certificate, api_error(
+            status.HTTP_400_BAD_REQUEST,
+            _('Certification receipt is incomplete and requires verification.'),
+        )
+    if certificate.status == 'FAILED':
+        return certificate, api_error(
+            status.HTTP_400_BAD_REQUEST,
+            _('Certification already has a blockchain receipt and cannot be resubmitted.'),
+        )
     if certificate.status == 'DONE':
-        return api_error(status.HTTP_400_BAD_REQUEST, _('This version has already been certified.'))
+        return certificate, api_error(status.HTTP_400_BAD_REQUEST, _('This version has already been certified.'))
     if certificate.status == 'CERTIFIED':
-        return api_error(status.HTTP_400_BAD_REQUEST, _('Certification is awaiting PDF generation.'))
+        return certificate, api_error(status.HTTP_400_BAD_REQUEST, _('Certification is awaiting PDF generation.'))
     if certificate.status == 'NEEDS_VERIFICATION':
-        return api_error(
+        return certificate, api_error(
             status.HTTP_400_BAD_REQUEST,
             _('Previous certification submission outcome is unknown and requires verification.'),
         )
-    return api_error(status.HTTP_400_BAD_REQUEST, _('Certification is already in progress.'))
+    return certificate, api_error(status.HTTP_400_BAD_REQUEST, _('Certification is already in progress.'))
 
 
 class BloxbergAPIView(APIView):
@@ -101,7 +120,7 @@ class CanCertifyView(BloxbergAPIView):
         if isinstance(target, Response):
             return target
         repo, _, path = target
-        error = _check_latest_certificate(repo, path)
+        _, error = _check_latest_certificate(repo, path)
         if error is not None:
             return error
         return Response({'status': 'success'})
@@ -123,20 +142,34 @@ class BloxbergCertifyView(BloxbergAPIView):
         if not cache.add(lock_key, True, timeout=30):
             return api_error(status.HTTP_400_BAD_REQUEST, _('Certification is already in progress.'))
         try:
-            error = _check_latest_certificate(repo, path)
+            latest, error = _check_latest_certificate(repo, path)
             if error is not None:
                 return error
-            name = repo.name if content_type == 'dir' else posixpath.basename(path)
-            certificate = BloxbergCertificate.objects.add_certificate(
-                repo.id, repo.head_cmmt_id, path, content_type, name, request.user.username,
-            )
+            if latest and latest.status == 'PDF_FAILED' and _has_pdf_receipt(latest):
+                # Reuse the persisted on-chain receipt and only retry PDF generation.
+                updated = BloxbergCertificate.objects.filter(
+                    pk=latest.pk, status='PDF_FAILED',
+                ).update(
+                    status='CERTIFIED', attempts=0, lease_until=None, error_msg=None,
+                    updated=timezone.now(),
+                )
+                if not updated:
+                    return api_error(status.HTTP_400_BAD_REQUEST, _('Certification is already in progress.'))
+                certificate = latest
+                response_status = 'CERTIFIED'
+            else:
+                name = repo.name if content_type == 'dir' else posixpath.basename(path)
+                certificate = BloxbergCertificate.objects.add_certificate(
+                    repo.id, repo.head_cmmt_id, path, content_type, name, request.user.username,
+                )
+                response_status = 'IN_PROGRESS'
         finally:
             cache.delete(lock_key)
 
         start_certification_task(certificate.obj_id)
         return Response({
             'obj_id': certificate.obj_id,
-            'status': 'IN_PROGRESS',
+            'status': response_status,
             'repo_id': repo.id,
             'path': path,
             'type': content_type,

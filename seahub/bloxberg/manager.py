@@ -335,8 +335,10 @@ def _store_certificates(certificate, checksums, pdfs, storage):
 
 
 def _fail_certification(certificate, metadata, message):
+    # Never downgrade a task that already has an on-chain receipt to FAILED, which would allow resubmission.
+    terminal_status = 'PDF_FAILED' if (certificate.status == 'CERTIFIED' or certificate.transaction_id) else 'FAILED'
     if _task_state(certificate).update(
-        status='FAILED', error_msg=message, lease_until=None, updated=timezone.now(),
+        status=terminal_status, error_msg=message, lease_until=None, updated=timezone.now(),
     ):
         send_failure_notification(certificate, metadata)
 

@@ -42,6 +42,13 @@ function renderStatusBadge(status, errorMsg) {
       </span>
     );
   }
+  if (status === 'PDF_FAILED') {
+    return (
+      <span className="bloxberg-cert-badge bloxberg-cert-badge-failed" title={errorMsg || ''}>
+        {gettext('PDF Failed')}
+      </span>
+    );
+  }
   return (
     <span className="bloxberg-cert-badge bloxberg-cert-badge-failed" title={errorMsg || ''}>
       {gettext('Failed')}

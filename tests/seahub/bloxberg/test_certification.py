@@ -346,7 +346,8 @@ class CertificationTests(TestCase):
         self.generated_pdf = unsafe_archive
         response = self._post(BloxbergCertifyView, content_type='dir')
         snapshot = BloxbergCertificate.objects.get_by_obj_id(response.data['obj_id'])
-        self.assertEqual(snapshot.status, 'FAILED')
+        self.assertEqual(snapshot.status, 'PDF_FAILED')
+        self.assertTrue(snapshot.transaction_id)
         self.assertIn('invalid path', snapshot.error_msg)
         self.assertFalse(BloxbergCertificate.objects.filter(content_type='child').exists())
         self.assertEqual(list(self.storage.iterdir()), [])
@@ -621,6 +622,73 @@ class CertificationTests(TestCase):
         self.assertEqual(active.status, 'IN_PROGRESS')
         self.http_post.assert_not_called()
         self._assert_notices(['failed'], exhausted)
+
+    def test_pdf_failure_preserves_receipt_and_retry_only_regenerates_pdf(self):
+        self.generated_pdf = lambda certificates: b'not a pdf or zip'
+        first_response = self._post(BloxbergCertifyView)
+        certificate = BloxbergCertificate.objects.get_by_obj_id(first_response.data['obj_id'])
+        self.assertEqual(certificate.status, 'PDF_FAILED')
+        self.assertTrue(certificate.transaction_id)
+        receipt = json.loads(certificate.md_json)
+        transaction_id = certificate.transaction_id
+        self.assertEqual([call.args[0].rsplit('/', 1)[-1] for call in self.http_post.call_args_list],
+                         ['createBloxbergCertificate', 'generatePDF'])
+
+        self.assertEqual(self._post().status_code, 200)
+        self.generated_pdf = make_pdf_zip
+        self.http_post.reset_mock()
+
+        retry_response = self._post(BloxbergCertifyView)
+        self.assertEqual(retry_response.status_code, 202)
+        self.assertEqual(retry_response.data['obj_id'], certificate.obj_id)
+        self.assertEqual(retry_response.data['status'], 'CERTIFIED')
+        self.assertEqual(BloxbergCertificate.objects.count(), 1)
+        self.http_post.assert_called_once()
+        self.assertTrue(self.http_post.call_args.args[0].endswith('/generatePDF'))
+        self.assertEqual(self.http_post.call_args.kwargs['json'], receipt)
+
+        certificate.refresh_from_db()
+        self.assertEqual((certificate.status, certificate.transaction_id, certificate.lease_until),
+                         ('DONE', transaction_id, None))
+        self.assertTrue((self.storage / certificate.pdf).is_file())
+        self._assert_notices(['started', 'failed', 'done'], certificate)
+
+    @override_settings(BLOXBERG_MAX_ATTEMPTS=2)
+    def test_exhausted_pdf_retries_mark_pdf_failed_and_retry_reuses_receipt(self):
+        from seahub.bloxberg.protocol import decode_transaction_id
+
+        checksum = hashlib.sha256(NOTES).hexdigest()
+        receipt = make_certificates({'crid': [checksum], 'cridType': 'sha2-256', 'metadataJson': '{}'})
+        transaction_id = decode_transaction_id(receipt).lower()
+        certificate = self._new_certificate(
+            status='CERTIFIED',
+            transaction_id=transaction_id,
+            checksum=checksum,
+            attempts=2,
+            lease_until=timezone.now() - timedelta(seconds=1),
+            md=json.dumps({'repo_name': self.repo.name, 'owner_name': OWNER}),
+            md_json=json.dumps(receipt),
+        )
+
+        call_command('process_bloxberg_certifications', once=True)
+
+        certificate.refresh_from_db()
+        self.assertEqual((certificate.status, certificate.transaction_id, certificate.lease_until),
+                         ('PDF_FAILED', transaction_id, None))
+        self.http_post.assert_not_called()
+
+        self.assertEqual(self._post().status_code, 200)
+        retry_response = self._post(BloxbergCertifyView)
+        self.assertEqual(retry_response.status_code, 202)
+        self.assertEqual(retry_response.data['obj_id'], certificate.obj_id)
+        self.assertEqual(BloxbergCertificate.objects.count(), 1)
+        self.http_post.assert_called_once()
+        self.assertTrue(self.http_post.call_args.args[0].endswith('/generatePDF'))
+        self.assertEqual(self.http_post.call_args.kwargs['json'], receipt)
+
+        certificate.refresh_from_db()
+        self.assertEqual((certificate.status, certificate.transaction_id, certificate.lease_until),
+                         ('DONE', transaction_id, None))
 
     def test_disabling_feature_preserves_certificates_and_notices(self):
         response = self._post(BloxbergCertifyView)
