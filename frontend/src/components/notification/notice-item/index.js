@@ -1,7 +1,7 @@
 import React from 'react';
 import { processor } from '@seafile/seafile-editor';
 import PropTypes from 'prop-types';
-import { gettext, siteRoot, mediaUrl, lang } from '@/utils/constants';
+import { gettext, siteRoot, mediaUrl, lang, enableBloxberg } from '@/utils/constants';
 import dayjs from '@/utils/dayjs';
 import { Utils } from '@/utils/utils';
 import './index.css';
@@ -32,6 +32,7 @@ const MSG_TYPE_REPO_UNARCHIVED = 'repo_unarchived';
 const MSG_TYPE_REPO_ARCHIVE_FAILED = 'repo_archive_failed';
 const MSG_TYPE_REPO_UNARCHIVE_FAILED = 'repo_unarchive_failed';
 const MSG_TYPE_WOPI_MENTION = 'wopi_mention';
+const MSG_TYPE_BLOXBERG = 'bloxberg_msg';
 
 
 class NoticeItem extends React.Component {
@@ -444,6 +445,43 @@ class NoticeItem extends React.Component {
       let notice = gettext('Library {libraryName} unarchive failed.');
       notice = notice.replace('{libraryName}', repoLink);
       return { avatar_url: `${mediaUrl}/avatars/default.png`, notice };
+    }
+
+    if (noticeType === MSG_TYPE_BLOXBERG) {
+      const avatar_url = `${mediaUrl}/avatars/default.png`;
+      let parsedDetail = detail;
+      if (typeof detail === 'string') {
+        try {
+          parsedDetail = JSON.parse(detail);
+        } catch (e) {
+          parsedDetail = { message: detail };
+        }
+      }
+      const status = parsedDetail.status;
+      const certUrl = parsedDetail.cert_url;
+      const safeRepoName = Utils.HTMLescape(parsedDetail.repo_name || '');
+      const safeFileName = Utils.HTMLescape(parsedDetail.file_name || '');
+      if (status === 'done') {
+        const targetLabel = parsedDetail.content_type === 'dir'
+          ? gettext('library {name}').replace('{name}', safeRepoName)
+          : gettext('file {name}').replace('{name}', safeFileName);
+        if (enableBloxberg && certUrl) {
+          const linkText = parsedDetail.content_type === 'dir'
+            ? gettext('View certified snapshot')
+            : gettext('View & verify certificate');
+          const safeCertUrl = Utils.HTMLescape(certUrl);
+          const notice = `${gettext('Blockchain certification completed for')} ${targetLabel}. <a href="${safeCertUrl}" target="_blank" rel="noopener noreferrer">${linkText}</a>`;
+          return { avatar_url, notice };
+        }
+        return {
+          avatar_url,
+          notice: `${gettext('Blockchain certification completed for')} ${targetLabel}.`,
+        };
+      }
+      return {
+        avatar_url,
+        notice: Utils.HTMLescape(parsedDetail.message || gettext('Blockchain certification update.')),
+      };
     }
 
     return { avatar_url: null, notice: null, username: null };

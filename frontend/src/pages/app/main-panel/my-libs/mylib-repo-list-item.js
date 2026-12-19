@@ -25,7 +25,8 @@ import Rename from '@/components/rename';
 import toaster from '@/components/toast';
 import { EVENT_BUS_TYPE } from '@/constants/event-bus-type';
 import { LIST_MODE } from '@/constants/view-mode';
-import { gettext, siteRoot, storages } from '@/utils/constants';
+import { CertifyLibraryDialog, RepoCertificatesDialog } from '@/features/bloxberg';
+import { gettext, siteRoot, storages, enableBloxberg } from '@/utils/constants';
 import dayjs from '@/utils/dayjs';
 import EventBus from '@/utils/event-bus';
 import { formatWithTimezone } from '@/utils/time';
@@ -67,6 +68,8 @@ class MylibRepoListItem extends React.Component {
       isOfficeSuiteDialogShow: false,
       isWebhookDialogShow: false,
       isArchiveDialogShow: false,
+      isCertifyLibraryDialogShow: false,
+      isCertificatesDialogShow: false,
     };
   }
 
@@ -135,6 +138,12 @@ class MylibRepoListItem extends React.Component {
         break;
       case 'Archive':
         this.onArchiveToggle();
+        break;
+      case 'Blockchain Certify':
+        this.onCertifyLibraryToggle();
+        break;
+      case 'Blockchain Certificates':
+        this.onCertificatesToggle();
         break;
       default:
         break;
@@ -229,6 +238,14 @@ class MylibRepoListItem extends React.Component {
 
   onArchiveToggle = () => {
     this.setState({ isArchiveDialogShow: !this.state.isArchiveDialogShow });
+  };
+
+  onCertifyLibraryToggle = () => {
+    this.setState({ isCertifyLibraryDialogShow: !this.state.isCertifyLibraryDialogShow });
+  };
+
+  onCertificatesToggle = () => {
+    this.setState({ isCertificatesDialogShow: !this.state.isCertificatesDialogShow });
   };
 
   toggleRepoShareAdminDialog = () => {
@@ -622,6 +639,32 @@ class MylibRepoListItem extends React.Component {
               repo={repo}
               onArchiveRepo={this.onArchiveRepo}
               toggle={this.onArchiveToggle}
+            />
+          </ModalPortal>
+        )}
+
+        {enableBloxberg && this.state.isCertifyLibraryDialogShow && (
+          <ModalPortal>
+            <CertifyLibraryDialog
+              repoID={repo.repo_id}
+              repoName={repo.repo_name}
+              toggleDialog={this.onCertifyLibraryToggle}
+            />
+          </ModalPortal>
+        )}
+
+        {enableBloxberg && this.state.isCertificatesDialogShow && (
+          <ModalPortal>
+            <RepoCertificatesDialog
+              repoID={repo.repo_id}
+              repoName={repo.repo_name}
+              toggleDialog={this.onCertificatesToggle}
+              onCertifyLibrary={() => {
+                this.setState({
+                  isCertificatesDialogShow: false,
+                  isCertifyLibraryDialogShow: true,
+                });
+              }}
             />
           </ModalPortal>
         )}
