@@ -168,12 +168,12 @@ class SearchUser(APIView):
             size = 32
 
         formated_result = format_searched_user_result(
-                request, email_result[:10], size)
+                request, email_result[:10], size, include_contact_email=False)
 
         return Response({"users": formated_result})
 
 
-def format_searched_user_result(request, users, size):
+def format_searched_user_result(request, users, size, include_contact_email=True):
     results = []
     if ENABLE_SHOW_LOGIN_ID_WHEN_SEARCH_USER:
         profile_queryset = Profile.objects.filter(user__in=users)
@@ -185,8 +185,9 @@ def format_searched_user_result(request, users, size):
             "email": email,
             "avatar_url": url,
             "name": email2nickname(email),
-            "contact_email": email2contact_email(email),
         }
+        if include_contact_email:
+            user_info['contact_email'] = email2contact_email(email)
         if ENABLE_SHOW_LOGIN_ID_WHEN_SEARCH_USER:
             user_info['login_id'] = profile_dict.get(email, '')
         results.append(user_info)
