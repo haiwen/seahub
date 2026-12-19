@@ -314,7 +314,7 @@ class SnapshotFolderItem extends React.Component {
             <span>{item.name}</span>
           )}
         </td>
-        <td>{Utils.bytesToSize(item.size)}</td>
+        <td>{typeof item.size === 'number' ? Utils.bytesToSize(item.size) : ''}</td>
         <td className="text-center">
           {certPageUrl && (
             <a

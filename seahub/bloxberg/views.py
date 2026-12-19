@@ -46,12 +46,14 @@ def bloxberg_cert_view(request, obj_id):
 
     if certificate.content_type == 'dir':
         commit = seafile_api.get_commit(repo.id, repo.version, certificate.commit_id)
-        if not commit:
-            raise Http404
         return render(request, 'bloxberg/repo_snapshot.html', {
             'cert_obj_id': certificate.obj_id,
             'repo': repo,
             'current_commit': commit,
+            'commit_id': commit.id if commit else certificate.commit_id,
+            'commit_ctime': commit.props.ctime if commit else int(certificate.created.timestamp()),
+            'commit_desc': (commit.props.desc or '') if commit else '',
+            'commit_creator': (commit.props.creator_name or '') if commit else certificate.owner,
             'transaction_id': certificate.transaction_id,
             'explorer_url': explorer_url(certificate.transaction_id),
         })

@@ -293,12 +293,14 @@ class BloxbergSnapshotDirView(BloxbergAPIView):
         if repo.encrypted and not seafile_api.is_password_set(repo.id, request.user.username):
             return api_error(status.HTTP_403_FORBIDDEN, _('Library password is not set.'))
 
-        dir_id = seafile_api.get_dir_id_by_commit_and_path(repo.id, certificate.commit_id, path)
-        if not dir_id:
-            raise Http404
-        entries = seafile_api.list_dir_by_dir_id(repo.id, dir_id)
         children = BloxbergCertificate.objects.get_children_certificates(certificate.transaction_id, repo.id)
         children_by_path = {child.path: child for child in children.filter(status='DONE')}
+        dir_id = seafile_api.get_dir_id_by_commit_and_path(repo.id, certificate.commit_id, path)
+        entries = seafile_api.list_dir_by_dir_id(repo.id, dir_id) if dir_id else None
+        if entries is None:
+            return Response({'dirent_list': _build_snapshot_dir_from_children(
+                request, repo.id, path, children_by_path, is_owner
+            )})
         can_download = parse_repo_perm(dir_perm).can_download is True
         dirent_list = []
         for entry in entries:
@@ -319,6 +321,44 @@ class BloxbergSnapshotDirView(BloxbergAPIView):
                 'file_url': certificate_url(child, 'bloxberg_file') if child and can_download else '',
             })
         return Response({'dirent_list': dirent_list})
+
+
+def _build_snapshot_dir_from_children(request, repo_id, path, children_by_path, is_owner):
+    # Reconstruct the certified directory listing from persisted child records when the historical commit is unavailable.
+    dirs = {}
+    files = []
+    for raw_path, child in children_by_path.items():
+        child_path = normalize_file_path(raw_path)
+        if not child_path.startswith(path):
+            continue
+        rel = child_path[len(path):]
+        if not rel:
+            continue
+        if '/' in rel:
+            dir_name = rel.split('/', 1)[0]
+            dirs[dir_name] = posixpath.join(path, dir_name)
+        else:
+            files.append((rel, child_path, child))
+    if not dirs and not files and path != '/':
+        raise Http404
+
+    dirent_list = []
+    for dir_name in sorted(dirs):
+        entry_path = dirs[dir_name]
+        if is_owner or check_folder_permission(request, repo_id, entry_path) is not None:
+            dirent_list.append({'type': 'dir', 'name': dir_name, 'path': entry_path})
+    for file_name, child_path, child in sorted(files, key=lambda item: item[0]):
+        dirent_list.append({
+            'type': 'file',
+            'name': file_name,
+            'path': child_path,
+            'size': None,
+            'cert_obj_id': child.obj_id,
+            'cert_url': certificate_url(child),
+            'pdf_url': certificate_url(child, 'bloxberg_pdf') if child.pdf else '',
+            'file_url': '',
+        })
+    return dirent_list
 
 
 class BloxbergFileDownloadView(BloxbergAPIView):

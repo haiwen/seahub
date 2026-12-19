@@ -13,18 +13,18 @@
 Object.assign(window.app.pageOptions, {
   repoID: '{{ repo.id|escapejs }}',
   repoName: '{{ repo.name|escapejs }}',
-  commitID: '{{ current_commit.id|escapejs }}',
-  commitTime: '{{ current_commit.props.ctime|tsstr_sec }}',
-  commitDesc: '{{ current_commit.props.desc|translate_commit_desc|escapejs }}',
-  commitRelativeTime: '{{ current_commit.props.ctime|translate_seahub_time|escapejs }}',
+  commitID: '{{ commit_id|escapejs }}',
+  commitTime: '{{ commit_ctime|tsstr_sec }}',
+  commitDesc: '{{ commit_desc|translate_commit_desc|escapejs }}',
+  commitRelativeTime: '{{ commit_ctime|translate_seahub_time|escapejs }}',
   certObjId: {{ cert_obj_id|unlocalize }},
   transactionId: '{{ transaction_id|escapejs }}',
   explorerUrl: '{{ explorer_url|escapejs }}',
-  {% if current_commit.props.creator_name %}
+  {% if commit_creator %}
   showAuthor: true,
-  authorAvatarURL: '{% avatar_url current_commit.props.creator_name %}',
-  authorName: '{{ current_commit.props.creator_name|escapejs }}',
-  authorNickName: '{{ current_commit.props.creator_name|email2nickname|escapejs }}',
+  authorAvatarURL: '{% avatar_url commit_creator %}',
+  authorName: '{{ commit_creator|escapejs }}',
+  authorNickName: '{{ commit_creator|email2nickname|escapejs }}',
   {% endif %}
 });
 </script>
