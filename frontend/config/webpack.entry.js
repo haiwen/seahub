@@ -1,5 +1,7 @@
 const paths = require('./paths');
 
+const sharedFileViewDir = '/pages/shared-file-view';
+
 const entryFiles = {
   app: '/app.js',
   excalidrawEditor: '/excalidraw-editor.js',
@@ -20,18 +22,18 @@ const entryFiles = {
   sdocThumbnail: '/sdoc-thumbnail.js',
   settings: '/settings.js',
   sharedDirView: '/shared-dir-view.js',
-  sharedFileViewAudio: '/pages/shared-file-view/audio.js',
-  sharedFileViewDocument: '/pages/shared-file-view/document.js',
-  sharedFileViewExdraw: '/pages/shared-file-view/exdraw.js',
-  sharedFileViewImage: '/pages/shared-file-view/image.js',
-  sharedFileViewMarkdown: '/pages/shared-file-view/markdown.js',
-  sharedFileViewPDF: '/pages/shared-file-view/pdf.js',
-  sharedFileViewSdoc: '/pages/shared-file-view/sdoc.js',
-  sharedFileViewSpreadsheet: '/pages/shared-file-view/spreadsheet.js',
-  sharedFileViewSVG: '/pages/shared-file-view/svg.js',
-  sharedFileViewText: '/pages/shared-file-view/text.js',
-  sharedFileViewUnknown: '/pages/shared-file-view/unknown.js',
-  sharedFileViewVideo: '/pages/shared-file-view/video.js',
+  sharedFileViewAudio: `${sharedFileViewDir}/audio.js`,
+  sharedFileViewDocument: `${sharedFileViewDir}/document.js`,
+  sharedFileViewExdraw: `${sharedFileViewDir}/exdraw.js`,
+  sharedFileViewImage: `${sharedFileViewDir}/image.js`,
+  sharedFileViewMarkdown: `${sharedFileViewDir}/markdown.js`,
+  sharedFileViewPDF: `${sharedFileViewDir}/pdf.js`,
+  sharedFileViewSdoc: `${sharedFileViewDir}/sdoc.js`,
+  sharedFileViewSpreadsheet: `${sharedFileViewDir}/spreadsheet.js`,
+  sharedFileViewSVG: `${sharedFileViewDir}/svg.js`,
+  sharedFileViewText: `${sharedFileViewDir}/text.js`,
+  sharedFileViewUnknown: `${sharedFileViewDir}/unknown.js`,
+  sharedFileViewVideo: `${sharedFileViewDir}/video.js`,
   subscription: '/subscription.js',
   sysAdmin: '/sys-admin.js',
   sysadminRepoHistory: '/pages/sys-admin/repo-history/index.js',
