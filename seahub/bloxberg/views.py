@@ -13,7 +13,7 @@ from seahub.utils import render_error
 from seahub.utils.repo import parse_repo_perm
 from seahub.views import check_folder_permission
 
-from .apis import can_read_certificate_path
+from .apis import can_read_certificate_path, certificate_folder_permission
 from .manager import explorer_url
 from .models import BloxbergCertificate
 from .settings import is_bloxberg_enabled
@@ -58,7 +58,7 @@ def bloxberg_cert_view(request, obj_id):
 
     history_file_url = ''
     folder = posixpath.dirname(certificate.path) or '/'
-    perm = check_folder_permission(request, repo.id, folder)
+    perm = certificate_folder_permission(request, repo.id, folder)
     if perm is not None and parse_repo_perm(perm).can_download is True and \
             seafile_api.get_file_id_by_commit_and_path(repo.id, certificate.commit_id, certificate.path):
         history_file_url = reverse('bloxberg_file', args=[certificate.obj_id])

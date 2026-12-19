@@ -43,6 +43,11 @@ class BloxbergAPI {
     return this.req.get(url);
   }
 
+  retryCertificatePdf(certObjId) {
+    const url = `${this.server}/api/v2.1/bloxberg/certificates/${encodeURIComponent(certObjId)}/retry-pdf/`;
+    return this.req.post(url);
+  }
+
   listSnapshotDir(certObjId, path = '/') {
     const url = `${this.server}/api/v2.1/bloxberg/certificates/${encodeURIComponent(certObjId)}/dir/`;
     return this.req.get(url, { params: { path } });

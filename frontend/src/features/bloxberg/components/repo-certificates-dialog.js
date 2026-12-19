@@ -60,6 +60,7 @@ function RepoCertificatesDialog({ repoID, repoName, toggleDialog, onCertifyLibra
   const [isLoading, setIsLoading] = useState(true);
   const [certificates, setCertificates] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
+  const [retryingObjId, setRetryingObjId] = useState(null);
 
   const loadCertificates = useCallback(() => {
     setIsLoading(true);
@@ -74,6 +75,18 @@ function RepoCertificatesDialog({ repoID, repoName, toggleDialog, onCertifyLibra
       toaster.danger(msg);
     });
   }, [repoID]);
+
+  const handleRetryPdf = useCallback((objId) => {
+    setRetryingObjId(objId);
+    bloxbergAPI.retryCertificatePdf(objId).then(() => {
+      toaster.success(gettext('PDF regeneration started.'));
+      setRetryingObjId(null);
+      loadCertificates();
+    }).catch((error) => {
+      setRetryingObjId(null);
+      toaster.danger(Utils.getErrorMsg(error));
+    });
+  }, [loadCertificates]);
 
   useEffect(() => {
     loadCertificates();
@@ -169,6 +182,18 @@ function RepoCertificatesDialog({ repoID, repoName, toggleDialog, onCertifyLibra
                               {gettext('PDF')}
                             </a>
                           )}
+                        </div>
+                      )}
+                      {cert.can_retry_pdf && (
+                        <div className="bloxberg-cert-actions">
+                          <button
+                            type="button"
+                            className="btn btn-link btn-sm p-0"
+                            disabled={retryingObjId !== null}
+                            onClick={() => handleRetryPdf(cert.obj_id)}
+                          >
+                            {gettext('Retry PDF')}
+                          </button>
                         </div>
                       )}
                     </td>

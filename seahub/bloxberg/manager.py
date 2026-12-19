@@ -393,7 +393,10 @@ def _certify(certificate):
         else:
             metadata = json.loads(certificate.md)
 
-        checksums = _snapshot_checksums(certificate, repo)
+        if certificate.status == 'CERTIFIED' and certificate.content_type == 'file' and certificate.checksum:
+            checksums = {certificate.path: certificate.checksum}
+        else:
+            checksums = _snapshot_checksums(certificate, repo)
         unique_checksums = set(checksums.values())
         if not _update_claimed_task(certificate):
             return

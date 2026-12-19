@@ -126,6 +126,15 @@ class CanCertifyView(BloxbergAPIView):
         return Response({'status': 'success'})
 
 
+def _requeue_pdf_generation(certificate):
+    return BloxbergCertificate.objects.filter(
+        pk=certificate.pk, status='PDF_FAILED',
+    ).update(
+        status='CERTIFIED', attempts=0, lease_until=None, error_msg=None,
+        updated=timezone.now(),
+    ) == 1
+
+
 @method_decorator(transaction.non_atomic_requests, name='dispatch')
 class BloxbergCertifyView(BloxbergAPIView):
 
@@ -147,13 +156,7 @@ class BloxbergCertifyView(BloxbergAPIView):
                 return error
             if latest and latest.status == 'PDF_FAILED' and _has_pdf_receipt(latest):
                 # Reuse the persisted on-chain receipt and only retry PDF generation.
-                updated = BloxbergCertificate.objects.filter(
-                    pk=latest.pk, status='PDF_FAILED',
-                ).update(
-                    status='CERTIFIED', attempts=0, lease_until=None, error_msg=None,
-                    updated=timezone.now(),
-                )
-                if not updated:
+                if not _requeue_pdf_generation(latest):
                     return api_error(status.HTTP_400_BAD_REQUEST, _('Certification is already in progress.'))
                 certificate = latest
                 response_status = 'CERTIFIED'
@@ -176,6 +179,41 @@ class BloxbergCertifyView(BloxbergAPIView):
         }, status=status.HTTP_202_ACCEPTED)
 
 
+@method_decorator(transaction.non_atomic_requests, name='dispatch')
+class BloxbergRetryPdfView(BloxbergAPIView):
+
+    def post(self, request, obj_id):
+        certificate = BloxbergCertificate.objects.get_by_obj_id(obj_id)
+        if not certificate or certificate.content_type not in ('file', 'dir'):
+            return api_error(status.HTTP_404_NOT_FOUND, _('Certificate not found.'))
+        repo = seafile_api.get_repo(certificate.repo_id)
+        if not repo:
+            return api_error(status.HTTP_404_NOT_FOUND, _('Library not found.'))
+        if get_repo_owner(request, certificate.repo_id) != request.user.username:
+            return api_error(status.HTTP_403_FORBIDDEN, _('Only the library owner can retry PDF generation.'))
+        if not get_bloxberg_server():
+            return api_error(status.HTTP_503_SERVICE_UNAVAILABLE, _('The Bloxberg server is not configured.'))
+        if certificate.status != 'PDF_FAILED':
+            return api_error(status.HTTP_400_BAD_REQUEST, _('Only failed PDF certifications can be retried.'))
+        if not _has_pdf_receipt(certificate):
+            return api_error(
+                status.HTTP_400_BAD_REQUEST,
+                _('Certification receipt is incomplete and requires verification.'),
+            )
+        # Re-queue using the persisted on-chain receipt regardless of the current library HEAD.
+        if not _requeue_pdf_generation(certificate):
+            return api_error(status.HTTP_400_BAD_REQUEST, _('Certification is already in progress.'))
+
+        start_certification_task(certificate.obj_id)
+        return Response({
+            'obj_id': certificate.obj_id,
+            'status': 'CERTIFIED',
+            'repo_id': certificate.repo_id,
+            'path': certificate.path,
+            'type': certificate.content_type,
+        }, status=status.HTTP_202_ACCEPTED)
+
+
 class RepoCertificatesView(BloxbergAPIView):
 
     def get(self, request, repo_id):
@@ -184,6 +222,7 @@ class RepoCertificatesView(BloxbergAPIView):
         if check_folder_permission(request, repo_id, '/') is None:
             return api_error(status.HTTP_403_FORBIDDEN, _('Permission denied.'))
 
+        is_owner = get_repo_owner(request, repo_id) == request.user.username
         certificates = []
         for certificate in BloxbergCertificate.objects.get_repo_certificates(repo_id):
             if not can_read_certificate_path(request, certificate):
@@ -203,6 +242,7 @@ class RepoCertificatesView(BloxbergAPIView):
                 'created': certificate.created.isoformat(),
                 'status': certificate.status,
                 'error_msg': certificate.error_msg,
+                'can_retry_pdf': is_owner and certificate.status == 'PDF_FAILED' and _has_pdf_receipt(certificate),
                 'cert_url': certificate_url(certificate) if done else '',
                 'pdf_url': certificate_url(certificate, 'bloxberg_pdf') if done and certificate.pdf else '',
                 'explorer_url': explorer_url(certificate.transaction_id),
@@ -210,9 +250,19 @@ class RepoCertificatesView(BloxbergAPIView):
         return Response({'certificates': certificates})
 
 
+def certificate_folder_permission(request, repo_id, path):
+    root_perm = check_folder_permission(request, repo_id, '/')
+    if root_perm is None:
+        return None
+    # Deleted or moved folders fail path lookup in seafile-server even for the library owner.
+    if get_repo_owner(request, repo_id) == request.user.username:
+        return root_perm
+    return check_folder_permission(request, repo_id, path)
+
+
 def can_read_certificate_path(request, certificate):
     folder = posixpath.dirname(certificate.path) or '/'
-    return check_folder_permission(request, certificate.repo_id, folder) is not None
+    return certificate_folder_permission(request, certificate.repo_id, folder) is not None
 
 
 def _get_completed_certificate(obj_id, content_types):
@@ -233,9 +283,11 @@ class BloxbergSnapshotDirView(BloxbergAPIView):
         if not isinstance(path, str) or '\x00' in path or {'.', '..'}.intersection(path.split('/')):
             return api_error(status.HTTP_400_BAD_REQUEST, _('Invalid directory path.'))
         path = normalize_dir_path(normalize_file_path(path))
-        if check_folder_permission(request, repo.id, '/') is None:
+        root_perm = check_folder_permission(request, repo.id, '/')
+        if root_perm is None:
             return api_error(status.HTTP_403_FORBIDDEN, _('Permission denied.'))
-        dir_perm = check_folder_permission(request, repo.id, path)
+        is_owner = get_repo_owner(request, repo.id) == request.user.username
+        dir_perm = root_perm if is_owner else check_folder_permission(request, repo.id, path)
         if dir_perm is None:
             return api_error(status.HTTP_403_FORBIDDEN, _('Permission denied.'))
         if repo.encrypted and not seafile_api.is_password_set(repo.id, request.user.username):
@@ -252,7 +304,7 @@ class BloxbergSnapshotDirView(BloxbergAPIView):
         for entry in entries:
             entry_path = posixpath.join(path, entry.obj_name)
             if stat.S_ISDIR(entry.mode):
-                if check_folder_permission(request, repo.id, entry_path) is not None:
+                if is_owner or check_folder_permission(request, repo.id, entry_path) is not None:
                     dirent_list.append({'type': 'dir', 'name': entry.obj_name, 'path': entry_path})
                 continue
             child = children_by_path.get(entry_path)
@@ -274,7 +326,7 @@ class BloxbergFileDownloadView(BloxbergAPIView):
     def get(self, request, obj_id):
         certificate, repo = _get_completed_certificate(obj_id, ('file', 'child'))
         folder = posixpath.dirname(certificate.path) or '/'
-        perm = check_folder_permission(request, repo.id, folder)
+        perm = certificate_folder_permission(request, repo.id, folder)
         if perm is None or parse_repo_perm(perm).can_download is not True:
             return api_error(status.HTTP_403_FORBIDDEN, _('Permission denied.'))
         username = request.user.username

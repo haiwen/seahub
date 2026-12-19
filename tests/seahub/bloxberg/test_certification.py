@@ -116,13 +116,16 @@ class CertificationTests(TestCase):
         force_authenticate(request, user=user or self.owner)
         return view.as_view()(request)
 
-    def _get(self, view, data=None, **kwargs):
+    def _get(self, view, data=None, user=None, **kwargs):
         request = APIRequestFactory().get(API_PATH, data=data)
-        force_authenticate(request, user=self.owner)
+        request.cloud_mode = False
+        force_authenticate(request, user=user or self.owner)
         return view.as_view()(request, **kwargs)
 
-    def _open(self, url, user=None):
-        request = APIRequestFactory().get(url)
+    def _open(self, url, user=None, method='get'):
+        factory = APIRequestFactory()
+        request = getattr(factory, method)(url)
+        request.cloud_mode = False
         request.user = user or self.owner
         force_authenticate(request, user=request.user)
         match = resolve(request.path)
@@ -451,6 +454,7 @@ class CertificationTests(TestCase):
         self.repo.enc_version = 1
         self.api.is_password_set.return_value = False
         request = RequestFactory().get('/cert/')
+        request.cloud_mode = False
         request.user = self.owner
         with patch('seahub.bloxberg.views.render') as render:
             bloxberg_cert_view(request, certificate.obj_id)
@@ -689,6 +693,109 @@ class CertificationTests(TestCase):
         certificate.refresh_from_db()
         self.assertEqual((certificate.status, certificate.transaction_id, certificate.lease_until),
                          ('DONE', transaction_id, None))
+
+    def test_retry_pdf_by_obj_id_for_file_after_repo_advances_and_path_deleted(self):
+        nested_path = '/reports/notes.txt'
+        self.generated_pdf = lambda certificates: b'corrupt pdf'
+        first_response = self._post(BloxbergCertifyView, file_path=nested_path)
+        certificate = BloxbergCertificate.objects.get_by_obj_id(first_response.data['obj_id'])
+        self.assertEqual(certificate.status, 'PDF_FAILED')
+        transaction_id = certificate.transaction_id
+        receipt = json.loads(certificate.md_json)
+
+        # Advance library HEAD to a new commit and delete the parent folder (/reports).
+        self.repo.head_cmmt_id = 'd' * 40
+        self.api.get_file_id_by_commit_and_path.return_value = None
+        self.permission.side_effect = lambda request, repo_id, path: (
+            None if path.rstrip('/') == '/reports' else 'rw'
+        )
+
+        owner_list = self._get(RepoCertificatesView, repo_id=REPO_ID)
+        self.assertEqual(len(owner_list.data['certificates']), 1)
+        self.assertTrue(owner_list.data['certificates'][0]['can_retry_pdf'])
+        # Shared members still cannot see certificates under deleted/inaccessible folders.
+        member_list = self._get(RepoCertificatesView, user=self.member, repo_id=REPO_ID)
+        self.assertEqual(member_list.data['certificates'], [])
+
+        retry_url = certificate_url(certificate, 'bloxberg_retry_pdf')
+        self.assertEqual(self._open(retry_url, user=self.member, method='post').status_code, 403)
+        self.assertEqual(self._open(reverse('bloxberg_retry_pdf', args=[999999]), method='post').status_code, 404)
+
+        self.generated_pdf = make_pdf_zip
+        self.http_post.reset_mock()
+        retry_response = self._open(retry_url, method='post')
+        self.assertEqual(retry_response.status_code, 202)
+        self.assertEqual(retry_response.data['obj_id'], certificate.obj_id)
+        self.assertEqual(retry_response.data['status'], 'CERTIFIED')
+        self.assertEqual(BloxbergCertificate.objects.count(), 1)
+        self.http_post.assert_called_once()
+        self.assertTrue(self.http_post.call_args.args[0].endswith('/generatePDF'))
+        self.assertEqual(self.http_post.call_args.kwargs['json'], receipt)
+
+        certificate.refresh_from_db()
+        self.assertEqual((certificate.status, certificate.commit_id, certificate.transaction_id, certificate.lease_until),
+                         ('DONE', COMMIT_ID, transaction_id, None))
+        self.assertTrue((self.storage / certificate.pdf).is_file())
+        self.assertEqual(self._open(retry_url, method='post').status_code, 400)
+
+        # Owner can still view certificate artifacts after parent folder deletion; member remains blocked.
+        with patch('seahub.bloxberg.views.render', return_value=HttpResponse()), \
+                patch('seahub.bloxberg.views.render_error', return_value=HttpResponse()):
+            self.assertEqual(self._open(certificate_url(certificate)).status_code, 200)
+            self.assertEqual(self._open(certificate_url(certificate), user=self.member).status_code, 403)
+        pdf_response = self._open(certificate_url(certificate, 'bloxberg_pdf'))
+        try:
+            self.assertEqual(pdf_response.status_code, 200)
+        finally:
+            pdf_response.close()
+        self.assertEqual(self._open(certificate_url(certificate, 'bloxberg_pdf'), user=self.member).status_code, 403)
+        self.assertEqual(self._open(certificate_url(certificate, 'bloxberg_metadata')).status_code, 200)
+        self.assertEqual(self._open(certificate_url(certificate, 'bloxberg_metadata'), user=self.member).status_code, 403)
+
+        # Normal certification entry remains available for the new HEAD commit.
+        self.api.get_file_id_by_commit_and_path.return_value = FILE_ID
+        self.assertEqual(self._post().status_code, 200)
+
+    def test_retry_pdf_by_obj_id_for_library_snapshot_after_repo_advances(self):
+        commit = self._snapshot_fixture()
+        self.generated_pdf = lambda certificates: b'corrupt zip'
+        first_response = self._post(BloxbergCertifyView, content_type='dir')
+        snapshot = BloxbergCertificate.objects.get_by_obj_id(first_response.data['obj_id'])
+        self.assertEqual(snapshot.status, 'PDF_FAILED')
+        transaction_id = snapshot.transaction_id
+        receipt = json.loads(snapshot.md_json)
+        self.assertFalse(BloxbergCertificate.objects.filter(content_type='child').exists())
+
+        # Advance library HEAD to a new commit; retry must still load the original snapshot commit.
+        self.repo.head_cmmt_id = 'd' * 40
+        file = SimpleNamespace(id=FILE_ID, name='notes.txt')
+        subdir = SimpleNamespace(id='subdir', name='folder')
+        self.fs.load_seafdir.side_effect = [
+            SimpleNamespace(get_files_list=lambda: [file], get_subdirs_list=lambda: [subdir]),
+            SimpleNamespace(get_files_list=lambda: [file], get_subdirs_list=lambda: []),
+        ]
+        commit.load_commit.reset_mock()
+        self.generated_pdf = make_pdf_zip
+        self.http_post.reset_mock()
+
+        retry_response = self._open(certificate_url(snapshot, 'bloxberg_retry_pdf'), method='post')
+        self.assertEqual(retry_response.status_code, 202)
+        self.assertEqual(retry_response.data['obj_id'], snapshot.obj_id)
+        self.assertEqual(retry_response.data['status'], 'CERTIFIED')
+        self.http_post.assert_called_once()
+        self.assertTrue(self.http_post.call_args.args[0].endswith('/generatePDF'))
+        self.assertEqual(self.http_post.call_args.kwargs['json'], receipt)
+        commit.load_commit.assert_called_once_with(REPO_ID, self.repo.version, COMMIT_ID)
+
+        snapshot.refresh_from_db()
+        self.assertEqual((snapshot.status, snapshot.commit_id, snapshot.transaction_id, snapshot.lease_until),
+                         ('DONE', COMMIT_ID, transaction_id, None))
+        children = BloxbergCertificate.objects.get_children_certificates(transaction_id, REPO_ID)
+        checksum = hashlib.sha256(NOTES).hexdigest()
+        self.assertCountEqual(children.values_list('path', 'checksum', 'status'),
+                              [(FILE_PATH, checksum, 'DONE'), ('/folder/notes.txt', checksum, 'DONE')])
+        # Child records cannot be retried via retry-pdf.
+        self.assertEqual(self._open(certificate_url(children.first(), 'bloxberg_retry_pdf'), method='post').status_code, 404)
 
     def test_disabling_feature_preserves_certificates_and_notices(self):
         response = self._post(BloxbergCertifyView)
