@@ -295,8 +295,14 @@ class BloxbergSnapshotDirView(BloxbergAPIView):
 
         children = BloxbergCertificate.objects.get_children_certificates(certificate.transaction_id, repo.id)
         children_by_path = {child.path: child for child in children.filter(status='DONE')}
+        if not seafile_api.get_commit(repo.id, repo.version, certificate.commit_id):
+            return Response({'dirent_list': _build_snapshot_dir_from_children(
+                request, repo.id, path, children_by_path, is_owner
+            )})
         dir_id = seafile_api.get_dir_id_by_commit_and_path(repo.id, certificate.commit_id, path)
-        entries = seafile_api.list_dir_by_dir_id(repo.id, dir_id) if dir_id else None
+        if not dir_id:
+            raise Http404
+        entries = seafile_api.list_dir_by_dir_id(repo.id, dir_id)
         if entries is None:
             return Response({'dirent_list': _build_snapshot_dir_from_children(
                 request, repo.id, path, children_by_path, is_owner
@@ -373,6 +379,8 @@ class BloxbergFileDownloadView(BloxbergAPIView):
         if repo.encrypted and not seafile_api.is_password_set(repo.id, username):
             return api_error(status.HTTP_403_FORBIDDEN, _('Library password is not set.'))
 
+        if not seafile_api.get_commit(repo.id, repo.version, certificate.commit_id):
+            raise Http404
         file_id = seafile_api.get_file_id_by_commit_and_path(repo.id, certificate.commit_id, certificate.path)
         if not file_id:
             raise Http404

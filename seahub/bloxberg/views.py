@@ -51,9 +51,8 @@ def bloxberg_cert_view(request, obj_id):
             'repo': repo,
             'current_commit': commit,
             'commit_id': commit.id if commit else certificate.commit_id,
-            'commit_ctime': commit.props.ctime if commit else int(certificate.created.timestamp()),
-            'commit_desc': (commit.props.desc or '') if commit else '',
-            'commit_creator': (commit.props.creator_name or '') if commit else certificate.owner,
+            'certified_at': int(certificate.created.timestamp()),
+            'certified_by': certificate.owner,
             'transaction_id': certificate.transaction_id,
             'explorer_url': explorer_url(certificate.transaction_id),
         })
@@ -62,6 +61,7 @@ def bloxberg_cert_view(request, obj_id):
     folder = posixpath.dirname(certificate.path) or '/'
     perm = certificate_folder_permission(request, repo.id, folder)
     if perm is not None and parse_repo_perm(perm).can_download is True and \
+            seafile_api.get_commit(repo.id, repo.version, certificate.commit_id) and \
             seafile_api.get_file_id_by_commit_and_path(repo.id, certificate.commit_id, certificate.path):
         history_file_url = reverse('bloxberg_file', args=[certificate.obj_id])
     metadata = json.loads(certificate.md)

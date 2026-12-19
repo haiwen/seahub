@@ -25,6 +25,7 @@ const {
   repoName,
   transactionId,
   explorerUrl,
+  hasCommit,
   commitTime,
   commitDesc,
   commitRelativeTime,
@@ -32,6 +33,8 @@ const {
   authorAvatarURL,
   authorName,
   authorNickName,
+  certifiedAt,
+  certifiedBy,
 } = window.app.pageOptions;
 
 class BloxbergRepoSnapshot extends React.Component {
@@ -135,8 +138,13 @@ class BloxbergRepoSnapshot extends React.Component {
             <div className="col-md-10 offset-md-1">
               <div className="d-flex align-items-center justify-content-between flex-wrap mb-2">
                 <h2 className="m-0">
-                  <span>{repoName}</span>{' '}
-                  <span className="heading-commit-time">({commitTime})</span>
+                  <span>{repoName}</span>
+                  {hasCommit && commitTime && (
+                    <React.Fragment>
+                      {' '}
+                      <span className="heading-commit-time">({commitTime})</span>
+                    </React.Fragment>
+                  )}
                 </h2>
                 <span
                   style={{
@@ -167,20 +175,36 @@ class BloxbergRepoSnapshot extends React.Component {
               )}
 
               {folderPath === '/' && (
-                <div className="d-flex mb-2 align-items-center">
-                  <p className="m-0">{commitDesc}</p>
-                  <div className="ml-4 border-left pl-4 d-flex align-items-center">
-                    {showAuthor ? (
-                      <React.Fragment>
-                        <img src={authorAvatarURL} width="20" height="20" alt="" className="rounded mr-1" />
-                        <a href={`${siteRoot}profile/${encodeURIComponent(authorName)}/`}>{authorNickName}</a>
-                      </React.Fragment>
-                    ) : (
-                      <span>{gettext('Unknown')}</span>
-                    )}
-                    <p className="m-0 ml-2" dangerouslySetInnerHTML={{ __html: commitRelativeTime }}></p>
+                hasCommit ? (
+                  <div className="d-flex mb-2 align-items-center">
+                    <p className="m-0">{commitDesc}</p>
+                    <div className="ml-4 border-left pl-4 d-flex align-items-center">
+                      {showAuthor ? (
+                        <React.Fragment>
+                          <img src={authorAvatarURL} width="20" height="20" alt="" className="rounded mr-1" />
+                          <a href={`${siteRoot}profile/${encodeURIComponent(authorName)}/`}>{authorNickName}</a>
+                        </React.Fragment>
+                      ) : (
+                        <span>{gettext('Unknown')}</span>
+                      )}
+                      <p className="m-0 ml-2" dangerouslySetInnerHTML={{ __html: commitRelativeTime }}></p>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="mb-2 small text-secondary">
+                    <span>{gettext('Original commit history is no longer available.')}</span>
+                    {certifiedAt && (
+                      <span className="ml-2">
+                        {gettext('Certified at')}: {certifiedAt}
+                      </span>
+                    )}
+                    {certifiedBy && (
+                      <span className="ml-2">
+                        {gettext('Certified by')}: {certifiedBy}
+                      </span>
+                    )}
+                  </div>
+                )
               )}
 
               <div className="d-flex justify-content-between align-items-center op-bar">
