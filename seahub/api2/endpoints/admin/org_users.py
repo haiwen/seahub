@@ -25,7 +25,8 @@ from seahub.base.templatetags.seahub_tags import email2nickname, \
         email2contact_email
 from seahub.profile.models import Profile
 from seahub.admin_log.signals import admin_operation
-from seahub.admin_log.models import USER_ACTIVATE, USER_DEACTIVATE
+from seahub.admin_log.models import USER_ACTIVATE, USER_DEACTIVATE, \
+        USER_UPDATE_CONTACT_EMAIL
 from seahub.options.models import UserOptions
 from seahub.api2.authentication import TokenAuthentication
 from seahub.api2.throttling import UserRateThrottle
@@ -365,8 +366,19 @@ class AdminOrgUser(APIView):
             profile = Profile.objects.get_profile_by_user(email)
             if profile is None:
                 profile = Profile(user=email)
-            profile.contact_email = contact_email
+            old_contact_email = profile.contact_email or ''
+            new_contact_email = contact_email.strip()
+            profile.contact_email = new_contact_email
             profile.save()
+            if old_contact_email != new_contact_email:
+                admin_op_detail = {
+                    # login email, used to link to the user page
+                    "email": email,
+                    "old_contact_email": old_contact_email,
+                    "new_contact_email": new_contact_email,
+                }
+                admin_operation.send(sender=None, admin_name=request.user.username,
+                                     operation=USER_UPDATE_CONTACT_EMAIL, detail=admin_op_detail)
 
         # update user quota
         user_quota_mb = request.data.get("quota_total", None)
