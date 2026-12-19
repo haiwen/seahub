@@ -102,40 +102,45 @@
 }
 
 .file-upload-item .upload-success-icon {
-  width: 16px;
-  height: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  background: #47b881;
-  border-radius: 100%;
-  font-size: 10px;
-  line-height: 1.1;
-  font-weight: bolder;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  color: var(--bs-success-text-emphasis);
+  font-size: 12px;
 }
 
 .file-upload-item .upload-success-icon .seafile-multicolor-icon {
-  color: #fff;
+  color: inherit;
 }
 
 .file-upload-item .upload-success-msg {
-  color: #47b881;
+  color: var(--bs-success-text-emphasis);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
 }
 
 .file-upload-item .upload-failure-icon {
   display: flex;
   align-items: center;
-  width: 16px;
-  height: 16px;
-  padding: 4px;
-  color: #fff;
-  background: #ec4c47;
-  border-radius: 100%;
-  font-size: 8px;
-  text-align: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  color: var(--bs-danger-text-emphasis);
+  font-size: 12px;
+}
+
+.file-upload-item .upload-failure-icon .seafile-multicolor-icon {
+  color: inherit;
 }
 
 .file-upload-item .upload-failure-msg {
-  color: #ec4c47;
+  color: var(--bs-danger-text-emphasis);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
 }

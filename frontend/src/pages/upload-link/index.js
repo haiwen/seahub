@@ -50,7 +50,7 @@ class SharedUploadLink extends React.Component {
             </p>
             {noQuota ? (
               <div className="py-6 text-center">
-                <span className="warning-icon" aria-hidden="true"><Icon symbol="about" /></span>
+                <span className="warning-icon" aria-hidden="true"><Icon symbol="exclamation-circle" /></span>
                 <p>{gettext('The owner of this library has run out of space.')}</p>
               </div>
             ) : (

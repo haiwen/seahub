@@ -44,12 +44,12 @@
 }
 
 .sf-metadata-number-format-input.error {
-  border-color: #cd201f;
+  border-color: var(--bs-danger-text-emphasis);
 }
 
 .sf-metadata-number-format-input.error:focus {
-  border-color: #cd201f;
-  box-shadow: 0 0 0 2px rgba(205, 32, 31, 0.25);
+  border-color: var(--bs-danger-text-emphasis);
+  box-shadow: 0 0 0 2px rgba(195, 26, 26, 0.25);
 }
 
 .sf-metadata-number-format-checkbox {
@@ -60,7 +60,7 @@
 
 .sf-metadata-validation-error {
   font-size: 12px;
-  color: #dc3545;
+  color: var(--bs-danger-text-emphasis);
   margin-top: 4px;
   line-height: 1.3;
 }

@@ -247,7 +247,7 @@ const SearchComponent = ({
       {searchError && (
         <div className="search-error-container">
           <div className="search-error-message">
-            <Icon symbol="warning" size={16} className="error-icon" />
+            <Icon symbol="exclamation-circle" size={16} className="error-icon" />
             <span>{searchError}</span>
           </div>
         </div>

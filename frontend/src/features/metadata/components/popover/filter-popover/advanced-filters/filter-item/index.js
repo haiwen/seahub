@@ -550,7 +550,7 @@ class FilterItem extends React.Component {
     return (
       <div className="ml-2">
         <div ref={this.invalidFilterTip}>
-          <IconBtn symbol="exclamation-triangle" iconStyle={{ fill: '#cd201f' }} />
+          <IconBtn symbol="exclamation-triangle" iconStyle={{ fill: '#F42020' }} />
         </div>
         <UncontrolledTooltip
           target={this.invalidFilterTip}

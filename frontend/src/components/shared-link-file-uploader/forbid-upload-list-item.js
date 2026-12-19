@@ -21,7 +21,7 @@ class ForbidUploadListItem extends React.Component {
         <td>
           <div className="d-flex align-items-center">
             <span className="upload-failure-icon mr-2" aria-hidden="true">
-              <Icon symbol="info" />
+              <Icon symbol="exclamation-circle" />
             </span>
             <span className="upload-failure-msg" aria-label={gettext('File too large')} title={gettext('File too large')}>{gettext('File too large')}</span>
           </div>

@@ -87,6 +87,6 @@
 
 .sf-metadata-column-popover .sf-metadata-column-settings-item.is-invalid .form-control,
 .sf-metadata-column-popover .sf-metadata-column-settings-item.is-invalid .sf-metadata-column-type {
-  border-color: #cd201f !important;
-  box-shadow: 0 0 0 2px #cd201f40 !important;
+  border-color: var(--bs-danger-text-emphasis) !important;
+  box-shadow: 0 0 0 2px rgba(195, 26, 26, 0.25) !important;
 }

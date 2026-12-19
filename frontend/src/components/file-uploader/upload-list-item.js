@@ -129,7 +129,7 @@ class UploadListItem extends React.Component {
           {this.state.uploadState === UPLOAD_UPLOADED && (
             <div className="d-flex align-items-center">
               <span className="upload-success-icon mr-2">
-                <Icon symbol="check" />
+                <Icon symbol="check-circle" />
               </span>
               <span className="upload-success-msg">{gettext('Uploaded')}</span>
             </div>
@@ -137,7 +137,7 @@ class UploadListItem extends React.Component {
           {this.state.uploadState === UPLOAD_ERROR && (
             <div className="d-flex align-items-center" aria-label={gettext('Upload failed')} title={gettext('Upload failed')}>
               <span className="upload-failure-icon mr-2" aria-hidden="true">
-                <Icon symbol="info" />
+                <Icon symbol="exclamation-circle" />
               </span>
               <span className="upload-failure-msg" dangerouslySetInnerHTML={{ __html: error }}></span>
             </div>

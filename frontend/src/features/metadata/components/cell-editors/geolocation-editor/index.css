@@ -359,12 +359,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #721c24;
+  color: var(--bs-danger-text-emphasis);
   font-size: 13px;
 }
 
 .sf-geolocation-editor-container .search-error-message .error-icon {
-  color: #dc3545;
+  color: inherit;
   flex-shrink: 0;
 }
 

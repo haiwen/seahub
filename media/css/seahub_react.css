@@ -77,7 +77,7 @@ textarea::placeholder {
 }
 
 .error {
-  color: red;
+  color: var(--bs-danger-text-emphasis);
 }
 
 .no-deco,

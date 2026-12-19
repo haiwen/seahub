@@ -330,11 +330,11 @@ table img {
 }
 
 .error {
-  color: red;
+  color: var(--bs-danger-text-emphasis);
 }
 
 .errorlist {
-  color: red;
+  color: var(--bs-danger-text-emphasis);
   padding: 0;
 }
 
