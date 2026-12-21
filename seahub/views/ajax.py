@@ -16,13 +16,11 @@ from urllib.parse import quote
 from django.utils.html import escape
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
-from django.conf import settings as dj_settings
 from django.template.defaultfilters import filesizeformat
 
 import seaserv
 from seaserv import seafile_api, ccnet_api, \
     seafserv_threaded_rpc
-from pysearpc import SearpcError
 
 from seahub.auth.decorators import login_required_ajax
 from seahub.base.decorators import require_POST
@@ -42,7 +40,7 @@ from seahub.settings import THUMBNAIL_ROOT, \
 from seahub.utils import check_filename_with_rename, EMPTY_SHA1, \
     gen_block_get_url, \
     new_merge_with_no_conflict, get_commit_before_new_merge, \
-    gen_file_upload_url, is_org_context, is_pro_version, normalize_dir_path, \
+    is_org_context, is_pro_version, normalize_dir_path, \
     FILEEXT_TYPE_MAP
 from seahub.utils.star import get_dir_starred_files
 from seahub.utils.file_types import IMAGE, VIDEO
@@ -343,67 +341,6 @@ def upload_file_done(request):
 
     return HttpResponse(json.dumps({'success': True}), content_type=ct)
 
-
-def get_file_upload_url_ul(request, token):
-    """Get file upload url in dir upload link.
-
-    Arguments:
-    - `request`:
-    - `token`:
-    """
-    if not request.headers.get('x-requested-with') == 'XMLHttpRequest':
-        raise Http404
-
-    content_type = 'application/json; charset=utf-8'
-
-    uls = UploadLinkShare.objects.get_valid_upload_link_by_token(token)
-    if uls is None:
-        return HttpResponse(json.dumps({"error": _("Bad upload link token.")}),
-                            status=400, content_type=content_type)
-
-    shared_by = uls.username
-    repo_id = uls.repo_id
-    r = request.GET.get('r', '')
-    if repo_id != r:            # perm check
-        return HttpResponse(json.dumps({"error": _("Bad repo id in upload link.")}),
-                            status=403, content_type=content_type)
-
-    repo = get_repo(repo_id)
-    if not repo:
-        return HttpResponse(json.dumps({"error": _("Library does not exist")}),
-                            status=404, content_type=content_type)
-
-    if repo.encrypted or \
-            seafile_api.check_permission_by_path(repo_id, '/', shared_by) != 'rw':
-        return HttpResponse(json.dumps({"error": _("Permission denied")}),
-                            status=403, content_type=content_type)
-
-    dir_id = seafile_api.get_dir_id_by_path(uls.repo_id, uls.path)
-    if not dir_id:
-        return HttpResponse(json.dumps({"error": _("Folder does not exist.")}),
-                            status=404, content_type=content_type)
-
-    obj_id = json.dumps({'parent_dir': uls.path})
-    args = [repo_id, obj_id, 'upload-link', shared_by]
-    kwargs = {
-        'use_onetime': False,
-    }
-    if (is_pro_version() and dj_settings.ENABLE_UPLOAD_LINK_VIRUS_CHECK):
-        kwargs.update({'check_virus': True})
-
-    try:
-        acc_token = seafile_api.get_fileserver_access_token(*args, **kwargs)
-    except SearpcError as e:
-        logger.error(e)
-        return HttpResponse(json.dumps({"error": _("Internal Server Error")}),
-                            status=500, content_type=content_type)
-
-    if not acc_token:
-        return HttpResponse(json.dumps({"error": _("Internal Server Error")}),
-                            status=500, content_type=content_type)
-
-    url = gen_file_upload_url(acc_token, 'upload-aj')
-    return HttpResponse(json.dumps({"url": url}), content_type=content_type)
 
 @login_required_ajax
 def repo_history_changes(request, repo_id):
