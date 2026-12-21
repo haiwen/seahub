@@ -134,7 +134,7 @@ class GroupView extends React.Component {
       } else {
         if (currentGroup.admins.indexOf(username) == -1) { // is a member of this group
           return (
-            <EmptyTip title={gettext('No libraries')} />
+            <EmptyTip text={gettext('No libraries')} />
           );
         } else {
           return (

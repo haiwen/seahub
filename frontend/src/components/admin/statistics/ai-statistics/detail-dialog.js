@@ -139,7 +139,7 @@ const AIStatisticsDetailDialog = ({ condition, detailOptions, loadDetails, onTog
         </div>
         {isLoading && <Loading />}
         {!isLoading && errorMessage && <ErrorTip title={errorMessage} />}
-        {!isLoading && !errorMessage && items.length === 0 && <EmptyTip text={gettext('No record')} />}
+        {!isLoading && !errorMessage && items.length === 0 && <EmptyTip text={gettext('No record')} size="sm" />}
         {!isLoading && !errorMessage && items.length > 0 && (
           <table className="w-100">
             <thead>

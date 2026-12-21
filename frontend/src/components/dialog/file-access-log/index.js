@@ -125,7 +125,7 @@ class FileAccessLog extends React.Component {
                   {hasNextPage && <Loading />}
                 </>
               ) : (
-                <EmptyTip text={gettext('This file has (apparently) not been accessed yet')} />
+                <EmptyTip text={gettext('This file has (apparently) not been accessed yet')} size="sm" />
               )}
             </>
           )}

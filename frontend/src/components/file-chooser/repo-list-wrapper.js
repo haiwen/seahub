@@ -1,7 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import SearchEmptyTip from '@/components/search-empty-tip';
 import { MODE_TYPE_MAP } from '@/constants';
-import { gettext, mediaUrl } from '@/utils/constants';
+import { gettext } from '@/utils/constants';
 import Icon from '../icon';
 import Loading from '../loading';
 import FavoritesListView from './favorites-list-view';
@@ -35,14 +36,7 @@ const RepoListWrapper = (props) => {
           <>
             {searchResults.length === 0 ? (
               <div className="file-chooser-search-empty text-center">
-                <img
-                  src={`${mediaUrl}img/no-results.png`}
-                  alt=""
-                  className="file-chooser-search-empty-img"
-                />
-                <div className="file-chooser-search-empty-text">
-                  {gettext('No results matching')}
-                </div>
+                <SearchEmptyTip text={gettext('No results matching')} />
               </div>
             ) : (
               <SearchedListView
@@ -60,14 +54,7 @@ const RepoListWrapper = (props) => {
       default:
         return (
           <div className="file-chooser-search-empty text-center">
-            <img
-              src={`${mediaUrl}img/start-searching.png`}
-              alt=""
-              className="file-chooser-search-empty-img"
-            />
-            <div className="file-chooser-search-empty-text">
-              {gettext('Enter characters to start searching')}
-            </div>
+            <SearchEmptyTip imageType="start-searching" text={gettext('Enter characters to start searching')} />
           </div>
         );
     }

@@ -251,7 +251,7 @@ class ShareToOtherServer extends React.Component {
             : this.state.isLoading
               ? <Loading />
               : ocmShares.length === 0
-                ? <EmptyTip text={gettext('No items')} className="h-100 m-0" />
+                ? <EmptyTip text={gettext('No items')} size="sm" className="h-100 m-0" />
                 : (
                   <table className="table-thead-hidden w-xs-200">
                     {thead}
