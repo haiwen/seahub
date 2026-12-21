@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import CenteredLoading from '@/components/centered-loading';
+import ErrorTip from '@/components/error-tip';
 import Loading from '@/components/loading';
 import { gettext } from '@/utils/constants';
 import { VIEW_TYPE } from '../constants';
@@ -55,7 +56,7 @@ const View = () => {
 
   return (
     <div className="sf-metadata-wrapper" id="sf-metadata-wrapper">
-      {errorMessage ? <div className="d-center-middle error">{errorMessage}</div> : renderView(metadata)}
+      {errorMessage ? <ErrorTip title={errorMessage} /> : renderView(metadata)}
     </div>
   );
 

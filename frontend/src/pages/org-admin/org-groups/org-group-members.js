@@ -3,8 +3,9 @@ import { Link } from '@gatsbyjs/reach-router';
 import PropTypes from 'prop-types';
 import { orgAdminAPI } from '@/api/org-admin-api';
 import MainPanelTopbar from '@/components/admin/layout/main-panel-topbar';
+import ErrorTip from '@/components/error-tip';
 import Loading from '@/components/loading';
-import { gettext, siteRoot, mediaUrl } from '@/utils/constants';
+import { gettext, siteRoot } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
 import OrgAdminGroupNav from './org-admin-group-nav';
 
@@ -67,12 +68,7 @@ class Content extends Component {
       return <Loading />;
     }
     if (errorMsg) {
-      return (
-        <div className="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center">
-          <img src={`${mediaUrl}img/error-tip.png`} alt="" width="100" />
-          <p className="mt-2">{errorMsg}</p>
-        </div>
-      );
+      return <ErrorTip title={errorMsg} />;
     }
 
     return (

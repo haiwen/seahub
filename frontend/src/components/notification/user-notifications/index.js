@@ -3,6 +3,7 @@ import { Modal, ModalHeader, ModalBody, TabPane, Nav, NavItem, NavLink, TabConte
 import classname from 'classnames';
 import PropTypes from 'prop-types';
 import { seafileAPI } from '@/api/seafile-api';
+import ErrorTip from '@/components/error-tip';
 import { gettext } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
 import CustomDropdown from '../../dropdown';
@@ -230,7 +231,7 @@ class UserNotificationsDialog extends React.Component {
           </Nav>
         </div>
         <div className="notice-dialog-main">
-          <TabContent activeTab={this.state.activeTab}>
+          <TabContent activeTab={this.state.activeTab} className="w-100">
             {activeTab === 'general' &&
               <TabPane tabId="general" role="tabpanel" id="general-notice-panel" className="h-100">
                 <div className="notification-dialog-body" ref={ref => this.notificationTableRef = ref} onScroll={this.onHandleScroll}>
@@ -255,7 +256,7 @@ class UserNotificationsDialog extends React.Component {
     const { isLoading, errorMsg, items } = this.state;
     let content;
     if (errorMsg) {
-      content = <p className="error mt-6 text-center">{errorMsg}</p>;
+      content = <ErrorTip title={errorMsg} />;
     }
     else {
       const isDesktop = Utils.isDesktop();

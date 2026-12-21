@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Button, ButtonGroup } from 'reactstrap';
 import PropTypes from 'prop-types';
 import DateTimePicker from '@/components/date-and-time-picker';
+import ErrorTip from '@/components/error-tip';
 import { gettext } from '@/utils/constants';
 import dayjs from '@/utils/dayjs';
 import { Utils } from '@/utils/utils';
@@ -341,7 +342,7 @@ const AIStatisticsPage = ({
         </div>
       )}
       {isLoading && <Loading />}
-      {!isLoading && errorMessage && <p className="error text-center">{errorMessage}</p>}
+      {!isLoading && errorMessage && <ErrorTip title={errorMessage} />}
       {!isLoading && !errorMessage && enableOverview && groupBy === 'overview' && overviewData.summary && (
         <>
           <div className="row mb-4">
