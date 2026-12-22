@@ -26,5 +26,5 @@ CREATE TABLE IF NOT EXISTS UserDownloadRateLimit (
   UNIQUE INDEX(user)
 ) ENGINE=INNODB;
 
-ALTER TABLE `WebUploadTempFiles` ADD INDEX IF NOT EXISTS `repo_id` (`repo_id`);
+ALTER TABLE `WebUploadTempFiles` ADD INDEX `repo_id` (`repo_id`);
 ALTER TABLE `RepoTokenPeerInfo` CHANGE COLUMN `peer_ip` `peer_ip` varchar(50);
