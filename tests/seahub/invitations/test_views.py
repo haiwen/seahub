@@ -1,16 +1,19 @@
 import json
+from unittest.mock import patch
 
 from django.utils import timezone
 from django.urls import reverse
 from django.core import mail
 from django.test import override_settings
 
+from seahub.auth.utils import get_virtual_id_by_email
 from seahub.base.accounts import User
-from seahub.constants import DEFAULT_USER
+from seahub.constants import DEFAULT_USER, GUEST_USER
 from seahub.invitations.models import Invitation
 from seahub.notifications.models import UserNotification
 from seahub.test_utils import BaseTestCase
 from registration import signals
+from seaserv import ccnet_api
 
 
 
@@ -81,6 +84,94 @@ class TokenViewTest(BaseTestCase):
 
         self.assertEqual(200, resp.status_code)
         self.assertFalse(User.objects.get(email=user.email).is_active)
+
+    @patch('seahub.invitations.views.user_number_over_limit', return_value=True)
+    def test_get_over_license_limit_shows_error(self, mock_over_limit):
+        resp = self.client.get(self.url)
+
+        self.assertEqual(200, resp.status_code)
+        self.assertIn(b'The number of users exceeds the limit.', resp.content)
+        mock_over_limit.assert_called_once()
+
+    @patch('seahub.invitations.views.user_number_over_limit', return_value=True)
+    def test_post_create_guest_blocked_when_over_license_limit(self, mock_over_limit):
+        resp = self.client.post(self.url, {'password': 'NewPassword123!'})
+
+        self.assertEqual(200, resp.status_code)
+        self.assertIn(b'The number of users exceeds the limit.', resp.content)
+        with self.assertRaises(User.DoesNotExist):
+            User.objects.get(email=get_virtual_id_by_email(self.accepter))
+        self.iv.refresh_from_db()
+        self.assertIsNone(self.iv.accept_time)
+        self.assertEqual(len(UserNotification.objects.filter(to_user=self.user.username)), 0)
+        mock_over_limit.assert_called_once()
+
+    @patch('seahub.invitations.views.user_number_over_limit', return_value=True)
+    def test_post_reactivate_guest_blocked_when_over_license_limit(self, mock_over_limit):
+        user = User.objects.create_user(self.accepter, 'OldPassword123!', is_active=False)
+        User.objects.update_role(user.username, GUEST_USER)
+        self.addCleanup(user.delete)
+
+        resp = self.client.post(self.url, {'password': 'NewPassword123!'})
+
+        self.assertEqual(200, resp.status_code)
+        self.assertIn(b'The number of users exceeds the limit.', resp.content)
+        user = User.objects.get(email=user.email)
+        self.assertFalse(user.is_active)
+        self.assertTrue(user.check_password('OldPassword123!'))
+        self.iv.refresh_from_db()
+        self.assertIsNone(self.iv.accept_time)
+        mock_over_limit.assert_called_once()
+
+    @patch('seahub.invitations.views.user_number_over_limit', return_value=True)
+    def test_post_pending_org_invitation_blocked_when_over_license_limit(self, mock_over_limit):
+        user = self._create_inactive_regular_user()
+        self.iv.invite_type = DEFAULT_USER
+        self.iv.save(update_fields=['invite_type'])
+
+        resp = self.client.post(self.url, {'password': 'NewPassword123!'})
+
+        self.assertEqual(200, resp.status_code)
+        self.assertIn(b'The number of users exceeds the limit.', resp.content)
+        self.assertFalse(User.objects.get(email=user.email).is_active)
+        self.iv.refresh_from_db()
+        self.assertIsNone(self.iv.accept_time)
+        mock_over_limit.assert_called_once()
+
+    @patch('seahub.utils.licenseparse.parse_license')
+    @patch('seahub.utils.licenseparse.is_pro_version', return_value=True)
+    def test_post_guest_invitation_enforces_default_3_user_license_limit(
+            self, mock_is_pro, mock_parse_license):
+        active_users = ccnet_api.count_emailusers('DB')
+        max_users = max(3, active_users + 1)
+        mock_parse_license.return_value = {} if max_users == 3 else {'MaxUsers': str(max_users)}
+
+        extra_users = []
+        for idx in range(max_users - active_users):
+            extra_user = self.create_user(f'extra{idx}@test.com', is_active=True)
+            self.addCleanup(extra_user.delete)
+            extra_users.append(extra_user)
+
+        # Reaching the license limit blocks accepting a guest invitation.
+        resp = self.client.post(self.url, {'password': 'NewPassword123!'})
+        self.assertEqual(200, resp.status_code)
+        self.assertIn(b'The number of users exceeds the limit.', resp.content)
+        with self.assertRaises(User.DoesNotExist):
+            User.objects.get(email=get_virtual_id_by_email(self.accepter))
+        self.iv.refresh_from_db()
+        self.assertIsNone(self.iv.accept_time)
+
+        # Deactivating one user frees a slot, allowing the guest invitation to succeed.
+        extra_users[0].is_active = False
+        extra_users[0].save()
+        resp = self.client.post(self.url, {'password': 'NewPassword123!'})
+        self.assertEqual(302, resp.status_code)
+        guest = User.objects.get(email=get_virtual_id_by_email(self.accepter))
+        self.addCleanup(guest.delete)
+        self.assertTrue(guest.is_active)
+        self.assertEqual(guest.role, GUEST_USER)
+        self.iv.refresh_from_db()
+        self.assertIsNotNone(self.iv.accept_time)
 
     def test_post_empty_password(self):
         assert self.iv.accept_time is None
