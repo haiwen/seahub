@@ -308,7 +308,22 @@ export const MetadataViewProvider = ({
       delete_row_ids: needDeletedRowIds,
     }, {
       success_callback: (operation) => {
-        moveFileCallback && moveFileCallback(repoID, targetRepo, dirent, targetParentPath, sourceParentPath, operation.task_id, isByDialog);
+        const isCrossRepo = repoID !== targetRepoId;
+        moveFileCallback && moveFileCallback(
+          repoID,
+          targetRepo,
+          dirent,
+          targetParentPath,
+          sourceParentPath,
+          operation.task_id,
+          isByDialog,
+          isCrossRepo ? {
+            onAsyncMoveComplete: () => {
+              storeRef.current && storeRef.current.applyDeferredOperation(operation);
+              eventBus.dispatch(EVENT_BUS_TYPE.SELECT_NONE);
+            }
+          } : {}
+        );
       },
       fail_callback: (error) => {
         error && toaster.danger(error);
@@ -588,7 +603,10 @@ export const MetadataViewProvider = ({
       });
 
       const callback = (destRepo, destDirentPath, isByDialog = false) => {
-        eventBus.dispatch(EVENT_BUS_TYPE.SELECT_NONE);
+        const isCrossRepo = repoID !== destRepo.repo_id;
+        if (!isCrossRepo) {
+          eventBus.dispatch(EVENT_BUS_TYPE.SELECT_NONE);
+        }
         const updateData = calculateBatchMoveUpdateData(records, destRepo.repo_id, destDirentPath, path);
 
         storeRef.current.moveRecords(recordIds, destRepo.repo_id, dirents, destDirentPath, path, updateData, {
@@ -605,6 +623,12 @@ export const MetadataViewProvider = ({
                 {
                   isBatchOperation: true,
                   batchFileNames: dirents,
+                  ...(isCrossRepo ? {
+                    onAsyncMoveComplete: () => {
+                      storeRef.current && storeRef.current.applyDeferredOperation(operation);
+                      eventBus.dispatch(EVENT_BUS_TYPE.SELECT_NONE);
+                    }
+                  } : {}),
                 }
               );
             }
@@ -621,9 +645,11 @@ export const MetadataViewProvider = ({
       const currentRecordId = getRecordIdFromRecord(records[0]);
       const fileName = getFileNameFromRecord(records[0]);
       const dirent = new Dirent({ name: fileName, is_dir: checkIsDir(records[0]) });
-      const callback = (...params) => {
-        eventBus.dispatch(EVENT_BUS_TYPE.SELECT_NONE);
-        moveRecord && moveRecord(currentRecordId, ...params);
+      const callback = (targetRepo, ...restParams) => {
+        if (targetRepo && repoID === targetRepo.repo_id) {
+          eventBus.dispatch(EVENT_BUS_TYPE.SELECT_NONE);
+        }
+        moveRecord && moveRecord(currentRecordId, targetRepo, ...restParams);
       };
       handleMove(path, dirent, false, callback);
     }

@@ -168,7 +168,11 @@ class Store {
       return;
     }
 
-    const isAfterServerOperation = NEED_APPLY_AFTER_SERVER_OPERATION.includes(operation.op_type);
+    const isCrossRepoAsyncMove = (
+      (operation.op_type === OPERATION_TYPE.MOVE_RECORD || operation.op_type === OPERATION_TYPE.MOVE_RECORDS) &&
+      operation.repo_id !== operation.target_repo_id
+    );
+    const isAfterServerOperation = NEED_APPLY_AFTER_SERVER_OPERATION.includes(operation.op_type) && !isCrossRepoAsyncMove;
     if (isAfterServerOperation) {
       this.handleUndoRedos(undoRedoHandler, operation);
       this.data = deepCopy(operation.apply(this.data));
@@ -234,6 +238,14 @@ class Store {
   syncOperationOnData(operation) {
     DataProcessor.syncOperationOnData(this.data, operation, { collaborators: this.collaborators });
   }
+
+  applyDeferredOperation = (operation) => {
+    if (!this.data || !operation) return;
+    if (operation.repo_id && this.repoId !== operation.repo_id) return;
+    this.data = deepCopy(operation.apply(this.data));
+    this.syncOperationOnData(operation);
+    this.context.eventBus.dispatch(EVENT_BUS_TYPE.SERVER_TABLE_CHANGED);
+  };
 
   modifyRecords(row_ids, id_row_updates, id_original_row_updates, id_old_row_data, id_original_old_row_data, is_copy_paste, is_rename, { fail_callback, success_callback }) {
     const originalRows = getRowsByIds(this.data, row_ids);

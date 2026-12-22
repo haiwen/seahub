@@ -256,6 +256,7 @@ class DataProcessor {
         break;
       }
       case OPERATION_TYPE.MOVE_RECORD:
+      case OPERATION_TYPE.MOVE_RECORDS:
       case OPERATION_TYPE.DUPLICATE_RECORD:
       case OPERATION_TYPE.DUPLICATE_RECORDS: {
         this.run(table, { collaborators });
