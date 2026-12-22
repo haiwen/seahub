@@ -799,9 +799,9 @@ def repo_download_dir(request, repo_id):
     if not repo:
         return render_error(request, _('Library does not exist'))
 
+    # Use the same path for folder permission checks and directory lookup.
     path = request.GET.get('p', '/')
-    if path[-1] != '/':         # Normalize dir path
-        path += '/'
+    path = normalize_dir_path('/'.join(part for part in path.split('/') if part))
 
     if not seafile_api.get_dir_id_by_path(repo.id, path):
         return render_error(request, _('"%s" does not exist.') % path)
@@ -811,8 +811,12 @@ def repo_download_dir(request, repo_id):
     else:
         dirname = repo.name
 
-    allow_download = parse_repo_perm(check_folder_permission(
-        request, repo_id, '/')).can_download
+    folder_permission = check_folder_permission(request, repo_id, path)
+    allow_download = folder_permission and parse_repo_perm(folder_permission).can_download
+    if allow_download and is_pro_version():
+        allow_download = json.loads(seafile_api.is_dir_downloadable(
+            repo_id, json.dumps([path]), request.user.username, folder_permission
+        ))['is_downloadable']
 
     if allow_download:
 
