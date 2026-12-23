@@ -87,7 +87,7 @@ const isHomepageWikiIcon = (icon) => {
 const getDisplayedWikiIconOptions = (pinnedIcon) => {
   const resolvedPinnedIcon = resolveWikiIcon(pinnedIcon);
   const displayedIcons = pinnedIcon && !isHomepageWikiIcon(resolvedPinnedIcon)
-    ? [resolvedPinnedIcon, ...WIKI_HOMEPAGE_ICONS]
+    ? [resolvedPinnedIcon, ...WIKI_HOMEPAGE_ICONS.slice(0, -1)]
     : WIKI_HOMEPAGE_ICONS;
   return displayedIcons.map(icon => WIKI_ICON_OPTIONS_BY_ID.get(icon)).filter(Boolean);
 };
