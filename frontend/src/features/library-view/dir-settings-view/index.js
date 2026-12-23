@@ -54,10 +54,10 @@ const LibSettings = ({ repoID, currentRepoInfo, isMigrationTipShown }) => {
   }, []);
 
   useEffect(() => {
-    if (isMigrationTipShown && enableExtendedPropertiesSetting) {
+    if (isMigrationTipShown) {
       setActiveTab(TAB.METADATA_AI);
     }
-  }, [isMigrationTipShown, enableExtendedPropertiesSetting]);
+  }, [isMigrationTipShown]);
 
   useLayoutEffect(() => {
     const activeIndex = visibleActiveTab === TAB.GENERAL ? 0 : 1;
@@ -81,7 +81,6 @@ const LibSettings = ({ repoID, currentRepoInfo, isMigrationTipShown }) => {
     }
 
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    if (!enableExtendedPropertiesSetting) return;
 
     event.preventDefault();
     const currentIndex = event.currentTarget.id === 'library-settings-general-tab' ? 0 : 1;
@@ -150,14 +149,14 @@ const LibSettings = ({ repoID, currentRepoInfo, isMigrationTipShown }) => {
           />
         )}
       </div>
-      {enableExtendedPropertiesSetting && (
-        <div
-          className="p-4"
-          id="library-settings-metadata-ai-panel"
-          role="tabpanel"
-          aria-labelledby="library-settings-metadata-ai-tab"
-          hidden={visibleActiveTab !== TAB.METADATA_AI}
-        >
+      <div
+        className="p-4"
+        id="library-settings-metadata-ai-panel"
+        role="tabpanel"
+        aria-labelledby="library-settings-metadata-ai-tab"
+        hidden={visibleActiveTab !== TAB.METADATA_AI}
+      >
+        {enableExtendedPropertiesSetting && (
           <LibExtendedPropertiesSettingPanel
             repoID={repoID}
             value={enableMetadata}
@@ -165,14 +164,16 @@ const LibSettings = ({ repoID, currentRepoInfo, isMigrationTipShown }) => {
             modifyHiddenColumns={modifyGlobalHiddenColumns}
             submit={updateEnableMetadata}
           />
-          {chatAndSearchAvailable && (
-            <LibAISummarySettingPanel
-              repoID={repoID}
-              value={enableAISummary}
-              submit={updateEnableAISummary}
-              enableMetadata={enableMetadata}
-            />
-          )}
+        )}
+        {(enableExtendedPropertiesSetting && chatAndSearchAvailable) && (
+          <LibAISummarySettingPanel
+            repoID={repoID}
+            value={enableAISummary}
+            submit={updateEnableAISummary}
+            enableMetadata={enableMetadata}
+          />
+        )}
+        {enableExtendedPropertiesSetting && (
           <LibMetadataTagsStatusSettingPanel
             repoID={repoID}
             value={enableTags}
@@ -180,8 +181,8 @@ const LibSettings = ({ repoID, currentRepoInfo, isMigrationTipShown }) => {
             enableMetadata={enableMetadata}
             isMigrationTipShown={isMigrationTipShown}
           />
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };
