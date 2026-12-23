@@ -114,7 +114,7 @@ class DirView extends Component {
           'type': 'file',
           'name': fileObj.name,
           'size': fileObj.size,
-          'mtime': Math.floor(Date.now() / 1000)
+          'mtime': (new Date()).getTime()
         });
         let direntList = this.state.direntList;
         const dirs = direntList.filter(item => { return !item.is_file; });

@@ -18,6 +18,7 @@ from seahub.thumbnail.utils import get_thumbnail_src
 from seahub.utils import is_pro_version, FILEEXT_TYPE_MAP, IMAGE, VIDEO
 from seahub.utils.file_tags import get_files_tags_in_dir
 from seahub.utils.repo import is_group_repo_staff, is_repo_owner, parse_repo_perm
+from seahub.utils.timeutils import timestamp_to_isoformat_timestr
 from seahub.constants import PERMISSION_INVISIBLE, PERMISSION_PREVIEW, PERMISSION_PREVIEW_EDIT, \
     PERMISSION_READ, PERMISSION_READ_WRITE
 from seahub.views.file import can_edit_file
@@ -43,7 +44,7 @@ def permission_check_admin_owner(request, username, repo_id):  # maybe add more 
         return is_group_repo_staff(request, repo_id, username)
 
 
-def _collect_dir_file_recursively(repo_id, path, all_dirs):
+def _collect_dir_file_recursively(repo_id, path, all_dirs, iso_mtime):
     is_pro = is_pro_version()
     dirs = seafile_api.list_dir_by_path(repo_id, path, -1, -1)
 
@@ -66,19 +67,19 @@ def _collect_dir_file_recursively(repo_id, path, all_dirs):
         entry["parent_dir"] = path
         entry["id"] = dirent.obj_id
         entry["name"] = dirent.obj_name
-        entry["mtime"] = dirent.mtime
+        entry["mtime"] = timestamp_to_isoformat_timestr(dirent.mtime) if iso_mtime else dirent.mtime
 
         all_dirs.append(entry)
 
         if stat.S_ISDIR(dirent.mode):
             sub_path = posixpath.join(path, dirent.obj_name)
-            _collect_dir_file_recursively(repo_id, sub_path, all_dirs)
+            _collect_dir_file_recursively(repo_id, sub_path, all_dirs, iso_mtime)
 
     return all_dirs
 
 
-def get_dir_file_recursively(repo_id, path, all_dirs):
-    _collect_dir_file_recursively(repo_id, path, all_dirs)
+def get_dir_file_recursively(repo_id, path, all_dirs, iso_mtime=False):
+    _collect_dir_file_recursively(repo_id, path, all_dirs, iso_mtime)
 
     file_list = [item for item in all_dirs if item['type'] == 'file']
     contact_email_dict = {}
@@ -98,7 +99,7 @@ def get_dir_file_recursively(repo_id, path, all_dirs):
 
 
 def get_dir_file_info_list(username, request_type, repo_obj, parent_dir,
-                           with_thumbnail, thumbnail_size):
+                           with_thumbnail, thumbnail_size, iso_mtime=False):
 
     repo_id = repo_obj.id
     dir_info_list = []
@@ -134,7 +135,7 @@ def get_dir_file_info_list(username, request_type, repo_obj, parent_dir,
             dir_info["type"] = "dir"
             dir_info["id"] = dirent.obj_id
             dir_info["name"] = dirent.obj_name
-            dir_info["mtime"] = dirent.mtime
+            dir_info["mtime"] = timestamp_to_isoformat_timestr(dirent.mtime) if iso_mtime else dirent.mtime
             dir_info["permission"] = dirent.permission
             dir_info["parent_dir"] = parent_dir
             dir_info_list.append(dir_info)
@@ -177,7 +178,7 @@ def get_dir_file_info_list(username, request_type, repo_obj, parent_dir,
             file_info["type"] = "file"
             file_info["id"] = file_obj_id
             file_info["name"] = file_name
-            file_info["mtime"] = dirent.mtime
+            file_info["mtime"] = timestamp_to_isoformat_timestr(dirent.mtime) if iso_mtime else dirent.mtime
             file_info["permission"] = dirent.permission
             file_info["parent_dir"] = parent_dir
             file_info["size"] = dirent.size

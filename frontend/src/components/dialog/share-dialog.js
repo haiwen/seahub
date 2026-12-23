@@ -38,7 +38,6 @@ class ShareDialog extends React.Component {
       activeTab: this.getInitialActiveTab(),
       isRepoJudgemented: false,
       isRepoOwner: false,
-      showLegacyOCMTab: false,
     };
   }
 
@@ -46,28 +45,10 @@ class ShareDialog extends React.Component {
     let repoID = this.props.repoID;
     seafileAPI.getRepoInfo(repoID).then(res => {
       let isRepoOwner = res.data.owner_email === username;
-      if (enableOCM && this.props.repoEncrypted && this.props.itemType === 'library' && isRepoOwner) {
-        seafileAPI.listOCMSharesPrepare(repoID).then(ocmRes => {
-          const ocmShares = ocmRes.data.ocm_share_list || [];
-          this.setState({
-            isRepoJudgemented: true,
-            isRepoOwner: isRepoOwner,
-            showLegacyOCMTab: ocmShares.length > 0,
-          });
-        }).catch(() => {
-          // Keep the read-only tab visible on transient fetch failure so users can retry
-          this.setState({
-            isRepoJudgemented: true,
-            isRepoOwner: isRepoOwner,
-            showLegacyOCMTab: true,
-          });
-        });
-      } else {
-        this.setState({
-          isRepoJudgemented: true,
-          isRepoOwner: isRepoOwner,
-        });
-      }
+      this.setState({
+        isRepoJudgemented: true,
+        isRepoOwner: isRepoOwner,
+      });
     }).catch(error => {
       let errMessage = Utils.getErrorMsg(error);
       toaster.danger(errMessage);
@@ -123,7 +104,6 @@ class ShareDialog extends React.Component {
     }
 
     const { isCustomPermission } = Utils.getUserPermission(userPerm);
-    const showOCMTab = enableOCM && itemType === 'library' && this.state.isRepoOwner && (!repoEncrypted || this.state.showLegacyOCMTab);
     return (
       <Fragment>
         <div className="share-dialog-side">
@@ -181,7 +161,7 @@ class ShareDialog extends React.Component {
                 }
               </Fragment>
             }
-            {showOCMTab &&
+            {enableOCM && itemType === 'library' && this.state.isRepoOwner &&
               <NavItem role="tab" aria-selected={activeTab === 'shareToOtherServer'} aria-controls="share-to-other-server-panel">
                 <NavLink className={activeTab === 'shareToOtherServer' ? 'active' : ''} onClick={this.toggle.bind(this, 'shareToOtherServer')} tabIndex="0" onKeyDown={this.onTabKeyDown}>
                   {gettext('Share with other server')}
@@ -260,9 +240,9 @@ class ShareDialog extends React.Component {
                 }
               </Fragment>
             }
-            {showOCMTab && activeTab === 'shareToOtherServer' &&
+            {enableOCM && itemType === 'library' && activeTab === 'shareToOtherServer' &&
               <TabPane tabId="shareToOtherServer" role="tabpanel" id="share-to-other-server-panel">
-                <ShareToOtherServer itemType={this.props.itemType} isGroupOwnedRepo={this.props.isGroupOwnedRepo} itemPath={this.props.itemPath} repoID={this.props.repoID} isRepoOwner={this.state.isRepoOwner} repoEncrypted={repoEncrypted} />
+                <ShareToOtherServer itemType={this.props.itemType} isGroupOwnedRepo={this.props.isGroupOwnedRepo} itemPath={this.props.itemPath} repoID={this.props.repoID} isRepoOwner={this.state.isRepoOwner} />
               </TabPane>
             }
           </TabContent>

@@ -11,6 +11,7 @@ from django.urls import reverse
 from seaserv import seafile_api
 
 from seahub.api2.models import Token, TokenV2
+from seahub.ocm.models import OCMShare
 from seahub.repo_api_tokens.models import RepoAPITokens
 # Face recognition has been removed. Keep the related tests below commented out
 # until legacy metadata cleanup needs to be tested again.
@@ -91,6 +92,26 @@ class ViaRepoDirTest(BaseTestCase):
 
         self.assertEqual(200, response.status_code)
         self.assertFalse(response.json()['encrypted'])
+
+    @patch('seahub.api2.authentication.ENABLE_OCM', True)
+    def test_ocm_directory_preserves_legacy_response_for_encrypted_repo(self):
+        repo = self.enc_repo
+        self.addCleanup(self.remove_repo, repo.id)
+        share = OCMShare.objects.add(
+            str(uuid.uuid4()), self.user.username, 'partner@example.com',
+            'https://peer.example.com', repo.id, repo.repo_name, 'r')
+        headers = {'HTTP_AUTHORIZATION': 'token ' + share.shared_secret}
+
+        for recursive in ('0', '1'):
+            with self.subTest(recursive=recursive):
+                response = self.client.get(self.url, {'recursive': recursive}, **headers)
+
+                self.assertEqual(200, response.status_code)
+                result = response.json()
+                self.assertNotIn('repo_id', result)
+                self.assertNotIn('encrypted', result)
+                self.assertTrue(result['dirent_list'])
+                self.assertTrue(all(isinstance(entry['mtime'], str) for entry in result['dirent_list']))
 
     def test_repo_token_rejected_by_account_api(self):
         headers = {'HTTP_AUTHORIZATION': 'token ' + self.repo_r_api_token_obj.token}

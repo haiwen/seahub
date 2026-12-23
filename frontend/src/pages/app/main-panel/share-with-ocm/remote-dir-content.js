@@ -44,7 +44,6 @@ class DirentItem extends React.Component {
     let { isHighlighted, isOpIconShown } = this.state;
     let { dirent } = this.props;
     let iconUrl = Utils.getDirentIcon(dirent);
-    const mtime = typeof dirent.mtime === 'number' ? dayjs.unix(dirent.mtime) : dayjs(dirent.mtime);
 
     return (
       <Fragment>
@@ -68,7 +67,7 @@ class DirentItem extends React.Component {
             }
           </td>
           <td>{Utils.bytesToSize(dirent.size)}</td>
-          <td>{mtime.fromNow()}</td>
+          <td>{dayjs(dirent.mtime).fromNow()}</td>
         </tr>
       </Fragment>
     );

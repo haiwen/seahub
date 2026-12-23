@@ -195,9 +195,10 @@ class RepoAPITokenAuthentication(BaseAuthentication):
                 )
             raise AuthenticationFailed('Token inactive or deleted')
 
-        repo = seafile_api.get_repo(rat.repo_id)
-        if repo and repo.encrypted:
-            raise PermissionDenied('Encrypted library does not support API tokens.')
+        if isinstance(rat, RepoAPITokens):
+            repo = seafile_api.get_repo(rat.repo_id)
+            if repo and repo.encrypted:
+                raise PermissionDenied('Encrypted library does not support API tokens.')
         request.repo_api_token_obj = rat
 
         return AnonymousUser(), key
