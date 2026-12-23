@@ -3,9 +3,9 @@ import datetime
 import logging
 from rest_framework import status
 from rest_framework.authentication import BaseAuthentication, SessionAuthentication
-from rest_framework.exceptions import APIException, PermissionDenied
+from rest_framework.exceptions import APIException
 
-from seaserv import ccnet_api, seafile_api
+from seaserv import ccnet_api
 
 from seahub.auth.models import AnonymousUser
 from seahub.base.accounts import User
@@ -195,10 +195,6 @@ class RepoAPITokenAuthentication(BaseAuthentication):
                 )
             raise AuthenticationFailed('Token inactive or deleted')
 
-        if isinstance(rat, RepoAPITokens):
-            repo = seafile_api.get_repo(rat.repo_id)
-            if repo and repo.encrypted:
-                raise PermissionDenied('Encrypted library does not support API tokens.')
         request.repo_api_token_obj = rat
 
         return AnonymousUser(), key

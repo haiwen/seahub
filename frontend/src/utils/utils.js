@@ -830,27 +830,19 @@ export const Utils = {
       operations.push(RESET_PASSWORD);
     }
 
-    const subOpList = Utils.getAdvancedOperations(repo);
-    if (subOpList.length > 0) {
-      operations.push(DIVIDER);
-      operations.push({ ...ADVANCED, subOpList });
-    }
+    operations.push(DIVIDER);
+    const subOpList = Utils.getAdvancedOperations();
+    operations.push({ ...ADVANCED, subOpList });
 
-    // Remove adjacent excess 'Divider' and trailing 'Divider'
-    const result = operations.filter((op, i, arr) => !(op === DIVIDER && arr[i + 1] === DIVIDER));
-    if (result[result.length - 1] === DIVIDER) {
-      result.pop();
-    }
-    return result;
+    // Remove adjacent excess 'Divider'
+    return operations.filter((op, i, arr) => !(op === DIVIDER && arr[i + 1] === DIVIDER));
   },
 
-  getAdvancedOperations: function (repo) {
+  getAdvancedOperations: function () {
     const operations = [];
     const { API_TOKEN, LABEL_CURRENT_STATE } = TextTranslation;
 
-    if (!repo || !repo.encrypted) {
-      operations.push(API_TOKEN);
-    }
+    operations.push(API_TOKEN);
 
     if (enableRepoSnapshotLabel) {
       operations.push(LABEL_CURRENT_STATE);
@@ -915,16 +907,12 @@ export const Utils = {
             if (repo.encrypted && enableResetEncryptedRepoPassword && isEmailConfigured) {
               operations.push(RESET_PASSWORD);
             }
-            if (Utils.isDesktop() && !repo.encrypted) {
+            if (Utils.isDesktop()) {
               operations.push(DIVIDER);
               const subOpList = [API_TOKEN];
               operations.push({ ...ADVANCED, subOpList });
             }
-            const result = operations.filter((op, i, arr) => !(op === DIVIDER && arr[i + 1] === DIVIDER));
-            if (result[result.length - 1] === DIVIDER) {
-              result.pop();
-            }
-            return result;
+            return operations.filter((op, i, arr) => !(op === DIVIDER && arr[i + 1] === DIVIDER));
           } else {
             operations.push(UNSHARE);
           }

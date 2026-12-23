@@ -60,7 +60,7 @@ class LibraryOperationMenu extends React.Component {
   };
 
 
-  generatorOperations = (advancedOperations = []) => {
+  generatorOperations = () => {
     let repo = this.props.repo;
     let showResetPasswordMenuItem = isPro && repo.encrypted && enableResetEncryptedRepoPassword && isEmailConfigured;
     let operations = ['Rename'];
@@ -82,18 +82,13 @@ class LibraryOperationMenu extends React.Component {
       operations.push('Reset Password');
     }
 
-    if (advancedOperations.length > 0) {
-      operations.push('Divider', 'Advanced');
-    }
-    // Remove adjacent excess 'Divider' and trailing 'Divider'
+    operations.push('Divider', 'Advanced');
+    // Remove adjacent excess 'Divider'
     for (let i = 0; i < operations.length; i++) {
       if (operations[i] === 'Divider' && operations[i + 1] === 'Divider') {
         operations.splice(i, 1);
         i--;
       }
-    }
-    if (operations[operations.length - 1] === 'Divider') {
-      operations.pop();
     }
     return operations;
   };
@@ -101,9 +96,7 @@ class LibraryOperationMenu extends React.Component {
   getAdvancedOperations = () => {
     const { isDepartmentRepo, repo } = this.props;
     const operations = [];
-    if (!repo.encrypted) {
-      operations.push('API Token');
-    }
+    operations.push('API Token');
 
     // Archive/Unarchive operation - show for both personal and department repos when storage classes is enabled
     if (enableStorageClasses && isPro) {
@@ -227,8 +220,8 @@ class LibraryOperationMenu extends React.Component {
   };
 
   render() {
+    let operations = this.generatorOperations();
     const advancedOperations = this.getAdvancedOperations();
-    let operations = this.generatorOperations(advancedOperations);
     const menuItems = this.buildMenuItems(operations, advancedOperations);
 
     const { children, isLibView, menuContainer } = this.props;
@@ -251,12 +244,7 @@ class LibraryOperationMenu extends React.Component {
     }
 
     // mobile menu
-    if (operations[operations.length - 1] === 'Advanced') {
-      operations.pop(); // removed the last item 'Advanced'
-    }
-    if (operations[operations.length - 1] === 'Divider') {
-      operations.pop();
-    }
+    operations.pop(); // removed the last item 'Advanced'
     operations.unshift('Delete');
     operations.unshift('Share');
 

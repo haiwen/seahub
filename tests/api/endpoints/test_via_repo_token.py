@@ -138,20 +138,18 @@ class ViaRepoDirTest(BaseTestCase):
                     response.json(),
                 )
 
-    def test_legacy_token_for_encrypted_repo_is_rejected(self):
+    def test_legacy_token_for_encrypted_repo_still_works(self):
         token = RepoAPITokens.objects.create_token(
             'legacy-app', self.enc_repo.id, self.user.username, permission='rw')
         self.addCleanup(self.remove_repo, self.enc_repo.id)
         headers = {'HTTP_AUTHORIZATION': 'token ' + token.token}
-        for endpoint in ('via-repo-dir', 'via-upload-link', 'via-fetch-repo'):
-            with self.subTest(endpoint=endpoint):
-                response = self.client.get(reverse(endpoint), {'path': '/'}, **headers)
-
-                self.assertEqual(403, response.status_code)
-                self.assertEqual({'detail': 'Encrypted library does not support API tokens.'}, response.json())
+        response = self.client.get(reverse('via-fetch-repo'), **headers)
+        self.assertEqual(200, response.status_code)
+        self.assertEqual(self.enc_repo.id, response.json()['repo_id'])
+        self.assertTrue(response.json()['encrypted'])
 
     @patch('seahub.api2.endpoints.internal_api.is_valid_internal_jwt', return_value=True)
-    def test_internal_file_access_rejects_legacy_token_for_encrypted_repo(self, _):
+    def test_internal_file_access_accepts_legacy_token_for_encrypted_repo(self, _):
         token = RepoAPITokens.objects.create_token(
             'legacy-app', self.enc_repo.id, self.user.username, permission='rw')
         self.addCleanup(self.remove_repo, self.enc_repo.id)
@@ -159,11 +157,8 @@ class ViaRepoDirTest(BaseTestCase):
 
         response = self.client.post(url, {'path': '/test.txt', 'op': 'download', 'token': token.token})
 
-        self.assertEqual(403, response.status_code)
-        self.assertEqual(
-            {'error_msg': 'Encrypted library does not support API tokens.'},
-            response.json(),
-        )
+        self.assertEqual(200, response.status_code)
+        self.assertEqual({'user': token.app_name}, response.json())
 
     def test_mkdir_repo_from_valid_r_token(self):
         data = {

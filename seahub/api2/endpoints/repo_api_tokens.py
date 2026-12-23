@@ -51,9 +51,6 @@ class RepoAPITokensView(APIView):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
-        if repo.encrypted:
-            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support API tokens.')
-
         rats = RepoAPITokens.objects.filter(repo_id=repo_id).order_by('-generated_at')
         rat_infos = [_get_repo_token_info(rat) for rat in rats]
         return Response({'repo_api_tokens': rat_infos})
@@ -83,7 +80,7 @@ class RepoAPITokensView(APIView):
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         if repo.encrypted:
-            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support API tokens.')
+            return api_error(status.HTTP_403_FORBIDDEN, 'Cannot create API tokens for encrypted libraries.')
 
         rat = RepoAPITokens.objects.filter(app_name=app_name, repo_id=repo_id).first()
         if rat:
@@ -120,9 +117,6 @@ class RepoAPITokenView(APIView):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
-        if repo.encrypted:
-            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support API tokens.')
-
         try:
             rat = RepoAPITokens.objects.filter(repo_id=repo_id, app_name=app_name).first()
             if not rat:
@@ -153,9 +147,6 @@ class RepoAPITokenView(APIView):
         if not permission_check_admin_owner(request, username, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
-
-        if repo.encrypted:
-            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support API tokens.')
 
         rat = RepoAPITokens.objects.filter(app_name=app_name, repo_id=repo_id).first()
         if not rat:

@@ -355,9 +355,7 @@ class SharedRepoListItem extends React.Component {
   getAdvancedOperations = () => {
     const { repo } = this.props;
     const operations = [];
-    if (!repo.encrypted) {
-      operations.push('API Token');
-    }
+    operations.push('API Token');
 
     // Archive/Unarchive operation - show for both personal and department repos when storage classes is enabled
     if (enableStorageClasses && isPro) {
@@ -421,14 +419,10 @@ class SharedRepoListItem extends React.Component {
             if (repo.encrypted && enableResetEncryptedRepoPassword && isEmailConfigured) {
               operations.push('Reset Password');
             }
-            if (Utils.isDesktop() && this.getAdvancedOperations().length > 0) {
+            if (Utils.isDesktop()) {
               operations.push('Divider', 'Advanced');
             }
-            operations = operations.filter((op, i, arr) => !(op === 'Divider' && arr[i + 1] === 'Divider'));
-            if (operations[operations.length - 1] === 'Divider') {
-              operations.pop();
-            }
-            return operations;
+            return operations.filter((op, i, arr) => !(op === 'Divider' && arr[i + 1] === 'Divider'));
           } else {
             operations.push('Unshare');
           }

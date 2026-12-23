@@ -155,20 +155,23 @@ class EncryptedRepoAPITokenTest(BaseTestCase):
                 self.assertEqual(403, response.status_code)
                 self.assertEqual({'error_msg': 'Permission denied.'}, response.json())
 
-    def test_encrypted_repo_rejects_token_operations(self):
-        responses = (
-            self.client.get(self.url),
-            self.client.post(self.url, {'app_name': 'new-app'}),
-            self.client.put(self.token_url, {'permission': 'rw'}, 'application/json'),
-            self.client.delete(self.token_url),
-        )
-        for response in responses:
-            with self.subTest(method=response.request['REQUEST_METHOD']):
-                self.assertEqual(403, response.status_code)
-                self.assertEqual(
-                    {'error_msg': 'Encrypted library does not support API tokens.'},
-                    response.json(),
-                )
-        self.token.refresh_from_db()
-        self.assertEqual('r', self.token.permission)
+    def test_encrypted_repo_rejects_token_creation(self):
+        response = self.client.post(self.url, {'app_name': 'new-app'})
+
+        self.assertEqual(403, response.status_code)
+        self.assertEqual({'error_msg': 'Cannot create API tokens for encrypted libraries.'}, response.json())
         self.assertFalse(RepoAPITokens.objects.filter(repo_id=self.repo_id, app_name='new-app').exists())
+
+    def test_owner_can_manage_existing_token(self):
+        response = self.client.get(self.url)
+        self.assertEqual(200, response.status_code)
+        self.assertEqual([self.token.token], [item['api_token'] for item in response.json()['repo_api_tokens']])
+
+        response = self.client.put(self.token_url, {'permission': 'rw'}, 'application/json')
+        self.assertEqual(200, response.status_code)
+        self.token.refresh_from_db()
+        self.assertEqual('rw', self.token.permission)
+
+        response = self.client.delete(self.token_url)
+        self.assertEqual(200, response.status_code)
+        self.assertFalse(RepoAPITokens.objects.filter(pk=self.token.pk).exists())
