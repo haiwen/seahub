@@ -163,7 +163,7 @@ class RepoAPITokenDialog extends React.Component {
   };
 
   addAPIToken = () => {
-    if (this.props.repo.encrypted || !this.state.appName) {
+    if (!this.state.appName) {
       return;
     }
 
@@ -259,32 +259,30 @@ class RepoAPITokenDialog extends React.Component {
             <table className="w-xs-250">
               {thead}
               <tbody>
-                {!this.props.repo.encrypted && (
-                  <tr>
-                    <td>
-                      <Input
-                        type="text"
-                        id="appName"
-                        className="api-token-app-name-input"
-                        value={this.state.appName}
-                        onChange={this.onInputChange}
-                        onKeyDown={this.onKeyDown}
-                      />
-                    </td>
-                    <td>
-                      <RepoAPITokenPermissionEditor
-                        isTextMode={false}
-                        isEditIconShow={false}
-                        currentPermission={this.state.permission}
-                        onPermissionChanged={this.setPermission}
-                      />
-                    </td>
-                    <td><span className="text-secondary">--</span></td>
-                    <td>
-                      <Button color="primary" onClick={this.addAPIToken} disabled={!this.state.isSubmitBtnActive}>{gettext('Submit')}</Button>
-                    </td>
-                  </tr>
-                )}
+                <tr>
+                  <td>
+                    <Input
+                      type="text"
+                      id="appName"
+                      className="api-token-app-name-input"
+                      value={this.state.appName}
+                      onChange={this.onInputChange}
+                      onKeyDown={this.onKeyDown}
+                    />
+                  </td>
+                  <td>
+                    <RepoAPITokenPermissionEditor
+                      isTextMode={false}
+                      isEditIconShow={false}
+                      currentPermission={this.state.permission}
+                      onPermissionChanged={this.setPermission}
+                    />
+                  </td>
+                  <td><span className="text-secondary">--</span></td>
+                  <td>
+                    <Button color="primary" onClick={this.addAPIToken} disabled={!this.state.isSubmitBtnActive}>{gettext('Submit')}</Button>
+                  </td>
+                </tr>
               </tbody>
             </table>
             <div style={{ minHeight: '10rem', maxHeight: '18rem' }}>

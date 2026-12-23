@@ -463,6 +463,10 @@ class ViaRepoUploadLinkView(APIView):
             return api_error(status.HTTP_403_FORBIDDEN,
                              'You do not have permission to access this folder.')
 
+        if repo.encrypted and isinstance(request.repo_api_token_obj, RepoAPITokens):
+            return api_error(status.HTTP_403_FORBIDDEN,
+                             'Cannot get an upload link for an encrypted library using a repo API token.')
+
         if check_quota(repo_id) < 0:
             return api_error(HTTP_443_ABOVE_QUOTA, "Out of quota.")
 

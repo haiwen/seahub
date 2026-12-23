@@ -155,12 +155,12 @@ class EncryptedRepoAPITokenTest(BaseTestCase):
                 self.assertEqual(403, response.status_code)
                 self.assertEqual({'error_msg': 'Permission denied.'}, response.json())
 
-    def test_encrypted_repo_rejects_token_creation(self):
+    def test_owner_can_create_token_for_encrypted_repo(self):
         response = self.client.post(self.url, {'app_name': 'new-app'})
 
-        self.assertEqual(403, response.status_code)
-        self.assertEqual({'error_msg': 'Cannot create API tokens for encrypted libraries.'}, response.json())
-        self.assertFalse(RepoAPITokens.objects.filter(repo_id=self.repo_id, app_name='new-app').exists())
+        self.assertEqual(200, response.status_code)
+        token = RepoAPITokens.objects.get(repo_id=self.repo_id, app_name='new-app')
+        self.assertEqual(token.token, response.json()['api_token'])
 
     def test_owner_can_manage_existing_token(self):
         response = self.client.get(self.url)
