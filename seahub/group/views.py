@@ -25,7 +25,7 @@ from seahub.group.models import GroupInviteLinkModel
 from seahub.settings import SITE_ROOT, SERVICE_URL, MULTI_TENANCY
 from seahub.utils import send_html_email, is_org_context, \
     get_site_name, render_error
-from seahub.share.models import ExtraGroupsSharePermission
+from seahub.share.models import ExtraGroupsSharePermission, RepoShareCreator
 from seahub.signals import group_member_audit
 
 
@@ -65,6 +65,7 @@ def remove_group_common(group_id, username, org_id=None):
         seaserv.ccnet_threaded_rpc.remove_org_group(org_id, group_id)
     # remove record of share to group when group deleted
     ExtraGroupsSharePermission.objects.filter(group_id=group_id).delete()
+    RepoShareCreator.objects.filter(share_type='group', share_to=str(group_id)).delete()
 
 def group_check(func):
     """

@@ -17,9 +17,9 @@ from seahub.constants import PERMISSION_ADMIN
 from seahub.utils import normalize_dir_path, is_org_context
 from seahub.utils.db_api import SeafileDB
 from seahub.group.utils import group_id_to_name
-from seahub.share.utils import is_repo_admin
+from seahub.share.utils import is_repo_admin, build_creator_info
 from seahub.share.models import CustomSharePermissions, \
-        ExtraSharePermission, ExtraGroupsSharePermission
+        ExtraSharePermission, ExtraGroupsSharePermission, RepoShareCreator
 from seahub.base.templatetags.seahub_tags import email2nickname
 
 
@@ -113,6 +113,9 @@ class RepoFolderShareInfo(APIView):
             custom_id = f'custom-{custom_perm.id}'
             custom_perm_dict[custom_id] = custom_perm.name
 
+        shared_repo_ids = {item['shared_repo_id'] for item in share_info_list}
+        creators = RepoShareCreator.objects.get_creator_map(shared_repo_ids)
+        nickname_cache, contact_email_cache = {}, {}
         for share_info in share_info_list:
 
             share_info['path'] = normalize_dir_path(share_info['path'])
@@ -120,6 +123,9 @@ class RepoFolderShareInfo(APIView):
 
             share_type = share_info['share_type']
             share_to = share_info['share_to']
+            shared_repo_id = share_info.pop('shared_repo_id')
+            creator = creators.get((shared_repo_id, share_type, str(share_to).lower()))
+            share_info.update(build_creator_info(creator, nickname_cache, contact_email_cache))
 
             extra_perm = ''
             if share_type == 'user':

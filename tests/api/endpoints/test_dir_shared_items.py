@@ -1,6 +1,9 @@
 import os
 import json
+from urllib.parse import urlencode
+
 import pytest
+from django.urls import reverse
 from mock import patch
 
 import seaserv
@@ -9,6 +12,10 @@ from seaserv import ccnet_api, seafile_api
 from tests.common.utils import randstring
 
 from seahub.constants import PERMISSION_PREVIEW, PERMISSION_PREVIEW_EDIT
+from seahub.base.templatetags.seahub_tags import email2nickname, email2contact_email
+from seahub.profile.models import Profile
+from seahub.share.models import ExtraSharePermission, RepoShareCreator
+from seahub.share.utils import share_dir_to_group, share_dir_to_user
 from seahub.test_utils import BaseTestCase, TRAVIS
 
 
@@ -94,6 +101,58 @@ class DirSharedItemsTest(BaseTestCase):
         self.assertEqual(200, resp.status_code)
         json_resp = json.loads(resp.content)
         assert len(json_resp) == 2
+        for item in json_resp:
+            for field in ('creator_email', 'creator_name', 'creator_contact_email'):
+                self.assertEqual(item[field], '')
+
+    def test_library_admin_creates_and_deletes_user_and_group_folder_shares(self):
+        admin = self.create_user()
+        self.addCleanup(self.remove_user, admin.username)
+        ccnet_api.group_add_member(self.group_id, self.user_name, admin.username)
+        seafile_api.share_repo(self.repo_id, self.user_name, admin.username, 'rw')
+        ExtraSharePermission.objects.create_share_permission(self.repo_id, admin.username, 'admin')
+        self.login_as(admin)
+
+        url = reverse('api2-dir-shared-items', args=[self.repo_id])
+        info_url = reverse('api-v2.1-repo-folder-share-info')
+        creator_info = {
+            'creator_email': admin.username,
+            'creator_name': email2nickname(admin.username),
+            'creator_contact_email': email2contact_email(admin.username),
+        }
+        for share_type, field, recipient in (
+                ('user', 'username', self.admin_name), ('group', 'group_id', self.group_id)):
+            with self.subTest(share_type=share_type):
+                resp = self.client.put(
+                    f'{url}?{urlencode({"p": self.folder_path})}',
+                    urlencode({'share_type': share_type, field: recipient}),
+                    'application/x-www-form-urlencoded',
+                )
+                self.assertEqual(resp.status_code, 200)
+                result = resp.json()
+                self.assertEqual(result['failed'], [])
+                self.assertEqual(len(result['success']), 1)
+                created_share = result['success'][0]
+                creator_row = RepoShareCreator.objects.get(
+                    origin_repo_id=self.repo_id, share_type=share_type, share_to=str(recipient))
+                self.assertEqual(creator_row.shared_repo_id, result['virtual_repo_id'])
+
+                resp = self.client.get(url, {'p': self.folder_path, 'share_type': share_type})
+                self.assertEqual(resp.status_code, 200)
+                self.assertEqual(len(resp.json()), 1)
+                listed_share = resp.json()[0]
+
+                resp = self.client.get(info_url, {'repo_id': self.repo_id, 'share_to': share_type})
+                self.assertEqual(resp.status_code, 200)
+                folder_share, = [item for item in resp.json()['share_info_list']
+                                 if item['path'] == f'{self.folder_path}/']
+                for share in (created_share, listed_share, folder_share):
+                    self.assertEqual({field: share[field] for field in creator_info}, creator_info)
+
+                params = urlencode({'p': self.folder_path, 'share_type': share_type, field: recipient})
+                resp = self.client.delete(f'{url}?{params}')
+                self.assertEqual(resp.status_code, 200)
+                self.assertFalse(RepoShareCreator.objects.filter(pk=creator_row.pk).exists())
 
     def test_list_with_invalid_user_permission(self):
 
@@ -105,6 +164,34 @@ class DirSharedItemsTest(BaseTestCase):
             self.repo_id, self.folder))
 
         self.assertEqual(403, resp.status_code)
+
+    def test_share_creator_info_is_visible_only_to_repo_admins(self):
+        member = self.create_user()
+        self.addCleanup(self.remove_user, member.username)
+        profile = Profile.objects.add_or_update(
+            self.user_name, nickname='Share Owner', contact_email='share-owner@example.com')
+        seafile_api.share_repo(self.repo_id, self.user_name, member.username, 'r')
+        share_dir_to_user(self.repo, '/', self.user_name, self.user_name, self.admin_name, 'admin')
+        share_dir_to_user(self.repo, self.folder_path, self.user_name, self.user_name, self.admin_name, 'r')
+        share_dir_to_group(self.repo, self.folder_path, self.user_name, self.user_name, self.group_id, 'r')
+        creator_info = {
+            'creator_email': self.user_name,
+            'creator_name': profile.nickname,
+            'creator_contact_email': profile.contact_email,
+        }
+        empty_info = dict.fromkeys(creator_info, '')
+
+        url = reverse('api2-dir-shared-items', args=[self.repo_id])
+        for user, expected in ((member, empty_info), (self.user, creator_info), (self.admin, creator_info)):
+            with self.subTest(user=user.username):
+                self.logout()
+                self.login_as(user)
+                resp = self.client.get(url, {'p': self.folder_path})
+                self.assertEqual(resp.status_code, 200)
+                items = resp.json()
+                self.assertCountEqual([item['share_type'] for item in items], ['user', 'group'])
+                for item in items:
+                    self.assertEqual({field: item[field] for field in expected}, expected)
 
     def test_list_without_share_type_arg(self):
 
@@ -204,6 +291,33 @@ class DirSharedItemsTest(BaseTestCase):
         self.assertEqual(200, resp.status_code)
         json_resp = json.loads(resp.content)
         assert 'has been shared with' in json_resp['failed'][0]['error_msg']
+
+    def test_case_variant_duplicate_folder_share_preserves_creator(self):
+        library_admin = self.create_user()
+        self.addCleanup(self.remove_user, library_admin.username)
+        share_dir_to_user(self.repo, '/', self.user_name, self.user_name, library_admin.username, 'admin')
+
+        url = reverse('api2-dir-shared-items', args=[self.repo_id])
+        url = f'{url}?{urlencode({"p": self.folder_path})}'
+        self.login_as(self.user)
+        resp = self.client.put(url, urlencode({'share_type': 'user', 'username': self.admin_name}),
+                               'application/x-www-form-urlencoded')
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(len(resp.json()['success']), 1)
+        creator = RepoShareCreator.objects.get(shared_repo_id=resp.json()['virtual_repo_id'],
+                                               share_type='user', share_to=self.admin_name)
+        self.assertEqual(creator.creator, self.user_name)
+
+        self.logout()
+        self.login_as(library_admin)
+        resp = self.client.put(url, urlencode({'share_type': 'user', 'username': self.admin_name.upper()}),
+                               'application/x-www-form-urlencoded')
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()['success'], [])
+        failure, = resp.json()['failed']
+        self.assertIn('has been shared with', failure['error_msg'])
+        creator.refresh_from_db()
+        self.assertEqual(creator.creator, self.user_name)
 
     @pytest.mark.skipif(TRAVIS, reason="") # pylint: disable=E1101
     def test_can_share_folder_to_org_users(self):

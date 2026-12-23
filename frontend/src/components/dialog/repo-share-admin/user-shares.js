@@ -91,6 +91,9 @@ class Item extends Component {
           )}
         </td>
         <td className="name">{item.share_to_name}</td>
+        <td className="text-truncate" title={item.creator_contact_email || item.creator_email || ''}>
+          {item.creator_name || '--'}
+        </td>
         <td>
           <SharePermissionEditor
             repoID={item.repo_id}
@@ -181,16 +184,17 @@ class RepoShareAdminUserShares extends Component {
                   <thead>
                     <tr>
                       <th width="30%">{gettext('Name')}</th>
-                      <th width="30%">{gettext('User')}</th>
-                      <th width="30%">{gettext('Permission')}</th>
-                      <th width="10%"></th>
+                      <th width="22%">{gettext('User')}</th>
+                      <th width="20%">{gettext('Creator')}</th>
+                      <th width="20%">{gettext('Permission')}</th>
+                      <th width="8%"></th>
                     </tr>
                   </thead>
                   <tbody>
-                    {items.map((item, index) => {
+                    {items.map(item => {
                       return (
                         <Item
-                          key={index}
+                          key={`${item.path}-${item.share_to}`}
                           item={item}
                           deleteItem={this.deleteItem}
                           isRepoOwner={isRepoOwner}

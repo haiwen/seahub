@@ -40,8 +40,8 @@ from seahub.share.signals import share_repo_to_user_successful, share_repo_to_gr
 from seahub.share.utils import share_dir_to_user, share_dir_to_group, update_user_dir_permission, \
         check_user_share_out_permission, update_group_dir_permission, \
         check_group_share_out_permission, check_user_share_in_permission, \
-        normalize_custom_permission_name
-from seahub.share.models import FileShare, UploadLinkShare
+        normalize_custom_permission_name, get_shared_repo_id, delete_share_creator, build_creator_info
+from seahub.share.models import FileShare, UploadLinkShare, RepoShareCreator
 
 from seahub.constants import PERMISSION_READ, PERMISSION_READ_WRITE, \
         PERMISSION_PREVIEW, PERMISSION_PREVIEW_EDIT
@@ -850,14 +850,21 @@ class GroupOwnedLibraryUserShare(APIView):
         share_items = SeafileAPI.get_shared_users_by_repo_path(
             repo_id, repo_owner, path=path, org_id=org_id)
 
+        if not share_items:
+            return []
+        shared_repo_id = get_shared_repo_id(repo_id, path, repo_owner)
+        creators = RepoShareCreator.objects.get_creator_map([shared_repo_id], share_type='user')
+        nickname_cache, contact_email_cache = {}, {}
         ret = []
         for item in share_items:
             email = item.user
+            creator = creators.get((shared_repo_id, 'user', email.lower()))
             ret.append({
                 "user_email": email,
                 "user_name": email2nickname(email),
                 "user_contact_email": email2contact_email(email),
-                "permission": item.perm
+                "permission": item.perm,
+                **build_creator_info(creator, nickname_cache, contact_email_cache),
             })
         return ret
 
@@ -866,7 +873,7 @@ class GroupOwnedLibraryUserShare(APIView):
 
         has_shared = False
         for item in items:
-            if username == item['user_email']:
+            if username.lower() == item['user_email'].lower():
                 has_shared = True
                 break
 
@@ -954,6 +961,7 @@ class GroupOwnedLibraryUserShare(APIView):
         result['success'] = []
 
         share_to_users = request.data.getlist('username')
+        nickname_cache, contact_email_cache = {}, {}
         for to_user in share_to_users:
             to_user = to_user.strip()
             if not is_valid_username(to_user):
@@ -964,7 +972,7 @@ class GroupOwnedLibraryUserShare(APIView):
                 continue
 
             try:
-                User.objects.get(email=to_user)
+                user = User.objects.get(email=to_user)
             except User.DoesNotExist:
                 result['failed'].append({
                     'email': to_user,
@@ -972,6 +980,7 @@ class GroupOwnedLibraryUserShare(APIView):
                     })
                 continue
 
+            to_user = user.username
             if self.has_shared_to_user(request, repo_id, path, to_user):
                 result['failed'].append({
                     'email': to_user,
@@ -999,7 +1008,7 @@ class GroupOwnedLibraryUserShare(APIView):
                     })
                     continue
 
-            share_dir_to_user(repo, path, repo_owner, username, to_user, permission, org_id)
+            creator_recorded = share_dir_to_user(repo, path, repo_owner, username, to_user, permission, org_id)
 
             avatar_url, _, _ = api_avatar_url(to_user)
             
@@ -1009,6 +1018,7 @@ class GroupOwnedLibraryUserShare(APIView):
                 "user_contact_email": email2contact_email(to_user),
                 "permission": permission,
                 "avatar_url": avatar_url,
+                **build_creator_info(username if creator_recorded else '', nickname_cache, contact_email_cache),
             })
 
             # send a signal when sharing repo successful
@@ -1108,8 +1118,11 @@ class GroupOwnedLibraryUserShare(APIView):
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
         path = request.data.get('path', '/')
+        shared_repo_id = get_shared_repo_id(repo_id, path, repo_owner)
         SeafileAPI.delete_shared_user_by_repo_path(
             repo_id, repo_owner, to_user, path, org_id=org_id)
+        if shared_repo_id:
+            delete_share_creator(repo_id, path, 'user', to_user, shared_repo_id=shared_repo_id)
 
         permission = check_user_share_out_permission(repo_id, path, to_user, is_org_context(request))
         send_perm_audit_msg('delete-repo-perm', username, to_user,
@@ -1130,6 +1143,11 @@ class GroupOwnedLibraryGroupShare(APIView):
         share_items = SeafileAPI.get_shared_groups_by_repo_path(
             repo_id, repo_owner, path, org_id)
 
+        if not share_items:
+            return []
+        shared_repo_id = get_shared_repo_id(repo_id, path, repo_owner)
+        creators = RepoShareCreator.objects.get_creator_map([shared_repo_id], share_type='group')
+        nickname_cache, contact_email_cache = {}, {}
         ret = []
         for item in share_items:
 
@@ -1139,12 +1157,16 @@ class GroupOwnedLibraryGroupShare(APIView):
             if not group:
                 SeafileAPI.delete_shared_group_by_repo_path(
                     repo_id, repo_owner, group_id, path, org_id)
+                if shared_repo_id:
+                    delete_share_creator(repo_id, path, 'group', group_id, shared_repo_id=shared_repo_id)
                 continue
 
+            creator = creators.get((shared_repo_id, 'group', str(group_id)))
             ret.append({
                 "group_id": group_id,
                 "group_name": group.group_name,
                 "permission": item.perm,
+                **build_creator_info(creator, nickname_cache, contact_email_cache),
             })
         return ret
 
@@ -1240,6 +1262,7 @@ class GroupOwnedLibraryGroupShare(APIView):
         result['success'] = []
 
         group_ids = request.data.getlist('group_id')
+        nickname_cache, contact_email_cache = {}, {}
         for gid in group_ids:
             try:
                 gid = int(gid)
@@ -1263,11 +1286,12 @@ class GroupOwnedLibraryGroupShare(APIView):
                     })
                 continue
 
-            share_dir_to_group(repo, path, repo_owner, username, gid, permission, org_id)
+            creator_recorded = share_dir_to_group(repo, path, repo_owner, username, gid, permission, org_id)
             result['success'].append({
                 "group_id": gid,
                 "group_name": group.group_name,
                 "permission": permission,
+                **build_creator_info(username if creator_recorded else '', nickname_cache, contact_email_cache),
             })
 
             share_repo_to_group_successful.send(sender=None,
@@ -1384,8 +1408,11 @@ class GroupOwnedLibraryGroupShare(APIView):
 
         path = request.data.get('path', '/')
 
+        shared_repo_id = get_shared_repo_id(repo_id, path, repo_owner)
         SeafileAPI.delete_shared_group_by_repo_path(
             repo_id, repo_owner, to_group_id, path, org_id)
+        if shared_repo_id:
+            delete_share_creator(repo_id, path, 'group', to_group_id, shared_repo_id=shared_repo_id)
 
         permission = check_group_share_out_permission(
             repo_id, path, group_id, is_org_context(request))
@@ -1428,6 +1455,7 @@ class GroupOwnedLibraryUserShareInLibrary(APIView):
             error_msg = 'Internal Server Error'
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
+        delete_share_creator(repo_id, '/', 'user', username, shared_repo_id=repo_id)
         permission = check_user_share_in_permission(repo_id, username, is_org)
         send_perm_audit_msg('delete-repo-perm', repo_owner, username,
                             repo_id, '/', permission)

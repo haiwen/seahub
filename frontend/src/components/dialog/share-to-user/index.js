@@ -167,6 +167,9 @@ class UserItem extends React.Component {
             onPermissionChanged={this.onChangeUserPermission}
           />
         </td>
+        <td className="text-truncate" title={item.creator_contact_email || item.creator_email || ''}>
+          {item.creator_name || '--'}
+        </td>
         <td>
           <OpIcon
             symbol="close"
@@ -294,6 +297,9 @@ class ShareToUser extends React.Component {
             'user_info': { 'nickname': item.user_name, 'name': item.user_email, 'avatar_url': item.avatar_url },
             'permission': item.permission,
             'share_type': 'user',
+            'creator_email': item.creator_email || '',
+            'creator_name': item.creator_name || '',
+            'creator_contact_email': item.creator_contact_email || '',
           };
           return sharedItem;
         });
@@ -413,6 +419,9 @@ class ShareToUser extends React.Component {
             'user_info': { 'nickname': item.user_name, 'name': item.user_email },
             'permission': item.permission,
             'share_type': 'user',
+            'creator_email': item.creator_email || '',
+            'creator_name': item.creator_name || '',
+            'creator_contact_email': item.creator_contact_email || '',
           };
           return sharedItem;
         });
@@ -459,9 +468,10 @@ class ShareToUser extends React.Component {
     let thead = (
       <thead>
         <tr>
-          <th width="47%">{gettext('User')}</th>
-          <th width="35%">{gettext('Permission')}</th>
-          <th width="18%"></th>
+          <th width="36%">{gettext('User')}</th>
+          <th width="27%">{gettext('Permission')}</th>
+          <th width="22%">{gettext('Creator')}</th>
+          <th width="15%"></th>
         </tr>
       </thead>
     );
@@ -508,6 +518,7 @@ class ShareToUser extends React.Component {
                     onAddCustomPermissionToggle={this.props.onAddCustomPermissionToggle}
                   />
                 </td>
+                {!isMobile && <td></td>}
                 <td>
                   <Button color="primary" onClick={this.shareToUser}>{gettext('Submit')}</Button>
                 </td>
@@ -522,7 +533,7 @@ class ShareToUser extends React.Component {
                 }
                 return (
                   <tr key={index}>
-                    <td colSpan={3}><p className="error">{errMessage}</p></td>
+                    <td colSpan={isMobile ? 3 : 4}><p className="error">{errMessage}</p></td>
                   </tr>
                 );
               })

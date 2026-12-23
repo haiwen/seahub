@@ -16,6 +16,7 @@ from seahub.api2.throttling import UserRateThrottle
 from seahub.api2.utils import api_error
 from seahub.api2.endpoints.group_owned_libraries import get_group_id_by_repo_owner
 from seahub.base.templatetags.seahub_tags import email2nickname
+from seahub.share.utils import delete_share_creator
 
 logger = logging.getLogger(__name__)
 
@@ -121,6 +122,7 @@ class AdminGroupLibrary(APIView):
             else:
                 repo_owner = seafile_api.get_repo_owner(repo_id)
                 seafile_api.unset_group_repo(repo_id, group_id, repo_owner)
+            delete_share_creator(repo_id, '/', 'group', group_id, shared_repo_id=repo_id)
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'

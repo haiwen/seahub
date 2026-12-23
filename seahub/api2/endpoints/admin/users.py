@@ -67,7 +67,9 @@ from seahub.auth.utils import get_virtual_id_by_email
 from seahub.auth.models import SocialAuthUser
 
 from seahub.options.models import UserOptions
-from seahub.share.models import FileShare, UploadLinkShare, ExtraSharePermission, CustomSharePermissions
+from seahub.share.models import FileShare, UploadLinkShare, ExtraSharePermission, \
+        CustomSharePermissions, RepoShareCreator
+from seahub.share.utils import delete_share_creator
 from seahub.utils.ldap import ENABLE_LDAP, LDAP_FILTER, ENABLE_SASL, SASL_MECHANISM, \
     LDAP_PROVIDER, LDAP_SERVER_URL, LDAP_BASE_DN, LDAP_ADMIN_DN, LDAP_ADMIN_PASSWORD, LDAP_LOGIN_ATTR, LDAP_USER_OBJECT_CLASS, \
     ENABLE_MULTI_LDAP, MULTI_LDAP_1_SERVER_URL, MULTI_LDAP_1_BASE_DN, MULTI_LDAP_1_ADMIN_DN, \
@@ -1269,25 +1271,30 @@ class AdminUser(APIView):
 
         is_active = request.data.get("is_active", None)
         if is_active:
-            keep_sharing = request.data.get("keep_sharing", None)
-            username = request.user.username
-            
-            if keep_sharing and keep_sharing == 'false':
-                seafile_db = SeafileDB()
-                orgs = ccnet_api.get_orgs_by_user(email)
-                if orgs:
-                    org_id = orgs[0].org_id
-                    seafile_db.delete_received_share_by_user(email, org_id)
-                    seafile_db.delete_share_by_user(email, org_id)
-                else:
-                    seafile_db.delete_received_share_by_user(email)
-                    seafile_db.delete_share_by_user(email)
-                ExtraSharePermission.objects.filter(share_to=username).delete()
             try:
                 is_active = to_python_boolean(is_active)
             except ValueError:
                 error_msg = 'is_active invalid.'
                 return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+            keep_sharing = request.data.get("keep_sharing", None)
+            if not is_active and keep_sharing == 'false':
+                seafile_db = SeafileDB()
+                orgs = ccnet_api.get_orgs_by_user(email)
+                target_org_id = orgs[0].org_id if orgs else -1
+                if orgs:
+                    owned_repos = seafile_api.get_org_owned_repo_list(target_org_id, email)
+                    seafile_db.delete_received_share_by_user(email, target_org_id)
+                    seafile_db.delete_share_by_user(email, target_org_id)
+                else:
+                    owned_repos = seafile_api.get_owned_repo_list(email)
+                    seafile_db.delete_received_share_by_user(email)
+                    seafile_db.delete_share_by_user(email)
+                ExtraSharePermission.objects.filter(share_to=email).delete()
+                RepoShareCreator.objects.filter(share_type='user', share_to=email.lower(), org_id=target_org_id).delete()
+                if owned_repos:
+                    RepoShareCreator.objects.filter(
+                        origin_repo_id__in=[repo.id for repo in owned_repos], org_id=target_org_id).delete()
 
             if is_pro_version() and is_active and user_number_over_limit(new_users=1):
                 error_msg = _("The number of users exceeds the limit.")
@@ -2263,15 +2270,17 @@ class AdminUserSharedFolders(APIView):
                 if not group:
                     if is_org_user(username):
                         seafile_api.org_unshare_subdir_for_group(org_id,
-                                                                 repo.repo_id,
+                                                                 repo.origin_repo_id,
                                                                  repo.origin_path,
                                                                  username,
                                                                  repo.group_id)
                     else:
-                        seafile_api.unshare_subdir_for_group(repo.repo_id,
+                        seafile_api.unshare_subdir_for_group(repo.origin_repo_id,
                                                              repo.origin_path,
                                                              username,
                                                              repo.group_id)
+                    delete_share_creator(repo.origin_repo_id, repo.origin_path, 'group', repo.group_id,
+                                         shared_repo_id=repo.repo_id)
                     continue
         
                 result['group_id'] = repo.group_id

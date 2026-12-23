@@ -93,6 +93,9 @@ class Item extends Component {
           )}
         </td>
         <td className="name">{item.share_to_name}</td>
+        <td className="text-truncate" title={item.creator_contact_email || item.creator_email || ''}>
+          {item.creator_name || '--'}
+        </td>
         <td>
           <SharePermissionEditor
             repoID={item.repo_id}
@@ -151,7 +154,9 @@ class RepoShareAdminGroupShares extends Component {
   deleteItem = (item) => {
     const eventBus = EventBus.getInstance();
     seafileAPI.deleteShareToGroupItem(item.repo_id, item.path, 'group', item.share_to).then(res => {
-      eventBus.dispatch(EVENT_BUS_TYPE.UNSHARE_REPO_TO_GROUP, { repo_id: item.repo_id, group_id: item.share_to });
+      if (item.path === '/') {
+        eventBus.dispatch(EVENT_BUS_TYPE.UNSHARE_REPO_TO_GROUP, { repo_id: item.repo_id, group_id: item.share_to });
+      }
       let items = this.state.items.filter(shareItem => {
         return shareItem.path + shareItem.share_to !== item.path + item.share_to;
       });
@@ -185,16 +190,17 @@ class RepoShareAdminGroupShares extends Component {
                   <thead>
                     <tr>
                       <th width="30%">{gettext('Name')}</th>
-                      <th width="30%">{gettext('Group')}</th>
-                      <th width="30%">{gettext('Permission')}</th>
-                      <th width="10%"></th>
+                      <th width="22%">{gettext('Group')}</th>
+                      <th width="20%">{gettext('Creator')}</th>
+                      <th width="20%">{gettext('Permission')}</th>
+                      <th width="8%"></th>
                     </tr>
                   </thead>
                   <tbody>
-                    {items.map((item, index) => {
+                    {items.map(item => {
                       return (
                         <Item
-                          key={index}
+                          key={`${item.path}-${item.share_to}`}
                           item={item}
                           deleteItem={this.deleteItem}
                           isRepoOwner={isRepoOwner}

@@ -26,7 +26,7 @@ from seahub.api2.utils import api_error
 from seahub.api2.throttling import UserRateThrottle
 from seahub.api2.authentication import TokenAuthentication
 from seahub.api2.permissions import IsProVersion
-from seahub.share.models import ExtraGroupsSharePermission
+from seahub.share.models import ExtraGroupsSharePermission, RepoShareCreator
 from seahub.utils.ccnet_db import CcnetDB
 
 
@@ -363,6 +363,7 @@ class AdminGroup(APIView):
                 ccnet_api.remove_group(group_id)
             seafile_api.remove_group_repos(group_id)
             ExtraGroupsSharePermission.objects.filter(group_id=group_id).delete()
+            RepoShareCreator.objects.filter(share_type='group', share_to=str(group_id)).delete()
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'

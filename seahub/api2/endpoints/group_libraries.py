@@ -31,7 +31,7 @@ from seahub.utils.repo import get_repo_owner, get_available_repo_perms, \
 from seahub.share.models import ExtraGroupsSharePermission
 from seahub.share.signals import share_repo_to_group_successful
 from seahub.share.utils import is_repo_admin, check_group_share_in_permission, \
-        share_dir_to_group
+        share_dir_to_group, delete_share_creator
 from seahub.constants import PERMISSION_READ
 from seahub.base.models import UserStarredFiles, UserMonitoredRepos
 from seahub.base.templatetags.seahub_tags import email2nickname, \
@@ -324,6 +324,7 @@ class GroupLibrary(APIView):
 
         origin_repo_id = group_repo.origin_repo_id or repo_id
         origin_path = group_repo.origin_path or '/'
+        delete_share_creator(origin_repo_id, origin_path, 'group', group_id, shared_repo_id=repo_id)
         send_perm_audit_msg('delete-repo-perm', username, group_id,
                             origin_repo_id, origin_path, permission)
 

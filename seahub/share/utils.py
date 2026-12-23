@@ -3,13 +3,17 @@ import json
 from constance import config
 from dateutil.parser import isoparse
 from dateutil.relativedelta import relativedelta
+from django.db import DatabaseError
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from seahub.base.templatetags.seahub_tags import email2nickname, email2contact_email
 from seahub.group.utils import is_group_admin
 from seahub.constants import PERMISSION_ADMIN, PERMISSION_READ_WRITE, CUSTOM_PERMISSION_PREFIX, PERMISSION_INVISIBLE
-from seahub.share.models import ExtraSharePermission, ExtraGroupsSharePermission, CustomSharePermissions
-from seahub.utils import get_password_strength_level, is_valid_org_id, is_valid_password, normalize_cache_key
+from seahub.share.models import ExtraSharePermission, ExtraGroupsSharePermission, \
+    CustomSharePermissions, RepoShareCreator
+from seahub.utils import get_password_strength_level, is_valid_org_id, is_valid_password, normalize_cache_key, \
+    normalize_dir_path, normalize_file_path
 from seahub.utils.db_api import SeafileDB
 
 import seaserv
@@ -72,15 +76,18 @@ def is_repo_admin(username, repo_id):
 
     # repo is shared with user with admin permission
     try:
+        is_org = seafile_api.get_org_id_by_repo_id(repo_id) > 0
         user_share_permission = ExtraSharePermission.objects. \
             get_user_permission(repo_id, username)
-        if user_share_permission == PERMISSION_ADMIN:
+        if user_share_permission == PERMISSION_ADMIN and \
+                seafile_api.get_shared_repo_by_path(repo_id, None, username, is_org):
             return True
 
         # get all groups that repo is shared with with admin permission
         group_ids = ExtraGroupsSharePermission.objects.get_admin_groups_by_repo(repo_id)
         for group_id in group_ids:
-            if is_group_admin(group_id, username):
+            if is_group_admin(group_id, username) and \
+                    seafile_api.get_group_shared_repo_by_path(repo_id, None, group_id, is_org):
                 return True
     except Exception as e:
         logger.error(e)
@@ -104,6 +111,56 @@ def is_repo_admin(username, repo_id):
 
     return False
 
+
+def get_shared_repo_id(repo_id, path, owner=None):
+    if normalize_dir_path(path) == '/':
+        return repo_id
+    if owner:
+        vrepo = seafile_api.get_virtual_repo(repo_id, normalize_file_path(path), owner)
+        if vrepo:
+            return vrepo.id
+    return SeafileDB().get_virtual_repo_id(repo_id, path)
+
+
+def record_share_creator(origin_repo_id, shared_repo_id, share_type, share_to, creator, org_id=None):
+    if not (origin_repo_id and shared_repo_id and share_to and creator and share_type in ('user', 'group')):
+        return False
+    try:
+        RepoShareCreator.objects.set_creator(
+            origin_repo_id, shared_repo_id, share_type, share_to, creator,
+            org_id if is_valid_org_id(org_id) else -1)
+    except DatabaseError:
+        logger.exception('Failed to record share creator for library %s', shared_repo_id)
+        return False
+    return True
+
+
+def delete_share_creator(repo_id, path, share_type, share_to, owner=None, shared_repo_id=None):
+    if shared_repo_id is None:
+        shared_repo_id = get_shared_repo_id(repo_id, path, owner)
+    if shared_repo_id:
+        RepoShareCreator.objects.delete_creator(shared_repo_id, share_type, share_to)
+
+
+def build_creator_info(creator_email, nickname_cache=None, contact_email_cache=None):
+    if not creator_email:
+        return {'creator_email': '', 'creator_name': '', 'creator_contact_email': ''}
+
+    if nickname_cache is None:
+        nickname_cache = {}
+    if contact_email_cache is None:
+        contact_email_cache = {}
+    if creator_email not in nickname_cache:
+        nickname_cache[creator_email] = email2nickname(creator_email)
+    if creator_email not in contact_email_cache:
+        contact_email_cache[creator_email] = email2contact_email(creator_email)
+    return {
+        'creator_email': creator_email,
+        'creator_name': nickname_cache[creator_email],
+        'creator_contact_email': contact_email_cache[creator_email],
+    }
+
+
 def share_dir_to_user(repo, path, owner, share_from, share_to, permission, org_id=None):
     # Share  repo or subdir with user with permission(r, rw, admin).
     extra_share_permission = ''
@@ -111,24 +168,27 @@ def share_dir_to_user(repo, path, owner, share_from, share_to, permission, org_i
         extra_share_permission = permission
         permission = PERMISSION_READ_WRITE
 
+    shared_repo_id = repo.repo_id
     if is_valid_org_id(org_id):
         if path == '/':
             seaserv.seafserv_threaded_rpc.org_add_share(org_id, repo.repo_id, 
                                                         owner, share_to, 
                                                         permission)
         else:
-            seafile_api.org_share_subdir_to_user(org_id, repo.repo_id, 
-                                                               path, owner, 
-                                                               share_to, permission)
+            shared_repo_id = seafile_api.org_share_subdir_to_user(
+                org_id, repo.repo_id, path, owner, share_to, permission)
     else:
         if path == '/':
             seafile_api.share_repo(repo.repo_id, owner, share_to, permission)
         else:
-            seafile_api.share_subdir_to_user(repo.repo_id, path, 
-                                                           owner, share_to, 
-                                                           permission)
+            shared_repo_id = seafile_api.share_subdir_to_user(
+                repo.repo_id, path, owner, share_to, permission)
+    creator_recorded = record_share_creator(
+        repo.repo_id, shared_repo_id, 'user', share_to, share_from or owner, org_id)
     if path == '/' and extra_share_permission == PERMISSION_ADMIN:
         ExtraSharePermission.objects.create_share_permission(repo.repo_id, share_to, extra_share_permission)
+
+    return creator_recorded
 
 def share_dir_to_group(repo, path, owner, share_from, gid, permission, org_id=None):
     # Share  repo or subdir with group with permission(r, rw, admin).
@@ -137,26 +197,29 @@ def share_dir_to_group(repo, path, owner, share_from, gid, permission, org_id=No
         extra_share_permission = permission
         permission = PERMISSION_READ_WRITE
 
+    shared_repo_id = repo.repo_id
     if is_valid_org_id(org_id):
         if path == '/':
             seafile_api.add_org_group_repo(repo.repo_id, org_id, gid, 
                                            owner, permission)
         else:
-            seafile_api.org_share_subdir_to_group(org_id, repo.repo_id,
-                                                                path, owner, 
-                                                                gid, permission)
+            shared_repo_id = seafile_api.org_share_subdir_to_group(
+                org_id, repo.repo_id, path, owner, gid, permission)
     else:
         if path == '/':
             seafile_api.set_group_repo(repo.repo_id, gid, owner, 
                                        permission)
         else:
-            seafile_api.share_subdir_to_group(repo.repo_id, path,
-                                                            owner, gid,
-                                                            permission)
+            shared_repo_id = seafile_api.share_subdir_to_group(
+                repo.repo_id, path, owner, gid, permission)
+    creator_recorded = record_share_creator(
+        repo.repo_id, shared_repo_id, 'group', gid, share_from or owner, org_id)
 
     # add share permission if between is admin and is extra permission.
     if path == '/' and extra_share_permission == PERMISSION_ADMIN:
         ExtraGroupsSharePermission.objects.create_share_permission(repo.repo_id, gid, extra_share_permission)
+
+    return creator_recorded
 
 def update_user_dir_permission(repo_id, path, owner, share_to, permission, org_id=None):
     # Update the user's permission(r, rw, admin) in the repo or subdir.

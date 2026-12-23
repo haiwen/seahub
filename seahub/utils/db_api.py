@@ -90,6 +90,7 @@ class SeafileDB:
                 info = {}
                 info['share_type'] = 'user'
                 info['repo_id'] = item[0]
+                info['shared_repo_id'] = item[0]
                 info['path'] = '/'
                 info['share_from'] = item[1]
                 info['share_to'] = item[2]
@@ -131,6 +132,7 @@ class SeafileDB:
                 info = {}
                 info['share_type'] = 'group'
                 info['repo_id'] = item[0]
+                info['shared_repo_id'] = item[0]
                 info['path'] = '/'
                 info['share_from'] = item[1]
                 info['share_to'] = item[2]
@@ -146,7 +148,7 @@ class SeafileDB:
         if not org_id:
             sql = f"""
             SELECT
-                v.origin_repo, v.path, s.from_email, s.to_email, s.permission
+                v.origin_repo, v.path, s.from_email, s.to_email, s.permission, v.repo_id
             FROM
                 `{self.db_name}`.`SharedRepo` s join `{self.db_name}`.`VirtualRepo` v
             ON
@@ -157,7 +159,7 @@ class SeafileDB:
         else:
             sql = f"""
             SELECT
-                v.origin_repo, v.path, s.from_email, s.to_email, s.permission
+                v.origin_repo, v.path, s.from_email, s.to_email, s.permission, v.repo_id
             FROM
                 `{self.db_name}`.`OrgSharedRepo` s join `{self.db_name}`.`VirtualRepo` v
             ON
@@ -179,6 +181,7 @@ class SeafileDB:
                 info['share_from'] = item[2]
                 info['share_to'] = item[3]
                 info['permission'] = item[4]
+                info['shared_repo_id'] = item[5]
 
                 share_info_list.append(info)
 
@@ -191,7 +194,7 @@ class SeafileDB:
         if not org_id:
             sql = f"""
             SELECT
-                v.origin_repo, v.path, r.user_name, r.group_id, r.permission
+                v.origin_repo, v.path, r.user_name, r.group_id, r.permission, v.repo_id
             FROM
                 `{self.db_name}`.`RepoGroup` r join `{self.db_name}`.`VirtualRepo` v
             ON
@@ -202,7 +205,7 @@ class SeafileDB:
         else:
             sql = f"""
             SELECT
-                v.origin_repo, v.path, r.owner, r.group_id, r.permission
+                v.origin_repo, v.path, r.owner, r.group_id, r.permission, v.repo_id
             FROM
                 `{self.db_name}`.`OrgGroupRepo` r join `{self.db_name}`.`VirtualRepo` v
             ON
@@ -224,6 +227,7 @@ class SeafileDB:
                 info['share_from'] = item[2]
                 info['share_to'] = item[3]
                 info['permission'] = item[4]
+                info['shared_repo_id'] = item[5]
 
                 share_info_list.append(info)
 

@@ -1,15 +1,18 @@
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import monotonic, sleep
 from unittest import TestCase
 from unittest.mock import patch
+from urllib.parse import urlencode
 
 import pytest
 import seaserv
 from django.urls import reverse
 from seaserv import ccnet_api, seafile_api
 
-from seahub.share.models import ExtraSharePermission
+from seahub.base.templatetags.seahub_tags import email2nickname, email2contact_email
+from seahub.share.models import ExtraSharePermission, RepoShareCreator
 from seahub.test_utils import BaseTestCase, TRAVIS
 from seahub.utils.db_api import SeafileDB
 
@@ -87,6 +90,15 @@ class RepoFolderShareInfoTest(BaseTestCase):
             ('user', f'{self.folder}/', self.admin.username, 'rw'),
             ('group', f'{self.folder}/', self.group_id, 'rw'),
         ])
+        resp = self.client.get(self.url, {'repo_id': self.repo_id})
+        for share in resp.json()['share_info_list']:
+            self.assert_creator(share, '')
+            self.assertNotIn('shared_repo_id', share)
+
+    def assert_creator(self, share, creator):
+        self.assertEqual(share['creator_email'], creator)
+        self.assertEqual(share['creator_name'], email2nickname(creator))
+        self.assertEqual(share['creator_contact_email'], email2contact_email(creator))
 
     def test_repo_admin_can_list_user_and_group_shares(self):
         self.share_repo_and_folder()
@@ -124,6 +136,86 @@ class RepoFolderShareInfoTest(BaseTestCase):
             ('user', '/', self.admin.username, 'rw'),
             ('group', '/', self.group_id, 'r'),
         ])
+
+    @pytest.mark.skipif(TRAVIS, reason='Requires department libraries')
+    def test_department_admin_creates_and_deletes_user_and_group_folder_shares(self):
+        creator = self.user.username
+        self.department_id = ccnet_api.create_group('test_department', creator, parent_group_id=-1)
+        seafile_api.set_group_quota(self.department_id, -2)
+        self.department_repo_id = seafile_api.add_group_owned_repo(self.department_id, 'Department library', 'rw')
+        path = self.create_folder(repo_id=self.department_repo_id, parent_dir='/', dirname='shared',
+                                  username=creator)
+        self.login_as(self.user)
+
+        for share_type, field, recipient in (
+                ('user', 'username', self.admin.username), ('group', 'group_id', self.group_id)):
+            with self.subTest(share_type=share_type):
+                url = reverse(f'api-v2.1-group-owned-library-{share_type}-share', args=[self.department_repo_id])
+                params = {'path': path, field: recipient}
+                resp = self.client.post(url, params)
+                self.assertEqual(resp.status_code, 200)
+                result = resp.json()
+                self.assertEqual(result['failed'], [])
+                created_share, = result['success']
+                self.assert_creator(created_share, creator)
+
+                resp = self.client.get(url, {'path': path})
+                self.assertEqual(resp.status_code, 200)
+                listed_share, = resp.json()
+                self.assert_creator(listed_share, creator)
+
+                resp = self.client.get(self.url, {'repo_id': self.department_repo_id, 'share_to': share_type})
+                self.assertEqual(resp.status_code, 200)
+                folder_share, = resp.json()['share_info_list']
+                self.assertEqual(folder_share['path'], f'{path}/')
+                self.assert_creator(folder_share, creator)
+                self.assertNotIn('shared_repo_id', folder_share)
+
+                creator_row = RepoShareCreator.objects.get(
+                    origin_repo_id=self.department_repo_id, share_type=share_type, share_to=str(recipient))
+                resp = self.client.delete(url, urlencode(params), 'application/x-www-form-urlencoded')
+                self.assertEqual(resp.status_code, 200)
+                self.assertFalse(RepoShareCreator.objects.filter(pk=creator_row.pk).exists())
+
+    def test_creator_persists_after_shared_folder_is_renamed(self):
+        creator = self.user.username
+        self.login_as(self.user)
+        seafile_api.post_empty_file(self.repo_id, self.folder, 'file.txt', creator)
+        dir_url = reverse('api2-dir-shared-items', args=[self.repo_id])
+        resp = self.client.put(
+            f'{dir_url}?{urlencode({"p": self.folder})}',
+            urlencode({'share_type': 'user', 'username': self.admin.username}),
+            'application/x-www-form-urlencoded',
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()['failed'], [])
+        shared_repo_id = resp.json()['virtual_repo_id']
+        self.assertTrue(shared_repo_id)
+
+        new_name = 'renamed-folder'
+        new_path = f'/{new_name}'
+        seafile_api.rename_file(self.repo_id, '/', self.folder.lstrip('/'), new_name, creator)
+        # The server updates the virtual repo path asynchronously.
+        deadline = monotonic() + 5
+        while monotonic() < deadline:
+            virtual_repo = seafile_api.get_virtual_repo(self.repo_id, new_path, creator)
+            if virtual_repo:
+                break
+            sleep(0.05)
+        else:
+            self.fail('Virtual repo did not follow the renamed folder')
+        self.assertEqual(virtual_repo.id, shared_repo_id)
+
+        resp = self.client.get(self.url, {'repo_id': self.repo_id})
+        self.assertEqual(resp.status_code, 200)
+        folder_share, = resp.json()['share_info_list']
+        self.assertEqual(folder_share['path'], f'{new_path}/')
+        self.assert_creator(folder_share, creator)
+
+        resp = self.client.get(dir_url, {'p': new_path, 'share_type': 'user'})
+        self.assertEqual(resp.status_code, 200)
+        listed_share, = resp.json()
+        self.assert_creator(listed_share, creator)
 
     @pytest.mark.skipif(TRAVIS, reason='Requires organization libraries')
     @patch('seahub.base.middleware.CLOUD_MODE', True)

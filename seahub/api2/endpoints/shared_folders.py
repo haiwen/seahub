@@ -17,6 +17,7 @@ from seahub.profile.models import Profile
 from seahub.utils import is_org_context
 from seahub.base.templatetags.seahub_tags import email2nickname
 from seahub.share.models import CustomSharePermissions
+from seahub.share.utils import delete_share_creator
 
 logger = logging.getLogger(__name__)
 
@@ -90,15 +91,17 @@ class SharedFolders(APIView):
                 if not group:
                     if is_org_context(request):
                         seafile_api.org_unshare_subdir_for_group(org_id,
-                                                                 repo.repo_id,
+                                                                 repo.origin_repo_id,
                                                                  repo.origin_path,
                                                                  username,
                                                                  repo.group_id)
                     else:
-                        seafile_api.unshare_subdir_for_group(repo.repo_id,
+                        seafile_api.unshare_subdir_for_group(repo.origin_repo_id,
                                                              repo.origin_path,
                                                              username,
                                                              repo.group_id)
+                    delete_share_creator(repo.origin_repo_id, repo.origin_path, 'group', repo.group_id,
+                                         shared_repo_id=repo.repo_id)
                     continue
 
                 result['group_id'] = repo.group_id

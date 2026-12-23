@@ -13,7 +13,7 @@ from seahub.api2.throttling import UserRateThrottle
 from seahub.api2.utils import api_error
 from seahub.utils import is_valid_username, is_org_context, send_perm_audit_msg
 from seahub.share.models import ExtraSharePermission
-from seahub.share.utils import check_user_share_in_permission
+from seahub.share.utils import check_user_share_in_permission, delete_share_creator
 
 json_content_type = 'application/json; charset=utf-8'
 
@@ -47,9 +47,9 @@ class BeSharedRepo(APIView):
             else:
                 seaserv.remove_share(repo_id, from_email, username)
 
-            # Delete data of ExtraSharePermission table.
-            ExtraSharePermission.objects.delete_share_permission(repo_id, 
-                                                                 username)
+            if not seafile_api.get_shared_repo_by_path(repo_id, None, username, is_org):
+                delete_share_creator(repo_id, '/', 'user', username, shared_repo_id=repo_id)
+                ExtraSharePermission.objects.delete_share_permission(repo_id, username)
             if repo.is_virtual:
                 send_perm_audit_msg('delete-repo-perm', username, username,
                         repo.origin_repo_id, repo.origin_path, permission)
@@ -78,6 +78,7 @@ class BeSharedRepo(APIView):
                 seaserv.del_org_group_repo(repo_id, org_id, group_id)
             else:
                 seafile_api.unset_group_repo(repo_id, group_id, from_email)
+            delete_share_creator(repo_id, '/', 'group', group.id, shared_repo_id=repo_id)
 
         elif share_type == 'public':
 
