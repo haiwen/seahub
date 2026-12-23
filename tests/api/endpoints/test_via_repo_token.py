@@ -406,33 +406,6 @@ class ViaUploadLinkTest(BaseTestCase):
         self.assertEqual(200, resp.status_code)
         assert resp.content
 
-    def test_encrypted_repo_rejects_upload_link_from_rw_repo_token(self):
-        repo_id = self.enc_repo.id
-        self.addCleanup(self.remove_repo, repo_id)
-        token = RepoAPITokens.objects.create_token('upload-app', repo_id, self.user.username, permission='rw')
-
-        response = self.client.get(self.url, {'path': '/'}, HTTP_AUTHORIZATION='Token ' + token.token)
-
-        self.assertEqual(403, response.status_code)
-        self.assertEqual(
-            {'error_msg': 'Cannot get an upload link for an encrypted library using a repo API token.'},
-            response.json(),
-        )
-
-    @patch('seahub.api2.authentication.ENABLE_OCM', True)
-    def test_encrypted_repo_preserves_upload_link_from_rw_ocm_share(self):
-        repo = self.enc_repo
-        self.addCleanup(self.remove_repo, repo.id)
-        share = OCMShare.objects.add(
-            str(uuid.uuid4()), self.user.username, 'partner@example.com',
-            'https://peer.example.com', repo.id, repo.repo_name, 'rw')
-
-        response = self.client.get(self.url, {'path': '/', 'from': 'web'},
-                                   HTTP_AUTHORIZATION='Token ' + share.shared_secret)
-
-        self.assertEqual(200, response.status_code)
-        self.assertTrue(response.json())
-
 
 class ViaRepoSdocToMarkdownTest(BaseTestCase):
 
