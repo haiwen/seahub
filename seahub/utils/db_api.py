@@ -233,6 +233,39 @@ class SeafileDB:
 
         return share_info_list
 
+    def get_folder_shares_by_virtual_repo_ids(self, virtual_repo_ids, org_id=''):
+        if not virtual_repo_ids:
+            return []
+
+        virtual_repo_ids = list(dict.fromkeys(virtual_repo_ids))
+        placeholders = ', '.join(['%s'] * len(virtual_repo_ids))
+        user_table, group_table = ('OrgSharedRepo', 'OrgGroupRepo') if org_id else ('SharedRepo', 'RepoGroup')
+        org_filter = 'AND s.org_id = %s' if org_id else ''
+        params = [*virtual_repo_ids, org_id] if org_id else virtual_repo_ids
+
+        share_info_list = []
+        with connection.cursor() as cursor:
+            for table, share_type, recipient in ((user_table, 'user', 'to_email'),
+                                                 (group_table, 'group', 'group_id')):
+                sql = f"""
+                SELECT v.repo_id, v.origin_repo, v.path, s.{recipient}, s.permission
+                FROM `{self.db_name}`.`{table}` s
+                JOIN `{self.db_name}`.`VirtualRepo` v ON s.repo_id = v.repo_id
+                WHERE v.repo_id IN ({placeholders}) {org_filter};
+                """
+                cursor.execute(sql, params)
+                for shared_repo_id, repo_id, path, share_to, permission in cursor.fetchall():
+                    share_info_list.append({
+                        'shared_repo_id': shared_repo_id,
+                        'repo_id': repo_id,
+                        'path': path,
+                        'share_type': share_type,
+                        'share_to': share_to,
+                        'permission': permission,
+                    })
+
+        return share_info_list
+
     def get_devices_error(self, start, limit):
 
         if start == -1 and limit == -1:
