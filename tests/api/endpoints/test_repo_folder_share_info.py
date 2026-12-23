@@ -1,0 +1,164 @@
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+import pytest
+import seaserv
+from django.urls import reverse
+from seaserv import ccnet_api, seafile_api
+
+from seahub.share.models import ExtraSharePermission
+from seahub.test_utils import BaseTestCase, TRAVIS
+from seahub.utils.db_api import SeafileDB
+
+
+class SeafileDBNameTest(TestCase):
+
+    def get_db_name(self, config, **env):
+        with TemporaryDirectory() as conf_dir:
+            Path(conf_dir, 'seafile.conf').write_text(config, encoding='utf-8')
+            with patch.dict(os.environ, {'SEAFILE_CENTRAL_CONF_DIR': conf_dir, **env}, clear=True):
+                return SeafileDB().db_name
+
+    def test_environment_overrides_config(self):
+        db_name = self.get_db_name('[database]\ntype = mysql\ndb_name = config_db\n',
+                                   SEAFILE_MYSQL_DB_SEAFILE_DB_NAME='env_db')
+        self.assertEqual(db_name, 'env_db')
+
+    def test_mysql_loads_database_name(self):
+        db_name = self.get_db_name('[database]\ntype = mysql\ndb_name = config_db\n')
+        self.assertEqual(db_name, 'config_db')
+
+    def test_mysql_without_database_name_uses_default(self):
+        db_name = self.get_db_name('[database]\ntype = mysql\n')
+        self.assertEqual(db_name, 'seafile_db')
+
+    def test_sqlite_returns_empty_database_name(self):
+        db_name = self.get_db_name('[database]\ntype = sqlite\ndb_name = config_db\n')
+        self.assertEqual(db_name, '')
+
+
+class RepoFolderShareInfoTest(BaseTestCase):
+
+    def setUp(self):
+        self.url = reverse('api-v2.1-repo-folder-share-info')
+        self.repo_id = self.repo.id
+        self.group_id = self.group.id
+        self.org_repo_id = None
+        self.department_id = None
+        self.department_repo_id = None
+
+    def tearDown(self):
+        if self.department_repo_id:
+            self.remove_repo(self.department_repo_id)
+        if self.department_id:
+            ccnet_api.remove_group(self.department_id)
+        if self.org_repo_id:
+            self.remove_org_repo(self.org_repo_id)
+        self.remove_repo(self.repo_id)
+        self.remove_group(self.group_id)
+
+    def share_repo_and_folder(self):
+        owner = self.user.username
+        recipient = self.admin.username
+        seafile_api.share_repo(self.repo_id, owner, recipient, 'rw')
+        seafile_api.set_group_repo(self.repo_id, self.group_id, owner, 'rw')
+        seafile_api.share_subdir_to_user(self.repo_id, self.folder, owner, recipient, 'rw')
+        seafile_api.share_subdir_to_group(self.repo_id, self.folder, owner, self.group_id, 'rw')
+
+    def assert_shares(self, repo_id, expected):
+        resp = self.client.get(self.url, {'repo_id': repo_id})
+        self.assertEqual(200, resp.status_code)
+        shares = resp.json()['share_info_list']
+        self.assertCountEqual([
+            (share['share_type'], share['path'], share['share_to'], share['permission'])
+            for share in shares
+        ], expected)
+
+    def test_repo_owner_can_list_user_and_group_shares(self):
+        self.share_repo_and_folder()
+        self.login_as(self.user)
+
+        self.assert_shares(self.repo_id, [
+            ('user', '/', self.admin.username, 'rw'),
+            ('group', '/', self.group_id, 'rw'),
+            ('user', f'{self.folder}/', self.admin.username, 'rw'),
+            ('group', f'{self.folder}/', self.group_id, 'rw'),
+        ])
+
+    def test_repo_admin_can_list_user_and_group_shares(self):
+        self.share_repo_and_folder()
+        ExtraSharePermission.objects.create_share_permission(self.repo_id, self.admin.username, 'admin')
+        self.login_as(self.admin)
+
+        self.assert_shares(self.repo_id, [
+            ('user', '/', self.admin.username, 'admin'),
+            ('group', '/', self.group_id, 'rw'),
+            ('user', f'{self.folder}/', self.admin.username, 'rw'),
+            ('group', f'{self.folder}/', self.group_id, 'rw'),
+        ])
+
+    def test_shared_user_cannot_list_shares(self):
+        shared_user = self.create_user()
+        self.addCleanup(self.remove_user, shared_user.username)
+        seafile_api.share_repo(self.repo_id, self.user.username, shared_user.username, 'rw')
+        self.login_as(shared_user)
+
+        resp = self.client.get(self.url, {'repo_id': self.repo_id})
+        self.assertEqual(403, resp.status_code)
+
+    @pytest.mark.skipif(TRAVIS, reason='Requires department libraries')
+    def test_department_admin_can_list_shares_except_owning_group(self):
+        self.department_id = ccnet_api.create_group('test_department', self.user.username, parent_group_id=-1)
+        seafile_api.set_group_quota(self.department_id, -2)
+        self.department_repo_id = seafile_api.add_group_owned_repo(self.department_id, 'Department library', 'rw')
+        self.assertIn(self.department_repo_id, seafile_api.get_group_repoids(self.department_id))
+        owner = seafile_api.get_repo_owner(self.department_repo_id)
+        seafile_api.share_repo(self.department_repo_id, owner, self.admin.username, 'rw')
+        seafile_api.set_group_repo(self.department_repo_id, self.group_id, owner, 'r')
+        self.login_as(self.user)
+
+        self.assert_shares(self.department_repo_id, [
+            ('user', '/', self.admin.username, 'rw'),
+            ('group', '/', self.group_id, 'r'),
+        ])
+
+    @pytest.mark.skipif(TRAVIS, reason='Requires organization libraries')
+    @patch('seahub.base.middleware.CLOUD_MODE', True)
+    @patch('seahub.base.middleware.MULTI_TENANCY', True)
+    def test_org_repo_owner_can_list_user_and_group_shares(self):
+        self.org_repo_id = self.org_repo.id
+        org_id = self.org.org_id
+        owner = self.org_user.username
+        recipient = self.org_admin.username
+        seaserv.seafserv_threaded_rpc.org_add_share(org_id, self.org_repo_id, owner, recipient, 'rw')
+        seafile_api.add_org_group_repo(self.org_repo_id, org_id, self.org_group.id, owner, 'r')
+        seafile_api.org_share_subdir_to_user(org_id, self.org_repo_id, self.org_folder, owner, recipient, 'r')
+        seafile_api.org_share_subdir_to_group(org_id, self.org_repo_id, self.org_folder, owner, self.org_group.id, 'rw')
+        self.login_as(self.org_user)
+
+        self.assert_shares(self.org_repo_id, [
+            ('user', '/', recipient, 'rw'),
+            ('group', '/', self.org_group.id, 'r'),
+            ('user', f'{self.org_folder}/', recipient, 'r'),
+            ('group', f'{self.org_folder}/', self.org_group.id, 'rw'),
+        ])
+
+    @pytest.mark.skipif(TRAVIS, reason='Requires organization libraries')
+    @patch('seahub.base.middleware.CLOUD_MODE', True)
+    @patch('seahub.base.middleware.MULTI_TENANCY', True)
+    def test_rejects_repo_from_other_context(self):
+        self.org_repo_id = self.org_repo.id
+        ExtraSharePermission.objects.create_share_permission(self.org_repo_id, self.user.username, 'admin')
+        ExtraSharePermission.objects.create_share_permission(self.repo_id, self.org_user.username, 'admin')
+
+        self.login_as(self.user)
+        resp = self.client.get(self.url, {'repo_id': self.org_repo_id})
+        self.assertEqual(403, resp.status_code)
+
+        self.logout()
+        self.login_as(self.org_user)
+        resp = self.client.get(self.url, {'repo_id': self.repo_id})
+        self.assertEqual(403, resp.status_code)

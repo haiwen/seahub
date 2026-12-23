@@ -57,6 +57,15 @@ class RepoFolderShareInfo(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         # permission check
+        repo_org_id = seafile_api.get_org_id_by_repo_id(repo_id)
+        org_id = ''
+        if is_org_context(request):
+            org_id = request.user.org.org_id
+            if repo_org_id != org_id:
+                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+        elif repo_org_id > 0:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+
         username = request.user.username
         if not is_repo_admin(username, repo_id):
             return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
@@ -69,10 +78,6 @@ class RepoFolderShareInfo(APIView):
             logger.error(e)
             error_msg = 'Internal Server Error'
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
-
-        org_id = ''
-        if is_org_context(request):
-            org_id = request.user.org.org_id
 
         if share_to == 'user':
             share_info_list += seafile_db.get_repo_user_share_list(repo_id,
@@ -93,6 +98,14 @@ class RepoFolderShareInfo(APIView):
                                                                     org_id)
             share_info_list += seafile_db.get_folder_group_share_list(repo_id,
                                                                       org_id)
+
+        repo_owner = seafile_api.get_org_repo_owner(repo_id) if org_id else seafile_api.get_repo_owner(repo_id)
+        if repo_owner and '@seafile_group' in repo_owner:
+            owner_group_id = repo_owner.split('@')[0]
+            share_info_list = [share_info for share_info in share_info_list
+                               if not (share_info['share_type'] == 'group'
+                                       and normalize_dir_path(share_info['path']) == '/'
+                                       and str(share_info['share_to']) == owner_group_id)]
 
         custom_perm_dict = {}
         custom_perms = CustomSharePermissions.objects.filter(repo_id=repo_id)

@@ -51,10 +51,10 @@ class SeafileDB:
         if not config.has_section('database'):
             return 'seafile_db'
 
-        if config.has_option('database', 'type') and config.get('database', 'type') != 'sqlite':
+        if config.has_option('database', 'type') and config.get('database', 'type') == 'sqlite':
             return ''
 
-        db_name = config.get('database', 'db_name')
+        db_name = config.get('database', 'db_name', fallback='')
 
         return db_name or 'seafile_db'
 
@@ -78,13 +78,13 @@ class SeafileDB:
             FROM
                 `{self.db_name}`.`OrgSharedRepo` s
             WHERE
-                repo_id = %s;
+                repo_id = %s AND s.org_id = %s;
             """
 
         share_info_list = []
         with connection.cursor() as cursor:
 
-            cursor.execute(sql, [repo_id])
+            cursor.execute(sql, [repo_id, org_id] if org_id else [repo_id])
             for item in cursor.fetchall():
 
                 info = {}
@@ -119,13 +119,13 @@ class SeafileDB:
             FROM
                 `{self.db_name}`.`OrgGroupRepo` s
             WHERE
-                repo_id = %s;
+                repo_id = %s AND s.org_id = %s;
             """
 
         share_info_list = []
         with connection.cursor() as cursor:
 
-            cursor.execute(sql, [repo_id])
+            cursor.execute(sql, [repo_id, org_id] if org_id else [repo_id])
             for item in cursor.fetchall():
 
                 info = {}
@@ -163,13 +163,13 @@ class SeafileDB:
             ON
                 s.repo_id=v.repo_id
             WHERE
-                v.origin_repo = %s;
+                v.origin_repo = %s AND s.org_id = %s;
             """
 
         share_info_list = []
         with connection.cursor() as cursor:
 
-            cursor.execute(sql, [repo_id])
+            cursor.execute(sql, [repo_id, org_id] if org_id else [repo_id])
             for item in cursor.fetchall():
 
                 info = {}
@@ -208,13 +208,13 @@ class SeafileDB:
             ON
                 r.repo_id=v.repo_id
             WHERE
-                v.origin_repo = %s;
+                v.origin_repo = %s AND r.org_id = %s;
             """
 
         share_info_list = []
         with connection.cursor() as cursor:
 
-            cursor.execute(sql, [repo_id])
+            cursor.execute(sql, [repo_id, org_id] if org_id else [repo_id])
             for item in cursor.fetchall():
 
                 info = {}

@@ -85,7 +85,10 @@ class Item extends Component {
         onFocus={this.onMouseEnter}
       >
         <td>
-          <Link to={objUrl}>{Utils.getFolderName(item.path)}</Link>
+          <Link to={objUrl} title={item.path}>{Utils.getFolderName(item.path)}</Link>
+          {item.path !== '/' && (
+            <div className="text-secondary small text-truncate" title={item.path}>{item.path}</div>
+          )}
         </td>
         <td className="name">{item.share_to_name}</td>
         <td>

@@ -4,7 +4,7 @@ import pytest
 from mock import patch
 
 import seaserv
-from seaserv import seafile_api
+from seaserv import ccnet_api, seafile_api
 
 from tests.common.utils import randstring
 
@@ -734,6 +734,38 @@ class DirSharedItemsTest(BaseTestCase):
 
         json_resp = json.loads(resp.content)
         assert len(json_resp) == 0
+
+    def test_repo_admin_can_unshare_repo_to_group(self):
+        self.share_repo_to_admin_with_admin_permission()
+        self.share_repo_to_group_with_rw_permission()
+        self.login_as(self.admin)
+
+        with patch.object(seafile_api, 'unset_group_repo', wraps=seafile_api.unset_group_repo) as unset_group_repo:
+            resp = self.client.delete('/api2/repos/%s/dir/shared_items/?p=/&share_type=group&group_id=%d' % (
+                self.repo_id, self.group_id))
+
+        self.assertEqual(200, resp.status_code)
+        unset_group_repo.assert_called_once_with(self.repo_id, self.group_id, self.user_name)
+        self.assertNotIn(self.repo_id, seafile_api.get_group_repoids(self.group_id))
+
+    @pytest.mark.skipif(TRAVIS, reason='Requires department libraries')
+    def test_department_admin_cannot_unshare_owning_group(self):
+        department_id = ccnet_api.create_group('test_department', self.user_name, parent_group_id=-1)
+        self.addCleanup(ccnet_api.remove_group, department_id)
+        seafile_api.set_group_quota(department_id, -2)
+        repo_id = seafile_api.add_group_owned_repo(department_id, 'Department library', 'rw')
+        self.assertTrue(repo_id)
+        self.addCleanup(self.remove_repo, repo_id)
+        self.assertTrue(ccnet_api.check_group_staff(department_id, self.user_name))
+        self.assertEqual('rw', seaserv.check_permission(repo_id, self.user_name))
+        self.login_as(self.user)
+
+        resp = self.client.delete('/api2/repos/%s/dir/shared_items/?p=/&share_type=group&group_id=%d' % (
+            repo_id, department_id))
+
+        self.assertEqual(403, resp.status_code)
+        self.assertEqual(f'{department_id}@seafile_group', seafile_api.get_repo_owner(repo_id))
+        self.assertIn(repo_id, seafile_api.get_group_repoids(department_id))
 
     @pytest.mark.skipif(TRAVIS, reason="") # pylint: disable=E1101
     def test_can_unshare_org_repo_to_org_group(self):

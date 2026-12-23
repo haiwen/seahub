@@ -29,7 +29,7 @@ from seahub.share.utils import is_repo_admin, share_dir_to_user, \
         share_dir_to_group, update_user_dir_permission, \
         update_group_dir_permission, check_user_share_out_permission, \
         check_group_share_out_permission, normalize_custom_permission_name
-from seahub.utils import (is_org_context, is_valid_username,
+from seahub.utils import (is_org_context, is_valid_username, normalize_dir_path,
                           send_perm_audit_msg, SeafileDB)
 from seahub.share.signals import share_repo_to_user_successful, share_repo_to_group_successful, \
     change_repo_perm_successful, delete_repo_perm_successful
@@ -631,6 +631,10 @@ class DirSharedItemsEndpoint(APIView):
             except ValueError:
                 return api_error(status.HTTP_400_BAD_REQUEST, 'group_id %s invalid' % group_id)
 
+            if (normalize_dir_path(path) == '/' and repo_owner and '@seafile_group' in repo_owner
+                    and repo_owner.split('@')[0] == str(group_id)):
+                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+
             # hacky way to get group repo permission
             is_org = is_org_context(request)
             permission = check_group_share_out_permission(repo_id, path, group_id, is_org)
@@ -645,7 +649,7 @@ class DirSharedItemsEndpoint(APIView):
                             org_id, repo_id, path, repo_owner, group_id)
             else:
                 if path == '/':
-                    seafile_api.unset_group_repo(repo_id, group_id, username)
+                    seafile_api.unset_group_repo(repo_id, group_id, repo_owner)
                 else:
                     seafile_api.unshare_subdir_for_group(
                             repo_id, path, repo_owner, group_id)

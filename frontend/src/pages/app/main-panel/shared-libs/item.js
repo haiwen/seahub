@@ -3,6 +3,7 @@ import { DropdownItem } from 'reactstrap';
 import { Link, navigate } from '@gatsbyjs/reach-router';
 import PropTypes from 'prop-types';
 import { seafileAPI } from '@/api/seafile-api';
+import RepoShareAdminDialog from '@/components/dialog/repo-share-admin-dialog';
 import ShareDialog from '@/components/dialog/share-dialog';
 import CustomDropdown from '@/components/dropdown';
 import MobileItemMenu from '@/components/mobile-item-menu';
@@ -25,6 +26,7 @@ class Item extends Component {
       highlight: false,
       showOpIcon: false,
       isShowSharedDialog: false,
+      isRepoShareAdminDialogOpen: false,
       isOpMenuOpen: false
     };
   }
@@ -99,6 +101,10 @@ class Item extends Component {
     this.setState({ isShowSharedDialog: false });
   };
 
+  toggleRepoShareAdminDialog = () => {
+    this.setState({ isRepoShareAdminDialogOpen: !this.state.isRepoShareAdminDialogOpen });
+  };
+
   // only for clicking the star icon in mobile
   onClickStarInMobile = (e) => {
     e.stopPropagation();
@@ -147,6 +153,9 @@ class Item extends Component {
       case 'Share':
         this.share();
         break;
+      case 'Share Admin':
+        this.toggleRepoShareAdminDialog();
+        break;
       case 'Unshare':
         this.leaveShare();
         break;
@@ -174,6 +183,13 @@ class Item extends Component {
         onClick: this.onToggleStarRepo
       };
     const menuItems = [starItem];
+    if (isPro && data.is_admin) {
+      menuItems.push({
+        key: 'Share Admin',
+        label: gettext('Share Admin'),
+        onClick: this.toggleRepoShareAdminDialog
+      });
+    }
 
     return (
       <div className="d-flex align-items-center">
@@ -290,6 +306,14 @@ class Item extends Component {
               />
             </ModalPortal>
           )}
+          {this.state.isRepoShareAdminDialogOpen && (
+            <ModalPortal>
+              <RepoShareAdminDialog
+                repo={data}
+                toggleDialog={this.toggleRepoShareAdminDialog}
+              />
+            </ModalPortal>
+          )}
         </Fragment>
       );
     } else {
@@ -322,6 +346,9 @@ class Item extends Component {
                 {(isPro && data.is_admin) &&
                   <DropdownItem className="mobile-menu-item" onClick={this.share}>{gettext('Share')}</DropdownItem>
                 }
+                {(isPro && data.is_admin) &&
+                  <DropdownItem className="mobile-menu-item" onClick={this.toggleRepoShareAdminDialog}>{gettext('Share Admin')}</DropdownItem>
+                }
                 <DropdownItem className="mobile-menu-item" onClick={this.leaveShare}>{gettext('Leave Share')}</DropdownItem>
               </MobileItemMenu>
             </td>
@@ -339,6 +366,14 @@ class Item extends Component {
                 userPerm={data.permission}
                 isAdmin={true}
                 toggleDialog={this.toggleShareDialog}
+              />
+            </ModalPortal>
+          )}
+          {this.state.isRepoShareAdminDialogOpen && (
+            <ModalPortal>
+              <RepoShareAdminDialog
+                repo={data}
+                toggleDialog={this.toggleRepoShareAdminDialog}
               />
             </ModalPortal>
           )}
