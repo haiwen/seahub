@@ -18,6 +18,7 @@ from seahub.invitations.signals import accept_guest_invitation_successful
 from seahub.settings import SITE_ROOT, NOTIFY_ADMIN_AFTER_REGISTRATION
 from registration.models import notify_admins_on_register_complete
 from seahub.utils import send_perm_audit_msg
+from seahub.utils.licenseparse import user_number_over_limit
 from seahub.share.utils import share_dir_to_user
 
 logger = logging.getLogger(__name__)
@@ -32,13 +33,18 @@ def token_view(request, token):
 
     vid = get_virtual_id_by_email(i.accepter)
     if request.method == 'GET':
+        user_exists = False
         try:
             user = User.objects.get(email=vid)
             if user.is_active is True:
                 # user is active return exist
+                user_exists = True
                 messages.error(request, _('A user with this email already exists.'))
         except User.DoesNotExist:
             pass
+
+        if not user_exists and user_number_over_limit():
+            messages.error(request, _('The number of users exceeds the limit.'))
 
         return render(request, 'invitations/token_view.html', {'iv': i, })
 
@@ -59,13 +65,21 @@ def token_view(request, token):
                 if user.role != GUEST_USER and not is_pending_org_invite:
                     messages.error(request, _('An (inactive) regular account already exists for this mail address, can not proceed to accept the invitation.'))
                     return render(request, 'invitations/token_view.html', {'iv': i, })
-                
+
+                if user_number_over_limit():
+                    messages.error(request, _('The number of users exceeds the limit.'))
+                    return render(request, 'invitations/token_view.html', {'iv': i, })
+
                 user.set_password(passwd)
                 user.is_active = True
                 user.save()
                 user = authenticate(username=user.username, password=passwd)
 
         except User.DoesNotExist:
+            if user_number_over_limit():
+                messages.error(request, _('The number of users exceeds the limit.'))
+                return render(request, 'invitations/token_view.html', {'iv': i, })
+
             # Create user, set that user as guest.
             user = User.objects.create_user(
                 email=i.accepter, password=passwd, is_active=True)
