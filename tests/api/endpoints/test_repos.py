@@ -248,11 +248,11 @@ class RepoImageRotateViewTest(RotateImageResponses, BaseTestCase):
                    return_value='custom-%d' % custom_perm.id), \
                 patch('seahub.api2.endpoints.repos.requests.get', return_value=get_resp), \
                 patch('seahub.api2.endpoints.repos.requests.post', return_value=post_resp) as mock_post, \
-                patch('seahub.api2.endpoints.repos.remove_thumbnail_by_id') as mock_rm_thumb:
+                patch('seahub.api2.endpoints.repos.remove_thumbnail_by_path') as mock_rm_thumb:
             resp = self.client.post(self.url, {'path': self.image_path, 'angle': '90'})
             self.assertEqual(200, resp.status_code)
             mock_post.assert_called_once()
-            mock_rm_thumb.assert_called_once()
+            mock_rm_thumb.assert_called_once_with(self.repo_id, self.image_path)
 
     def test_rotate_with_invalid_path(self):
         self.login_as(self.user)
@@ -269,7 +269,7 @@ class RepoImageRotateViewTest(RotateImageResponses, BaseTestCase):
 
         with patch('seahub.api2.endpoints.repos.requests.get', return_value=get_resp), \
                 patch('seahub.api2.endpoints.repos.requests.post', return_value=post_resp) as mock_post, \
-                patch('seahub.api2.endpoints.repos.remove_thumbnail_by_id') as mock_rm_thumb:
+                patch('seahub.api2.endpoints.repos.remove_thumbnail_by_path') as mock_rm_thumb:
             # Relative path without leading slash should also normalize cleanly
             resp = self.client.post(self.url, {'path': self.image_name, 'angle': '90'})
             self.assertEqual(200, resp.status_code)
@@ -279,7 +279,7 @@ class RepoImageRotateViewTest(RotateImageResponses, BaseTestCase):
             self.assertEqual(content_type, 'image/png')
             with Image.open(BytesIO(payload), formats=['PNG']) as image:
                 self.assertEqual(image.size, (2, 4))
-            mock_rm_thumb.assert_called_once()
+            mock_rm_thumb.assert_called_once_with(self.repo_id, self.image_path)
 
 class RepoImageRotateSafeguardsTest(RotateImageResponses, SimpleTestCase):
     def setUp(self):
@@ -339,8 +339,9 @@ class RepoImageRotateSafeguardsTest(RotateImageResponses, SimpleTestCase):
         with patch('seahub.api2.endpoints.repos.check_file_lock', return_value=(True, True)), \
                 patch('seahub.api2.endpoints.repos.requests.get', return_value=self._download_response(self._make_image_bytes())), \
                 patch('seahub.api2.endpoints.repos.requests.post', return_value=MagicMock(status_code=200)) as upload, \
-                patch('seahub.api2.endpoints.repos.remove_thumbnail_by_id'):
+                patch('seahub.api2.endpoints.repos.remove_thumbnail_by_path') as mock_rm_thumb:
             self.assertEqual(200, self.rotate().status_code)
+            mock_rm_thumb.assert_called_once_with(self.repo_id, self.image_path)
         _, data, mime_type = upload.call_args.kwargs['files']['file']
         self.assertEqual('image/png', mime_type)
         with Image.open(BytesIO(data), formats=['PNG']) as image:
