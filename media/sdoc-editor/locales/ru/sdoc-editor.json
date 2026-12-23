@@ -142,6 +142,7 @@
   "Last_update": "Последнее обновление",
   "Tags": "Метки",
   "Add_participants": "Добавить участников",
+  "Clear": "Очистить",
   "Clear_format": "Очистить формат",
   "MarkdownLint": {
     "missing_h1": {
@@ -350,7 +351,7 @@
   "Font": "Шрифт",
   "All_fonts": "Все шрифты",
   "Default_font": "Шрифт по умолчанию",
-  "Pending_operations_exceed_limit": "Несколько операций не синхронизированы с сервером. Проверьте подключение к сети.",
+  "Pending_operations_exceed_limit": "Your changes are still syncing. Please wait a moment and try again when this message disappears.",
   "Recently_saved": "Недавно сохранено",
   "Text_Link": "Текстовая ссылка",
   "Icon_and_text_Link": "Значок и текстовая ссылка",

@@ -142,6 +142,7 @@
   "Last_update": "Pēdējā atjaunināšana",
   "Tags": "Birkas",
   "Add_participants": "Pievienot dalībniekus",
+  "Clear": "Notīrīt",
   "Clear_format": "Notīrīt formatējumu",
   "MarkdownLint": {
     "missing_h1": {
@@ -350,7 +351,7 @@
   "Font": "Fonts",
   "All_fonts": "Visi fonti",
   "Default_font": "Noklusējuma fonts",
-  "Pending_operations_exceed_limit": "Vairākas darbības nav sinhronizētas ar serveri. Lūdzu, pārbaudiet tīkla savienojumu.",
+  "Pending_operations_exceed_limit": "Your changes are still syncing. Please wait a moment and try again when this message disappears.",
   "Recently_saved": "Nesen saglabātie",
   "Text_Link": "Teksta saite",
   "Icon_and_text_Link": "Saite ar ikonu un tekstu",

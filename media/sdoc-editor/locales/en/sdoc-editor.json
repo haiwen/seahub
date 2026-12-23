@@ -142,6 +142,7 @@
   "Last_update": "Last update",
   "Tags": "Tags",
   "Add_participants": "Add participants",
+  "Clear": "Clear",
   "Clear_format": "Clear format",
   "MarkdownLint": {
     "missing_h1": {
@@ -350,7 +351,7 @@
   "Font": "Font",
   "All_fonts": "All fonts",
   "Default_font": "Default font",
-  "Pending_operations_exceed_limit": "There are multiple operations not synced to the server. Please check your network.",
+  "Pending_operations_exceed_limit": "Your changes are still syncing. Please wait a moment and try again when this message disappears.",
   "Recently_saved": "Recently saved",
   "Text_Link": "Text Link",
   "Icon_and_text_Link": "Icon and text Link",

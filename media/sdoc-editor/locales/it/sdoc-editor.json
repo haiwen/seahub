@@ -142,6 +142,7 @@
   "Last_update": "Ultimo aggiornamento",
   "Tags": "Tag",
   "Add_participants": "Aggiungi partecipanti",
+  "Clear": "Cancella",
   "Clear_format": "Pulisci formato",
   "MarkdownLint": {
     "missing_h1": {
@@ -350,7 +351,7 @@
   "Font": "Carattere",
   "All_fonts": "Tutti i caratteri",
   "Default_font": "Carattere predefinito",
-  "Pending_operations_exceed_limit": "Le operazioni in sospeso superano il limite",
+  "Pending_operations_exceed_limit": "Your changes are still syncing. Please wait a moment and try again when this message disappears.",
   "Recently_saved": "Salvato di recente",
   "Text_Link": "Link di testo",
   "Icon_and_text_Link": "Link icona e testo",

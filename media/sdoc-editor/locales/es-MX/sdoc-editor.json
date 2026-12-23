@@ -142,6 +142,7 @@
   "Last_update": "Última actualización",
   "Tags": "Rótulos",
   "Add_participants": "Agregar participantes",
+  "Clear": "Limpiar",
   "Clear_format": "Limpiar formato",
   "MarkdownLint": {
     "missing_h1": {
@@ -350,7 +351,7 @@
   "Font": "Fuente",
   "All_fonts": "Todas las fuentes",
   "Default_font": "Fuente predeterminada",
-  "Pending_operations_exceed_limit": "Se ha excedido el límite de operaciones pendientes",
+  "Pending_operations_exceed_limit": "Your changes are still syncing. Please wait a moment and try again when this message disappears.",
   "Recently_saved": "Guardado recientemente",
   "Text_Link": "Enlace de texto",
   "Icon_and_text_Link": "Enlace de ícono y texto",

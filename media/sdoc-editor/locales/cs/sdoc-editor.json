@@ -142,6 +142,7 @@
   "Last_update": "Poslední aktualizace",
   "Tags": "Štítky",
   "Add_participants": "Přidat účastníky",
+  "Clear": "Vyčistit",
   "Clear_format": "Jasný formát",
   "MarkdownLint": {
     "missing_h1": {
@@ -350,7 +351,7 @@
   "Font": "Písmo",
   "All_fonts": "Všechna písma",
   "Default_font": "Výchozí písma",
-  "Pending_operations_exceed_limit": "Překročen limit挂起操作超过限制",
+  "Pending_operations_exceed_limit": "Your changes are still syncing. Please wait a moment and try again when this message disappears.",
   "Recently_saved": "Používané récentně",
   "Text_Link": "Text odkaz",
   "Icon_and_text_Link": "Ikona a text odkaz",

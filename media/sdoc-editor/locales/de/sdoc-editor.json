@@ -142,6 +142,7 @@
   "Last_update": "Letzte Änderung",
   "Tags": "Tags",
   "Add_participants": "Teilnehmer hinzufügen",
+  "Clear": "Löschen",
   "Clear_format": "Formatierung löschen",
   "MarkdownLint": {
     "missing_h1": {
@@ -350,7 +351,7 @@
   "Font": "Schriftart",
   "All_fonts": "Alle Schriftarten",
   "Default_font": "Standardschriftart",
-  "Pending_operations_exceed_limit": "Mehrere Operationen wurde noch nicht mit dem Server synchronisiert. Überprüfen Sie Ihr Netzwerk.",
+  "Pending_operations_exceed_limit": "Your changes are still syncing. Please wait a moment and try again when this message disappears.",
   "Recently_saved": "Zuletzt gespeichert",
   "Text_Link": "Textlink",
   "Icon_and_text_Link": "Icon und Textlink",
