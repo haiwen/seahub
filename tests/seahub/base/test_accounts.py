@@ -28,6 +28,22 @@ class UserTest(BaseTestCase):
 
         assert u.is_active is False
 
+    def test_delete_user_clears_webdav_secret(self):
+        user = self.create_user()
+        UserOptions.objects.set_webdav_secret(user.username, 'hashed-secret')
+
+        user.delete()
+
+        assert UserOptions.objects.get_webdav_secret(user.username) is None
+
+    @patch('seahub.options.models.UserOptions.objects.unset_webdav_secret')
+    def test_delete_user_unsets_webdav_secret(self, mock_unset_webdav_secret):
+        user = self.create_user()
+
+        user.delete()
+
+        mock_unset_webdav_secret.assert_called_once_with(user.username)
+
     def test_delete_user_options(self):
         test_email = '123@123.com'
 

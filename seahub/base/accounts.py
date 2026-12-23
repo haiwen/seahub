@@ -633,6 +633,13 @@ class User(object):
         except Exception as e:
             logger.error(e)
 
+        # clear webdav secret when delete user
+        try:
+            from seahub.options.models import UserOptions
+            UserOptions.objects.unset_webdav_secret(username)
+        except Exception as e:
+            logger.error(e)
+
         # clear share links
         FileShare.objects.filter(username=username).delete()
         UploadLinkShare.objects.filter(username=username).delete()
