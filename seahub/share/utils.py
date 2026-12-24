@@ -72,7 +72,7 @@ def normalize_custom_permission_name(permission):
     return CUSTOM_PERMISSION_PREFIX + '-' + str(permission)
 
 
-def is_repo_admin(username, repo_id):
+def is_repo_admin(username, repo_id, raise_on_error=False):
 
     try:
         repo_owner = seafile_api.get_repo_owner(repo_id)
@@ -82,6 +82,8 @@ def is_repo_admin(username, repo_id):
             is_org = bool(repo_owner)
     except Exception as e:
         logger.error(e)
+        if raise_on_error:
+            raise
         return False
 
     if not repo_owner:
@@ -115,6 +117,8 @@ def is_repo_admin(username, repo_id):
                 return True
     except Exception as e:
         logger.error(e)
+        if raise_on_error:
+            raise
         return False
 
     return False

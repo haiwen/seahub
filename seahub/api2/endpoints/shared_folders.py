@@ -159,7 +159,7 @@ class SharedFolders(APIView):
                         continue
                 elif not seafile_api.get_repo_owner(repo_id):
                     continue
-                if not is_repo_admin(username, repo_id):
+                if not is_repo_admin(username, repo_id, raise_on_error=True):
                     continue
                 origin_repos[repo_id] = repo
         except Exception as e:

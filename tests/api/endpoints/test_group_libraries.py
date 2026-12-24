@@ -1,7 +1,10 @@
 import json
+from unittest.mock import patch
 import pytest
 
+from django.db import DatabaseError
 from django.urls import reverse
+from pysearpc import SearpcError
 
 from seaserv import seafile_api, ccnet_api
 
@@ -129,6 +132,43 @@ class GroupLibrariesTest(BaseTestCase):
 
         group_repos = seafile_api.get_repos_by_group(self.group_id)
         assert len(group_repos) == 1
+
+    def test_create_cleans_up_library_and_allows_retry_when_creator_write_fails(self):
+        self.login_as(self.user)
+        repo_name = randstring(6)
+
+        with patch('seahub.share.models.RepoShareCreator.objects.set_creator',
+                   side_effect=DatabaseError('db write failed')):
+            resp = self.client.post(self.group_libraries_url, {'repo_name': repo_name})
+        self.assertEqual(500, resp.status_code)
+        self.assertEqual(seafile_api.get_repos_by_group(self.group_id), [])
+        self.assertFalse(any(
+            repo.name == repo_name
+            for repo in seafile_api.get_owned_repo_list(self.user_name)
+        ))
+
+        with patch('seahub.api2.endpoints.group_libraries.repo_created.send'):
+            retry_resp = self.client.post(self.group_libraries_url, {'repo_name': repo_name})
+        self.assertEqual(200, retry_resp.status_code)
+        created_repo_id = retry_resp.json()['repo_id']
+        self.addCleanup(self.remove_repo, created_repo_id)
+        self.assertEqual(retry_resp.json()['repo_name'], repo_name)
+        self.assertEqual(len(seafile_api.get_repos_by_group(self.group_id)), 1)
+
+    def test_create_keeps_library_when_creator_write_and_share_rollback_both_fail(self):
+        self.login_as(self.user)
+        repo_name = randstring(6)
+
+        with patch('seahub.share.models.RepoShareCreator.objects.set_creator',
+                   side_effect=DatabaseError('db write failed')), \
+                patch('seahub.share.utils.seafile_api.unset_group_repo',
+                      side_effect=SearpcError('rollback failed')):
+            resp = self.client.post(self.group_libraries_url, {'repo_name': repo_name})
+        self.assertEqual(500, resp.status_code)
+        self.assertIn('Library and group share were created', resp.json()['error_msg'])
+        group_repos = seafile_api.get_repos_by_group(self.group_id)
+        self.assertEqual(len(group_repos), 1)
+        self.addCleanup(self.remove_repo, group_repos[0].repo_id)
 
 
 class GroupLibraryTest(BaseTestCase):

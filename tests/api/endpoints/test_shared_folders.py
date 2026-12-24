@@ -4,6 +4,7 @@ from unittest.mock import patch
 from urllib.parse import urlencode
 
 import pytest
+from django.db import DatabaseError
 from django.urls import reverse
 from pysearpc import SearpcError
 
@@ -272,6 +273,26 @@ class SharedFoldersTest(BaseTestCase):
         # Once backend recovers, both shares are returned again.
         recovered = self.list_shared_folders()
         self.assertCountEqual([item['repo_id'] for item in recovered], [owned_repo_id, self.repo_id])
+
+    def test_delegated_admin_permission_lookup_failure_returns_500_and_recovers(self):
+        self.login_as_library_admin()
+        self.create_folder_share('user', {'username': self.admin_user})
+
+        baseline = self.list_shared_folders()
+        self.assertEqual([item['repo_id'] for item in baseline], [self.repo_id])
+
+        with patch('seahub.share.utils.ExtraSharePermission.objects.get_user_permission',
+                   side_effect=DatabaseError('db error')):
+            resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, 500)
+
+        with patch('seahub.share.utils.seafile_api.get_shared_repo_by_path',
+                   side_effect=SearpcError('rpc error')):
+            resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, 500)
+
+        recovered = self.list_shared_folders()
+        self.assertEqual([item['repo_id'] for item in recovered], [self.repo_id])
 
     def test_cross_library_lookup_falls_back_to_rpc_when_seafile_db_name_empty(self):
         self.login_as_library_admin()

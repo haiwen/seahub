@@ -6,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
+from django.db import DatabaseError
 from django.utils.translation import gettext as _
 
 from seaserv import seafile_api, ccnet_api
@@ -238,8 +239,25 @@ class GroupLibraries(APIView):
                                               pwd_hash_params=settings.ENCRYPTED_LIBRARY_PWD_HASH_PARAMS or None)
 
         repo = seafile_api.get_repo(repo_id)
-        share_dir_to_group(repo, '/', username, username, group_id,
-                           permission, org_id if is_org else None)
+        try:
+            share_dir_to_group(repo, '/', username, username, group_id,
+                               permission, org_id if is_org else None)
+        except DatabaseError as e:
+            logger.error(e)
+            if getattr(e, 'public_msg', ''):
+                return api_error(
+                    status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    'Library and group share were created, but failed to save share creator.',
+                )
+            try:
+                seafile_api.remove_repo(repo_id)
+            except Exception:
+                logger.exception('Failed to cleanup library %s after share creator error', repo_id)
+                return api_error(
+                    status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    'Library was created, but failed to complete group sharing.',
+                )
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, 'Internal Server Error')
 
         # for activities
         library_template = request.data.get("library_template", '')

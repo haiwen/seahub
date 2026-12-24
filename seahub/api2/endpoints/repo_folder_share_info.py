@@ -59,6 +59,7 @@ class RepoFolderShareInfo(APIView):
 
         # permission check
         org_id = ''
+        username = request.user.username
         try:
             if is_org_context(request):
                 org_id = request.user.org.org_id
@@ -69,14 +70,12 @@ class RepoFolderShareInfo(APIView):
                 repo_owner = seafile_api.get_repo_owner(repo_id)
                 if not repo_owner:
                     return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+            if not is_repo_admin(username, repo_id, raise_on_error=True):
+                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
         except Exception as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
-
-        username = request.user.username
-        if not is_repo_admin(username, repo_id):
-            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         # get share info
         share_info_list = []
