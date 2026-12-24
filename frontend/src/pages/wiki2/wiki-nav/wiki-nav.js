@@ -221,7 +221,7 @@ class WikiNav extends Component {
               <h2 className="h6 font-weight-normal m-0">{gettext('Other')}</h2>
             </div>
             <div role='button' tabIndex={1} className={classNames('other-op wiki2-trash', { 'mt-0': !pagesLen })} onClick={this.props.toggleTrashDialog}>
-              <span className="d-flex align-items-center mr-2"><Icon symbol="trash" /></span>
+              <span className="d-flex align-items-center mr-2"><Icon symbol="delete" /></span>
               <span className="other-op-label">{gettext('Trash')}</span>
             </div>
           </div>
