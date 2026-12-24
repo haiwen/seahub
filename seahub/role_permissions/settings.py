@@ -90,6 +90,7 @@ DEFAULT_ENABLED_ROLE_PERMISSIONS = {
         # upload traffic limit for org
         'monthly_upload_traffic_limit_per_user': '',
         'can_choose_office_suite': False,
+        'monthly_ai_credit_per_user': 1,
         'can_use_sso_in_multi_tenancy': False,
     },
 }
