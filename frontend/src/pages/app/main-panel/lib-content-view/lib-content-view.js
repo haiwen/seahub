@@ -1084,8 +1084,13 @@ class LibContentView extends React.Component {
   async getAsyncCopyMoveProgress() {
     let { asyncOperationType, asyncCopyMoveTaskId } = this.state;
     try {
-      let res = await seafileAPI.queryAsyncOperationProgress(asyncCopyMoveTaskId);
-      let data = res.data;
+      let data;
+      if (!asyncCopyMoveTaskId) {
+        data = { successful: true };
+      } else {
+        let res = await seafileAPI.queryAsyncOperationProgress(asyncCopyMoveTaskId);
+        data = res.data;
+      }
       if (!this.isCopyMoveProgressPolling || asyncCopyMoveTaskId !== this.state.asyncCopyMoveTaskId) {
         return;
       }
