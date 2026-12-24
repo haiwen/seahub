@@ -22,8 +22,8 @@ from seahub.utils import is_org_context, is_valid_username, is_pro_version
 from seahub.utils.repo import get_repo_owner, normalize_repo_status_code
 from seahub.utils.timeutils import timestamp_to_isoformat_timestr
 from seahub.group.utils import validate_group_name, check_group_name_conflict, \
-    is_group_member, is_group_admin, is_group_owner, is_group_admin_or_owner, \
-    group_id_to_name, set_group_name_cache
+    check_department_name_conflict, is_group_member, is_group_admin, \
+    is_group_owner, is_group_admin_or_owner, group_id_to_name, set_group_name_cache
 from seahub.group.views import remove_group_common
 from seahub.base.models import UserStarredFiles, UserMonitoredRepos, RepoArchiveStatus
 from seahub.base.templatetags.seahub_tags import email2nickname, \
@@ -305,15 +305,29 @@ class Group(APIView):
                     error_msg = 'Permission denied.'
                     return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
-                # Check whether group name is validate.
-                if not validate_group_name(new_group_name):
-                    error_msg = _('Name can only contain letters, numbers, spaces, hyphen, dot, single quote, brackets or underscore.')
-                    return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+                group = ccnet_api.get_group(group_id)
+                if is_pro_version() and group and group.parent_group_id != 0:
+                    new_group_name = new_group_name.strip()
+                    if not new_group_name or not validate_group_name(new_group_name):
+                        error_msg = _('Name can only contain letters, numbers, spaces, hyphen, dot, single quote, brackets or underscore.')
+                        return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-                # Check whether group name is duplicated.
-                if check_group_name_conflict(request, new_group_name):
-                    error_msg = _('There is already a group with that name.')
-                    return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+                    group_org_id = ccnet_api.get_org_id_by_group(group_id)
+                    if check_department_name_conflict(new_group_name, group.parent_group_id,
+                                                      org_id=group_org_id,
+                                                      exclude_group_id=group_id):
+                        error_msg = _('There is already a department with that name at the same level.')
+                        return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+                else:
+                    # Check whether group name is validate.
+                    if not validate_group_name(new_group_name):
+                        error_msg = _('Name can only contain letters, numbers, spaces, hyphen, dot, single quote, brackets or underscore.')
+                        return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
+
+                    # Check whether group name is duplicated.
+                    if check_group_name_conflict(request, new_group_name):
+                        error_msg = _('There is already a group with that name.')
+                        return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
                 ccnet_api.set_group_name(group_id, new_group_name)
                 set_group_name_cache(group_id, new_group_name)

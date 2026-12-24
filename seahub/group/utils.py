@@ -54,6 +54,30 @@ def check_group_name_conflict(request, new_group_name):
 
     return False
 
+
+def check_department_name_conflict(new_group_name, parent_group_id, org_id=None, exclude_group_id=None):
+    """Check if new department name conflicts with existing sibling departments.
+
+    return "True" if conflicted else "False"
+    """
+    if parent_group_id == -1:
+        if org_id is not None and org_id > 0:
+            checked_groups = ccnet_api.get_org_top_groups(org_id)
+        else:
+            checked_groups = ccnet_api.get_top_groups(including_org=False)
+    elif parent_group_id > 0:
+        checked_groups = ccnet_api.get_child_groups(parent_group_id)
+    else:
+        return False
+
+    for g in (checked_groups or []):
+        if exclude_group_id is not None and g.id == exclude_group_id:
+            continue
+        if g.group_name == new_group_name:
+            return True
+
+    return False
+
 def is_group_member(group_id, email, in_structure=None):
 
     group_id = int(group_id)
