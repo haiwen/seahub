@@ -216,7 +216,7 @@ $('#login-form').on('submit', function(){
 $(function() {
     $('#sso').on('click', function() {
         let rememberMe = $("input[name='remember_me']").is(":checked") ? "true" : "false";
-        let baseUrl = "{% url 'sso' %}{% if next %}?next={{ next|escape }}{% endif %}";
+        let baseUrl = "{% url 'sso' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}";
         let url = baseUrl + (baseUrl.includes('?') ? '&' : '?') + "remember_me=" + rememberMe;
         url += encodeURIComponent(document.location.hash);
         window.location = url;
@@ -229,7 +229,7 @@ $(function() {
 $(function() {
     $('#multi_adfs_sso').on('click', function() {
         let rememberMe = $("input[name='remember_me']").is(":checked") ? "true" : "false";
-        let baseUrl = "{% url 'multi_adfs_sso' %}{% if next %}?next={{ next|escape }}{% endif %}";
+        let baseUrl = "{% url 'multi_adfs_sso' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}";
         let url = baseUrl + (baseUrl.includes('?') ? '&' : '?') + "remember_me=" + rememberMe;
         url += encodeURIComponent(document.location.hash);
         window.location = url;
