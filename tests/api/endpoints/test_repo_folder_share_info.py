@@ -9,10 +9,12 @@ from urllib.parse import urlencode
 import pytest
 import seaserv
 from django.urls import reverse
+from pysearpc import SearpcError
 from seaserv import ccnet_api, seafile_api
 
 from seahub.base.templatetags.seahub_tags import email2nickname, email2contact_email
 from seahub.share.models import ExtraSharePermission, RepoShareCreator
+from seahub.share.utils import is_repo_admin
 from seahub.test_utils import BaseTestCase, TRAVIS
 from seahub.utils.db_api import SeafileDB
 
@@ -120,6 +122,29 @@ class RepoFolderShareInfoTest(BaseTestCase):
 
         resp = self.client.get(self.url, {'repo_id': self.repo_id})
         self.assertEqual(403, resp.status_code)
+
+    def test_works_when_org_repo_rpc_is_unavailable(self):
+        self.share_repo_and_folder()
+        ExtraSharePermission.objects.create_share_permission(self.repo_id, self.admin.username, 'admin')
+        rpc_error = SearpcError('cannot find function seafile_get_org_id_by_repo_id.')
+
+        with patch('seaserv.seafserv_threaded_rpc.get_org_id_by_repo_id', side_effect=rpc_error):
+            self.assertTrue(is_repo_admin(self.user.username, self.repo_id))
+            self.assertTrue(is_repo_admin(self.admin.username, self.repo_id))
+
+            self.login_as(self.user)
+            resp = self.client.get(self.url, {'repo_id': self.repo_id})
+            self.assertEqual(200, resp.status_code)
+
+            self.logout()
+            self.login_as(self.admin)
+            resp = self.client.get(self.url, {'repo_id': self.repo_id})
+            self.assertEqual(200, resp.status_code)
+
+            seafile_api.remove_share(self.repo_id, self.user.username, self.admin.username)
+            self.assertFalse(is_repo_admin(self.admin.username, self.repo_id))
+            resp = self.client.get(self.url, {'repo_id': self.repo_id})
+            self.assertEqual(403, resp.status_code)
 
     @pytest.mark.skipif(TRAVIS, reason='Requires department libraries')
     def test_department_admin_can_list_shares_except_owning_group(self):

@@ -229,6 +229,16 @@ class SharedFoldersTest(BaseTestCase):
                                                         share_type='user', share_to=self.admin_user).exists())
         self.assertEqual([share['share_type'] for share in self.list_shared_folders()], ['group'])
 
+    def test_owner_lists_created_folder_share_once(self):
+        self.login_as(self.user)
+        self.create_folder_share('user', {'username': self.admin_user}, 'rw')
+
+        share, = self.list_shared_folders()
+        self.assertTrue(share['is_owner'])
+        self.assertEqual(share['creator_email'], self.user_name)
+        self.assertEqual(share['share_permission'], 'rw')
+
+    @pytest.mark.skipif(TRAVIS, reason='Custom share permissions require Seafile Pro')
     def test_owner_lists_created_folder_share_once_with_custom_permission(self):
         permission = CustomSharePermissions.objects.add_permission(self.repo_id, 'View folder', '', '{}')
         self.login_as(self.user)
@@ -238,6 +248,42 @@ class SharedFoldersTest(BaseTestCase):
         self.assertTrue(share['is_owner'])
         self.assertEqual(share['creator_email'], self.user_name)
         self.assertEqual(share['share_permission_name'], permission.name)
+
+    def test_cross_library_lookup_failure_returns_500_and_recovers(self):
+        creator = self.login_as_library_admin()
+        owned_repo_id = self.create_repo(name='admin-owned', desc='', username=creator)
+        self.addCleanup(self.remove_repo, owned_repo_id)
+        owned_folder = self.create_folder(repo_id=owned_repo_id, parent_dir='/', dirname='owned-dir',
+                                          username=creator)
+        seafile_api.share_subdir_to_user(owned_repo_id, owned_folder, creator, self.user_name, 'r')
+        self.create_folder_share('user', {'username': self.admin_user})
+
+        # Baseline succeeds with both owned and cross-library folder shares.
+        baseline = self.list_shared_folders()
+        self.assertCountEqual([item['repo_id'] for item in baseline], [owned_repo_id, self.repo_id])
+
+        # Transient lookup failure must return 500 instead of silently dropping cross-library shares.
+        with patch('seahub.api2.endpoints.shared_folders.SeafileDB.get_folder_shares_by_virtual_repo_ids',
+                   side_effect=RuntimeError('db unavailable')):
+            resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, 500)
+
+        # Once backend recovers, both shares are returned again.
+        recovered = self.list_shared_folders()
+        self.assertCountEqual([item['repo_id'] for item in recovered], [owned_repo_id, self.repo_id])
+
+    def test_cross_library_lookup_falls_back_to_rpc_when_seafile_db_name_empty(self):
+        self.login_as_library_admin()
+        self.create_folder_share('user', {'username': self.admin_user})
+        self.create_folder_share('group', {'group_id': self.group_id})
+        seafile_api.unshare_subdir_for_user(self.repo_id, self.folder, self.user_name, self.admin_user)
+
+        with patch('seahub.api2.endpoints.shared_folders.SeafileDB._get_seafile_db_name', return_value=''):
+            shares = self.list_shared_folders()
+        self.assertEqual(len(shares), 1)
+        self.assertEqual(shares[0]['share_type'], 'group')
+        self.assertEqual(shares[0]['group_id'], self.group_id)
+        self.assertFalse(shares[0]['is_owner'])
 
     @pytest.mark.skipif(TRAVIS, reason='Requires organization libraries')
     def test_created_folder_shares_are_scoped_to_current_organization(self):

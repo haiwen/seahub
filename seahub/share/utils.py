@@ -76,7 +76,7 @@ def is_repo_admin(username, repo_id):
 
     # repo is shared with user with admin permission
     try:
-        is_org = seafile_api.get_org_id_by_repo_id(repo_id) > 0
+        is_org = seaserv.get_org_id_by_repo_id(repo_id) > 0
         user_share_permission = ExtraSharePermission.objects. \
             get_user_permission(repo_id, username)
         if user_share_permission == PERMISSION_ADMIN and \

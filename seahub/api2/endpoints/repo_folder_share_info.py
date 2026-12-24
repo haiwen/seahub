@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
 
-from seaserv import seafile_api
+from seaserv import seafile_api, get_org_id_by_repo_id
 
 from seahub.api2.utils import api_error
 from seahub.api2.authentication import TokenAuthentication
@@ -57,7 +57,7 @@ class RepoFolderShareInfo(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         # permission check
-        repo_org_id = seafile_api.get_org_id_by_repo_id(repo_id)
+        repo_org_id = get_org_id_by_repo_id(repo_id)
         org_id = ''
         if is_org_context(request):
             org_id = request.user.org.org_id

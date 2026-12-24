@@ -26,6 +26,70 @@ from seahub.share.utils import build_creator_info, delete_share_creator, is_repo
 logger = logging.getLogger(__name__)
 
 
+def _get_live_folder_shares_via_rpc(candidates, origin_repos, is_org, org_id):
+    """Fallback live share lookup via RPC when MySQL SeafileDB is unavailable (e.g. SQLite)."""
+    live_shares = []
+    owner_cache = {}
+    vrepo_cache = {}
+    queried = set()
+
+    for candidate in candidates.values():
+        origin_repo_id = candidate.origin_repo_id
+        if origin_repo_id not in origin_repos:
+            continue
+        shared_repo_id = candidate.shared_repo_id
+        if shared_repo_id not in vrepo_cache:
+            vrepo_cache[shared_repo_id] = seafile_api.get_repo(shared_repo_id)
+        vrepo = vrepo_cache[shared_repo_id]
+        if not vrepo or not vrepo.is_virtual or vrepo.origin_repo_id != origin_repo_id:
+            continue
+
+        if origin_repo_id not in owner_cache:
+            owner_cache[origin_repo_id] = (
+                seafile_api.get_org_repo_owner(origin_repo_id) if is_org
+                else seafile_api.get_repo_owner(origin_repo_id)
+            )
+        repo_owner = owner_cache[origin_repo_id]
+        if not repo_owner:
+            continue
+
+        query_key = (shared_repo_id, candidate.share_type)
+        if query_key in queried:
+            continue
+        queried.add(query_key)
+
+        if candidate.share_type == 'user':
+            items = (
+                seafile_api.list_org_repo_shared_to(org_id, repo_owner, shared_repo_id) if is_org
+                else seafile_api.list_repo_shared_to(repo_owner, shared_repo_id)
+            )
+            for item in items or []:
+                live_shares.append({
+                    'shared_repo_id': shared_repo_id,
+                    'repo_id': origin_repo_id,
+                    'path': vrepo.origin_path,
+                    'share_type': 'user',
+                    'share_to': item.user,
+                    'permission': item.perm,
+                })
+        else:
+            items = (
+                seafile_api.list_org_repo_shared_group(org_id, repo_owner, shared_repo_id) if is_org
+                else seafile_api.list_repo_shared_group_by_user(repo_owner, shared_repo_id)
+            )
+            for item in items or []:
+                live_shares.append({
+                    'shared_repo_id': shared_repo_id,
+                    'repo_id': origin_repo_id,
+                    'path': vrepo.origin_path,
+                    'share_type': 'group',
+                    'share_to': item.group_id,
+                    'permission': item.perm,
+                })
+
+    return live_shares
+
+
 class SharedFolders(APIView):
 
     authentication_classes = (TokenAuthentication, SessionAuthentication)
@@ -88,7 +152,7 @@ class SharedFolders(APIView):
             repo = seafile_api.get_repo(repo_id)
             if not repo:
                 continue
-            repo_org_id = seafile_api.get_org_id_by_repo_id(repo_id)
+            repo_org_id = seaserv.get_org_id_by_repo_id(repo_id)
             if (is_org and repo_org_id != org_id) or (not is_org and repo_org_id > 0):
                 continue
             if not is_repo_admin(username, repo_id):
@@ -102,13 +166,16 @@ class SharedFolders(APIView):
         if virtual_repo_ids:
             try:
                 seafile_db = SeafileDB()
-                live_share_list = (
-                    seafile_db.get_folder_shares_by_virtual_repo_ids(virtual_repo_ids, org_id)
-                    if seafile_db.db_name else []
-                )
+                if seafile_db.db_name:
+                    live_share_list = seafile_db.get_folder_shares_by_virtual_repo_ids(
+                        virtual_repo_ids, org_id)
+                else:
+                    live_share_list = _get_live_folder_shares_via_rpc(
+                        candidates, origin_repos, is_org, org_id)
             except Exception as e:
                 logger.error(e)
-                live_share_list = []
+                error_msg = 'Internal Server Error'
+                return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
             live_shares = {
                 (share['shared_repo_id'], share['share_type'], str(share['share_to']).lower()): share
                 for share in live_share_list
