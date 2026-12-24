@@ -1,5 +1,6 @@
 const paths = require('./paths');
 
+const fileViewDir = '/pages/file-view';
 const sharedFileViewDir = '/pages/shared-file-view';
 
 const entryFiles = {
@@ -7,7 +8,7 @@ const entryFiles = {
   excalidrawEditor: '/excalidraw-editor.js',
   fileHistory: '/file-history.js',
   fileHistoryOld: '/file-history-old.js',
-  fileView: '/file-view.js',
+  fileView: `${fileViewDir}/file-view.js`,
   historyTrashFileView: '/history-trash-file-view.js',
   institutionAdmin: '/institution-admin.js',
   markdownEditor: '/markdown-editor.js',
@@ -42,12 +43,12 @@ const entryFiles = {
   TCView: '/tc-view.js',
   twoFactorSetup: '/two-factor-setup.js',
   uploadLink: '/upload-link.js',
-  viewFileCollaboraOnline: '/view-file-collabora-online.js',
-  viewFileDocument: '/view-file-document.js',
-  viewFileOnlyoffice: '/view-file-onlyoffice.js',
-  viewFileSdoc: '/view-file-sdoc.js',
-  viewFileSpreadsheet: '/view-file-spreadsheet.js',
-  viewFileText: '/view-file-text.js',
+  viewFileCollaboraOnline: `${fileViewDir}/view-file-collabora-online.js`,
+  viewFileDocument: `${fileViewDir}/view-file-document.js`,
+  viewFileOnlyoffice: `${fileViewDir}/view-file-onlyoffice.js`,
+  viewFileSdoc: `${fileViewDir}/view-file-sdoc.js`,
+  viewFileSpreadsheet: `${fileViewDir}/view-file-spreadsheet.js`,
+  viewFileText: `${fileViewDir}/view-file-text.js`,
   wiki: '/wiki.js',
   wiki2: '/wiki2.js',
   wikiViewer: '/pages/wiki-viewer/index.js',
