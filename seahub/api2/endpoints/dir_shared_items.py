@@ -2,6 +2,7 @@
 import logging
 import json
 
+from django.db import DatabaseError
 from django.http import HttpResponse
 from pysearpc import SearpcError
 from rest_framework import status
@@ -449,7 +450,7 @@ class DirSharedItemsEndpoint(APIView):
                             error_msg = _('Library can not be shared with owner')
                             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-                    creator_recorded = share_dir_to_user(repo, path, repo_owner, username, to_user, permission, org_id)
+                    share_dir_to_user(repo, path, repo_owner, username, to_user, permission, org_id)
                     avatar_url, is_default, date_uploaded = api_avatar_url(to_user)
                     result['success'].append({
                         "share_type": "user",
@@ -461,7 +462,7 @@ class DirSharedItemsEndpoint(APIView):
                         },
                         "permission": PERMISSION_READ_WRITE if permission == PERMISSION_ADMIN else permission,
                         "is_admin": permission == PERMISSION_ADMIN,
-                        **build_creator_info(username if creator_recorded else '', nickname_cache, contact_email_cache),
+                        **build_creator_info(username, nickname_cache, contact_email_cache),
                     })
 
                     # send a signal when sharing repo successful
@@ -471,11 +472,11 @@ class DirSharedItemsEndpoint(APIView):
 
                     send_perm_audit_msg('add-repo-perm', username, to_user,
                                         repo_id, path, permission)
-                except SearpcError as e:
+                except (SearpcError, DatabaseError) as e:
                     logger.error(e)
                     result['failed'].append({
                         'email': to_user,
-                        'error_msg': 'Internal Server Error'
+                        'error_msg': getattr(e, 'public_msg', 'Internal Server Error')
                         })
                     continue
 
@@ -547,7 +548,7 @@ class DirSharedItemsEndpoint(APIView):
 
                         repo_owner = seafile_api.get_repo_owner(repo_id)
 
-                    creator_recorded = share_dir_to_group(repo, path, repo_owner, username, gid, permission, org_id)
+                    share_dir_to_group(repo, path, repo_owner, username, gid, permission, org_id)
                     result['success'].append({
                         "share_type": "group",
                         "group_info": {
@@ -556,7 +557,7 @@ class DirSharedItemsEndpoint(APIView):
                         },
                         "permission": PERMISSION_READ_WRITE if permission == PERMISSION_ADMIN else permission,
                         "is_admin": permission == PERMISSION_ADMIN,
-                        **build_creator_info(username if creator_recorded else '', nickname_cache, contact_email_cache),
+                        **build_creator_info(username, nickname_cache, contact_email_cache),
                     })
 
                     share_repo_to_group_successful.send(sender=None,
@@ -566,11 +567,11 @@ class DirSharedItemsEndpoint(APIView):
 
                     send_perm_audit_msg('add-repo-perm', username, gid,
                                         repo_id, path, permission)
-                except SearpcError as e:
+                except (SearpcError, DatabaseError) as e:
                     logger.error(e)
                     result['failed'].append({
                         'group_name': group.group_name,
-                        'error_msg': 'Internal Server Error'
+                        'error_msg': getattr(e, 'public_msg', 'Internal Server Error')
                         })
                     continue
                     

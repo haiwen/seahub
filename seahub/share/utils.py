@@ -74,9 +74,33 @@ def normalize_custom_permission_name(permission):
 
 def is_repo_admin(username, repo_id):
 
+    try:
+        repo_owner = seafile_api.get_repo_owner(repo_id)
+        is_org = False
+        if not repo_owner:
+            repo_owner = seafile_api.get_org_repo_owner(repo_id)
+            is_org = bool(repo_owner)
+    except Exception as e:
+        logger.error(e)
+        return False
+
+    if not repo_owner:
+        logger.error('repo %s owner is None' % repo_id)
+        return False
+
+    # repo owner
+    if username == repo_owner:
+        return True
+
+    # user is department admin
+    if '@seafile_group' in repo_owner:
+        # is group owned repo
+        group_id = int(repo_owner.split('@')[0])
+        if is_group_admin(group_id, username):
+            return True
+
     # repo is shared with user with admin permission
     try:
-        is_org = seaserv.get_org_id_by_repo_id(repo_id) > 0
         user_share_permission = ExtraSharePermission.objects. \
             get_user_permission(repo_id, username)
         if user_share_permission == PERMISSION_ADMIN and \
@@ -93,22 +117,6 @@ def is_repo_admin(username, repo_id):
         logger.error(e)
         return False
 
-    repo_owner = seafile_api.get_repo_owner(repo_id) or seafile_api.get_org_repo_owner(repo_id)
-    if not repo_owner:
-        logger.error('repo %s owner is None' % repo_id)
-        return False
-
-    # repo owner
-    if username == repo_owner:
-        return True
-
-    # user is department admin
-    if '@seafile_group' in repo_owner:
-        # is group owned repo
-        group_id = int(repo_owner.split('@')[0])
-        if is_group_admin(group_id, username):
-            return True
-
     return False
 
 
@@ -122,8 +130,11 @@ def get_shared_repo_id(repo_id, path, owner=None):
     return SeafileDB().get_virtual_repo_id(repo_id, path)
 
 
-def record_share_creator(origin_repo_id, shared_repo_id, share_type, share_to, creator, org_id=None):
+def record_share_creator(origin_repo_id, shared_repo_id, share_type, share_to, creator, org_id=None,
+                         raise_on_error=False):
     if not (origin_repo_id and shared_repo_id and share_to and creator and share_type in ('user', 'group')):
+        if raise_on_error:
+            raise DatabaseError('Invalid share creator metadata.')
         return False
     try:
         RepoShareCreator.objects.set_creator(
@@ -131,6 +142,8 @@ def record_share_creator(origin_repo_id, shared_repo_id, share_type, share_to, c
             org_id if is_valid_org_id(org_id) else -1)
     except DatabaseError:
         logger.exception('Failed to record share creator for library %s', shared_repo_id)
+        if raise_on_error:
+            raise
         return False
     return True
 
@@ -183,12 +196,35 @@ def share_dir_to_user(repo, path, owner, share_from, share_to, permission, org_i
         else:
             shared_repo_id = seafile_api.share_subdir_to_user(
                 repo.repo_id, path, owner, share_to, permission)
-    creator_recorded = record_share_creator(
-        repo.repo_id, shared_repo_id, 'user', share_to, share_from or owner, org_id)
+    try:
+        record_share_creator(
+            repo.repo_id, shared_repo_id, 'user', share_to, share_from or owner, org_id,
+            raise_on_error=True)
+    except DatabaseError:
+        rollback_failed = False
+        try:
+            if is_valid_org_id(org_id):
+                if path == '/':
+                    seaserv.seafserv_threaded_rpc.org_remove_share(org_id, repo.repo_id, owner, share_to)
+                else:
+                    seafile_api.org_unshare_subdir_for_user(org_id, repo.repo_id, path, owner, share_to)
+            else:
+                if path == '/':
+                    seafile_api.remove_share(repo.repo_id, owner, share_to)
+                else:
+                    seafile_api.unshare_subdir_for_user(repo.repo_id, path, owner, share_to)
+        except Exception:
+            rollback_failed = True
+            logger.exception('Failed to rollback user share for library %s', repo.repo_id)
+        if rollback_failed:
+            err = DatabaseError('Share created, but failed to save share creator and rollback.')
+            err.public_msg = 'Share was created, but failed to save share creator.'
+            raise err
+        raise
     if path == '/' and extra_share_permission == PERMISSION_ADMIN:
         ExtraSharePermission.objects.create_share_permission(repo.repo_id, share_to, extra_share_permission)
 
-    return creator_recorded
+    return True
 
 def share_dir_to_group(repo, path, owner, share_from, gid, permission, org_id=None):
     # Share  repo or subdir with group with permission(r, rw, admin).
@@ -212,14 +248,37 @@ def share_dir_to_group(repo, path, owner, share_from, gid, permission, org_id=No
         else:
             shared_repo_id = seafile_api.share_subdir_to_group(
                 repo.repo_id, path, owner, gid, permission)
-    creator_recorded = record_share_creator(
-        repo.repo_id, shared_repo_id, 'group', gid, share_from or owner, org_id)
+    try:
+        record_share_creator(
+            repo.repo_id, shared_repo_id, 'group', gid, share_from or owner, org_id,
+            raise_on_error=True)
+    except DatabaseError:
+        rollback_failed = False
+        try:
+            if is_valid_org_id(org_id):
+                if path == '/':
+                    seafile_api.del_org_group_repo(repo.repo_id, org_id, gid)
+                else:
+                    seafile_api.org_unshare_subdir_for_group(org_id, repo.repo_id, path, owner, gid)
+            else:
+                if path == '/':
+                    seafile_api.unset_group_repo(repo.repo_id, gid, owner)
+                else:
+                    seafile_api.unshare_subdir_for_group(repo.repo_id, path, owner, gid)
+        except Exception:
+            rollback_failed = True
+            logger.exception('Failed to rollback group share for library %s', repo.repo_id)
+        if rollback_failed:
+            err = DatabaseError('Share created, but failed to save share creator and rollback.')
+            err.public_msg = 'Share was created, but failed to save share creator.'
+            raise err
+        raise
 
     # add share permission if between is admin and is extra permission.
     if path == '/' and extra_share_permission == PERMISSION_ADMIN:
         ExtraGroupsSharePermission.objects.create_share_permission(repo.repo_id, gid, extra_share_permission)
 
-    return creator_recorded
+    return True
 
 def update_user_dir_permission(repo_id, path, owner, share_to, permission, org_id=None):
     # Update the user's permission(r, rw, admin) in the repo or subdir.

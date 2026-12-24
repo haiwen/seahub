@@ -7,13 +7,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
 
-from seaserv import seafile_api, get_org_id_by_repo_id
+from seaserv import seafile_api
 
 from seahub.api2.utils import api_error
 from seahub.api2.authentication import TokenAuthentication
 from seahub.api2.throttling import UserRateThrottle
 
 from seahub.constants import PERMISSION_ADMIN
+from seahub.organizations.views import is_org_repo
 from seahub.utils import normalize_dir_path, is_org_context
 from seahub.utils.db_api import SeafileDB
 from seahub.group.utils import group_id_to_name
@@ -57,14 +58,21 @@ class RepoFolderShareInfo(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         # permission check
-        repo_org_id = get_org_id_by_repo_id(repo_id)
         org_id = ''
-        if is_org_context(request):
-            org_id = request.user.org.org_id
-            if repo_org_id != org_id:
-                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
-        elif repo_org_id > 0:
-            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+        try:
+            if is_org_context(request):
+                org_id = request.user.org.org_id
+                if not is_org_repo(org_id, repo_id):
+                    return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+                repo_owner = seafile_api.get_org_repo_owner(repo_id)
+            else:
+                repo_owner = seafile_api.get_repo_owner(repo_id)
+                if not repo_owner:
+                    return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+        except Exception as e:
+            logger.error(e)
+            error_msg = 'Internal Server Error'
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
         username = request.user.username
         if not is_repo_admin(username, repo_id):
@@ -99,7 +107,6 @@ class RepoFolderShareInfo(APIView):
             share_info_list += seafile_db.get_folder_group_share_list(repo_id,
                                                                       org_id)
 
-        repo_owner = seafile_api.get_org_repo_owner(repo_id) if org_id else seafile_api.get_repo_owner(repo_id)
         if repo_owner and '@seafile_group' in repo_owner:
             owner_group_id = repo_owner.split('@')[0]
             share_info_list = [share_info for share_info in share_info_list

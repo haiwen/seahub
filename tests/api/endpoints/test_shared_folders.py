@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 
 import pytest
 from django.urls import reverse
+from pysearpc import SearpcError
 
 from seaserv import ccnet_api, seafile_api
 
@@ -318,3 +319,31 @@ class SharedFoldersTest(BaseTestCase):
         for share in shares:
             self.assertEqual(share['creator_email'], creator)
             self.assertFalse(share['is_owner'])
+
+    @pytest.mark.skipif(TRAVIS, reason='Requires organization libraries')
+    def test_org_repo_ownership_rpc_failure_returns_500_and_recovers(self):
+        creator = self.org_admin.username
+        org_id = self.org.org_id
+        org_repo = self.org_repo
+        org_owner = self.org_user.username
+        self.addCleanup(self.remove_org_repo, org_repo.id)
+
+        share_dir_to_user(org_repo, '/', org_owner, org_owner, creator, 'admin', org_id)
+        recipient = self.create_user()
+        self.addCleanup(self.remove_user, recipient.username)
+        self.create_org_user(email=recipient.username)
+        self.addCleanup(ccnet_api.remove_org_user, org_id, recipient.username)
+        share_dir_to_user(org_repo, self.org_folder, org_owner, creator, recipient.username, 'r', org_id)
+        self.login_as(self.org_admin)
+
+        with patch('seahub.base.middleware.CLOUD_MODE', True), patch('seahub.base.middleware.MULTI_TENANCY', True):
+            baseline = self.list_shared_folders()
+            self.assertEqual([share['repo_id'] for share in baseline], [org_repo.id])
+
+            with patch('seaserv.seafserv_threaded_rpc.get_org_id_by_repo_id',
+                       side_effect=SearpcError('rpc timeout')):
+                resp = self.client.get(self.url)
+            self.assertEqual(resp.status_code, 500)
+
+            recovered = self.list_shared_folders()
+            self.assertEqual([share['repo_id'] for share in recovered], [org_repo.id])

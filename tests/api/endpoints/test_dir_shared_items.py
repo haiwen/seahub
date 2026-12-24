@@ -3,8 +3,10 @@ import json
 from urllib.parse import urlencode
 
 import pytest
+from django.db import DatabaseError
 from django.urls import reverse
 from mock import patch
+from pysearpc import SearpcError
 
 import seaserv
 from seaserv import ccnet_api, seafile_api
@@ -978,3 +980,54 @@ class DirSharedItemsTest(BaseTestCase):
             self.admin.username
         ))
         self.assertEqual(403, resp.status_code)
+
+    def test_creator_write_failure_rolls_back_folder_share_and_allows_retry(self):
+        self.login_as(self.user)
+        url = '/api2/repos/%s/dir/shared_items/?%s' % (self.repo.id, urlencode({'p': self.folder}))
+
+        for share_type, payload in (
+                ('user', {'share_type': 'user', 'username': self.admin.username}),
+                ('group', {'share_type': 'group', 'group_id': self.group.id})):
+            with self.subTest(share_type=share_type):
+                with patch('seahub.share.models.RepoShareCreator.objects.set_creator',
+                           side_effect=DatabaseError('db write failed')):
+                    resp = self.client.put(url, urlencode(payload), 'application/x-www-form-urlencoded')
+                self.assertEqual(200, resp.status_code)
+                data = resp.json()
+                self.assertEqual(data['success'], [])
+                self.assertEqual(len(data['failed']), 1)
+
+                list_resp = self.client.get(
+                    '/api2/repos/%s/dir/shared_items/' % self.repo.id,
+                    {'p': self.folder, 'share_type': share_type},
+                )
+                self.assertEqual(200, list_resp.status_code)
+                self.assertEqual(list_resp.json(), [])
+                self.assertFalse(RepoShareCreator.objects.filter(
+                    origin_repo_id=self.repo.id, share_type=share_type).exists())
+
+                retry_resp = self.client.put(url, urlencode(payload), 'application/x-www-form-urlencoded')
+                self.assertEqual(200, retry_resp.status_code)
+                retry_data = retry_resp.json()
+                self.assertEqual(retry_data['failed'], [])
+                self.assertEqual(len(retry_data['success']), 1)
+                self.assertEqual(retry_data['success'][0]['creator_email'], self.user.username)
+                self.assertTrue(RepoShareCreator.objects.filter(
+                    origin_repo_id=self.repo.id, share_type=share_type).exists())
+
+    def test_creator_write_and_rollback_failure_reports_failed(self):
+        self.login_as(self.user)
+        url = '/api2/repos/%s/dir/shared_items/?%s' % (self.repo.id, urlencode({'p': self.folder}))
+        payload = urlencode({'share_type': 'user', 'username': self.admin.username})
+
+        with patch('seahub.share.models.RepoShareCreator.objects.set_creator',
+                   side_effect=DatabaseError('db write failed')), \
+                patch('seahub.share.utils.seafile_api.unshare_subdir_for_user',
+                      side_effect=SearpcError('rollback failed')):
+            resp = self.client.put(url, payload, 'application/x-www-form-urlencoded')
+
+        self.assertEqual(200, resp.status_code)
+        data = resp.json()
+        self.assertEqual(data['success'], [])
+        self.assertEqual(len(data['failed']), 1)
+        self.assertIn('Share was created', data['failed'][0]['error_msg'])

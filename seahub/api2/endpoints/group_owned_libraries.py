@@ -7,7 +7,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
+from django.db import DatabaseError
 from django.utils.translation import gettext as _
+from pysearpc import SearpcError
 
 from seaserv import seafile_api, ccnet_api
 
@@ -1008,7 +1010,15 @@ class GroupOwnedLibraryUserShare(APIView):
                     })
                     continue
 
-            creator_recorded = share_dir_to_user(repo, path, repo_owner, username, to_user, permission, org_id)
+            try:
+                share_dir_to_user(repo, path, repo_owner, username, to_user, permission, org_id)
+            except (SearpcError, DatabaseError) as e:
+                logger.error(e)
+                result['failed'].append({
+                    'email': to_user,
+                    'error_msg': getattr(e, 'public_msg', 'Internal Server Error')
+                })
+                continue
 
             avatar_url, _, _ = api_avatar_url(to_user)
             
@@ -1018,7 +1028,7 @@ class GroupOwnedLibraryUserShare(APIView):
                 "user_contact_email": email2contact_email(to_user),
                 "permission": permission,
                 "avatar_url": avatar_url,
-                **build_creator_info(username if creator_recorded else '', nickname_cache, contact_email_cache),
+                **build_creator_info(username, nickname_cache, contact_email_cache),
             })
 
             # send a signal when sharing repo successful
@@ -1286,12 +1296,21 @@ class GroupOwnedLibraryGroupShare(APIView):
                     })
                 continue
 
-            creator_recorded = share_dir_to_group(repo, path, repo_owner, username, gid, permission, org_id)
+            try:
+                share_dir_to_group(repo, path, repo_owner, username, gid, permission, org_id)
+            except (SearpcError, DatabaseError) as e:
+                logger.error(e)
+                result['failed'].append({
+                    'group_name': group.group_name,
+                    'error_msg': getattr(e, 'public_msg', 'Internal Server Error')
+                })
+                continue
+
             result['success'].append({
                 "group_id": gid,
                 "group_name": group.group_name,
                 "permission": permission,
-                **build_creator_info(username if creator_recorded else '', nickname_cache, contact_email_cache),
+                **build_creator_info(username, nickname_cache, contact_email_cache),
             })
 
             share_repo_to_group_successful.send(sender=None,

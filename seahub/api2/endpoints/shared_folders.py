@@ -16,6 +16,7 @@ from seaserv import seafile_api, ccnet_api
 from seahub.api2.utils import api_error
 from seahub.api2.authentication import TokenAuthentication
 from seahub.api2.throttling import UserRateThrottle
+from seahub.organizations.views import is_org_repo
 from seahub.profile.models import Profile
 from seahub.utils import is_org_context
 from seahub.utils.db_api import SeafileDB
@@ -148,16 +149,23 @@ class SharedFolders(APIView):
                 candidates[key] = share
 
         origin_repos = {}
-        for repo_id in {share.origin_repo_id for share in candidates.values()}:
-            repo = seafile_api.get_repo(repo_id)
-            if not repo:
-                continue
-            repo_org_id = seaserv.get_org_id_by_repo_id(repo_id)
-            if (is_org and repo_org_id != org_id) or (not is_org and repo_org_id > 0):
-                continue
-            if not is_repo_admin(username, repo_id):
-                continue
-            origin_repos[repo_id] = repo
+        try:
+            for repo_id in {share.origin_repo_id for share in candidates.values()}:
+                repo = seafile_api.get_repo(repo_id)
+                if not repo:
+                    continue
+                if is_org:
+                    if not is_org_repo(org_id, repo_id):
+                        continue
+                elif not seafile_api.get_repo_owner(repo_id):
+                    continue
+                if not is_repo_admin(username, repo_id):
+                    continue
+                origin_repos[repo_id] = repo
+        except Exception as e:
+            logger.error(e)
+            error_msg = 'Internal Server Error'
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
         virtual_repo_ids = {share.shared_repo_id for share in candidates.values()
                             if share.origin_repo_id in origin_repos}

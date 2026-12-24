@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 import pytest
 import seaserv
+from django.db import DatabaseError
 from django.urls import reverse
 from pysearpc import SearpcError
 from seaserv import ccnet_api, seafile_api
@@ -202,6 +203,42 @@ class RepoFolderShareInfoTest(BaseTestCase):
                 self.assertEqual(resp.status_code, 200)
                 self.assertFalse(RepoShareCreator.objects.filter(pk=creator_row.pk).exists())
 
+    @pytest.mark.skipif(TRAVIS, reason='Requires department libraries')
+    def test_department_folder_share_rolls_back_when_creator_write_fails(self):
+        creator = self.user.username
+        self.department_id = ccnet_api.create_group('test_department', creator, parent_group_id=-1)
+        seafile_api.set_group_quota(self.department_id, -2)
+        self.department_repo_id = seafile_api.add_group_owned_repo(self.department_id, 'Department library', 'rw')
+        path = self.create_folder(repo_id=self.department_repo_id, parent_dir='/', dirname='shared',
+                                  username=creator)
+        self.login_as(self.user)
+
+        for share_type, field, recipient in (
+                ('user', 'username', self.admin.username), ('group', 'group_id', self.group_id)):
+            with self.subTest(share_type=share_type):
+                url = reverse(f'api-v2.1-group-owned-library-{share_type}-share', args=[self.department_repo_id])
+                params = {'path': path, field: recipient}
+                with patch('seahub.share.models.RepoShareCreator.objects.set_creator',
+                           side_effect=DatabaseError('db write failed')):
+                    resp = self.client.post(url, params)
+                self.assertEqual(resp.status_code, 200)
+                data = resp.json()
+                self.assertEqual(data['success'], [])
+                self.assertEqual(len(data['failed']), 1)
+
+                list_resp = self.client.get(url, {'path': path})
+                self.assertEqual(list_resp.status_code, 200)
+                self.assertEqual(list_resp.json(), [])
+                self.assertFalse(RepoShareCreator.objects.filter(
+                    origin_repo_id=self.department_repo_id, share_type=share_type, share_to=str(recipient)).exists())
+
+                retry_resp = self.client.post(url, params)
+                self.assertEqual(retry_resp.status_code, 200)
+                retry_data = retry_resp.json()
+                self.assertEqual(retry_data['failed'], [])
+                self.assertEqual(len(retry_data['success']), 1)
+                self.assert_creator(retry_data['success'][0], creator)
+
     def test_creator_persists_after_shared_folder_is_renamed(self):
         creator = self.user.username
         self.login_as(self.user)
@@ -262,6 +299,11 @@ class RepoFolderShareInfoTest(BaseTestCase):
             ('user', f'{self.org_folder}/', recipient, 'r'),
             ('group', f'{self.org_folder}/', self.org_group.id, 'rw'),
         ])
+
+        with patch('seaserv.seafserv_threaded_rpc.get_org_id_by_repo_id',
+                   side_effect=SearpcError('rpc timeout')):
+            resp = self.client.get(self.url, {'repo_id': self.org_repo_id})
+        self.assertEqual(500, resp.status_code)
 
     @pytest.mark.skipif(TRAVIS, reason='Requires organization libraries')
     @patch('seahub.base.middleware.CLOUD_MODE', True)
