@@ -37,6 +37,18 @@ class MetadataManagerTest(BaseTestCase):
         metadata = RepoMetadata.objects.get(repo_id=self.repo_id)
         self.assertTrue(metadata.enabled)
 
+    def test_encrypted_repo_cannot_enable_metadata(self):
+        repo_id = self.create_repo(name='test-encrypted-metadata', desc='',
+                                   username=self.user.username, passwd='test-password')
+        self.addCleanup(self.remove_repo, repo_id)
+        url = reverse('api-v2.1-metadata', args=[repo_id])
+
+        response = self.client.put(url)
+
+        self.assertEqual(403, response.status_code)
+        self.assertEqual({'error_msg': 'Encrypted library does not support metadata.'}, response.json())
+        self.assertFalse(RepoMetadata.objects.filter(repo_id=repo_id, enabled=True).exists())
+
     def test_delete_metadata_manage(self):
         self.client.put(self.management_url)
         resp = self.client.delete(self.management_url)

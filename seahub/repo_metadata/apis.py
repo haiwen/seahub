@@ -128,7 +128,7 @@ class MetadataManage(APIView):
         if not repo:
             error_msg = 'Library %s not found.' % repo_id
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
-        
+
         if repo.is_virtual:
             error_msg = 'Virtual library is not supported.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
@@ -136,6 +136,9 @@ class MetadataManage(APIView):
         if not is_repo_admin(request.user.username, repo_id):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
+
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Encrypted library does not support metadata.')
 
         params = {
             'repo_id': repo_id,
@@ -2371,7 +2374,7 @@ class MetadataTags(APIView):
         metadata = RepoMetadata.objects.filter(repo_id=repo_id).first()
         if not metadata or not metadata.enabled or not metadata.tags_enabled:
             return Response({'results': [], 'metadata': []})
-            
+
 
         repo = seafile_api.get_repo(repo_id)
         if not repo:

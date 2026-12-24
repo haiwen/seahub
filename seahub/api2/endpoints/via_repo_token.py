@@ -22,6 +22,7 @@ from seahub.api2.authentication import RepoAPITokenAuthentication
 from seahub.base.accounts import User, UserPermissions
 from seahub.base.models import FileComment, FileTrash
 from seahub.base.templatetags.seahub_tags import email2nickname
+from seahub.repo_api_tokens.models import RepoAPITokens
 from seahub.repo_api_tokens.utils import get_dir_file_info_list, get_repo_for_link, check_upload_link_target, \
     check_share_link_target
 from seahub.api2.throttling import UserRateThrottle
@@ -110,6 +111,7 @@ class ViaRepoDirView(APIView):
 
     def get(self, request, format=None):
         repo_id = request.repo_api_token_obj.repo_id
+        is_repo_api_token = isinstance(request.repo_api_token_obj, RepoAPITokens)
         # argument check
         recursive = request.GET.get('recursive', '0')
         if recursive not in ('1', '0'):
@@ -168,14 +170,16 @@ class ViaRepoDirView(APIView):
         if recursive == '1':
 
             try:
-                dir_file_info_list = get_dir_file_recursively(repo_id, parent_dir, [])
+                dir_file_info_list = get_dir_file_recursively(
+                    repo_id, parent_dir, [], iso_mtime=not is_repo_api_token)
             except Exception as e:
                 logger.error(e)
                 error_msg = 'Internal Server Error'
                 return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
-            response_dict = {}
-            response_dict['dirent_list'] = []
+            response_dict = {'dirent_list': []}
+            if is_repo_api_token:
+                response_dict.update(repo_id=repo.id, repo_name=repo.repo_name, encrypted=repo.encrypted)
 
             if request_type == 'f':
                 for item in dir_file_info_list:
@@ -215,7 +219,8 @@ class ViaRepoDirView(APIView):
                 # get dir file info list
                 dir_info_list, file_info_list = get_dir_file_info_list(username,
                                                                        request_type, repo, parent_dir, with_thumbnail,
-                                                                       thumbnail_size)
+                                                                       thumbnail_size,
+                                                                       iso_mtime=not is_repo_api_token)
                 all_dir_info_list.extend(dir_info_list)
                 all_file_info_list.extend(file_info_list)
         except Exception as e:
@@ -227,6 +232,8 @@ class ViaRepoDirView(APIView):
         response_dict["user_perm"] = permission
         response_dict["dir_id"] = dir_id
         response_dict["repo_name"] = repo.repo_name
+        if is_repo_api_token:
+            response_dict.update(repo_id=repo.id, encrypted=repo.encrypted)
 
         if request_type == 'f':
             response_dict['dirent_list'] = all_file_info_list
@@ -594,6 +601,8 @@ class RepoInfoView(APIView):
             'file_count': repo.file_count,
             'last_modified': timestamp_to_isoformat_timestr(repo.last_modify),
         }
+        if isinstance(request.repo_api_token_obj, RepoAPITokens):
+            data['encrypted'] = repo.encrypted
         return Response(data)
 
 

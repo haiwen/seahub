@@ -79,6 +79,9 @@ class RepoAPITokensView(APIView):
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
+        if repo.encrypted:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Cannot create API tokens for encrypted libraries.')
+
         rat = RepoAPITokens.objects.filter(app_name=app_name, repo_id=repo_id).first()
         if rat:
             error_msg = 'app: %(app)s token already exists.' % {'app': app_name}
