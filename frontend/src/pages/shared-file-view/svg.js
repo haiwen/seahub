@@ -31,4 +31,3 @@ class FileContent extends React.Component {
 
 const root = createRoot(document.getElementById('wrapper'));
 root.render(<SharedFileViewSVG />);
-

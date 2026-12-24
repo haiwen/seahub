@@ -1,0 +1,26 @@
+{% load render_bundle from webpack_loader %}
+{% if filetype == 'Markdown' %}
+{% render_bundle 'sharedFileViewMarkdown' bundle_ext %}
+{% elif filetype == 'Text' %}
+{% render_bundle 'sharedFileViewText' bundle_ext %}
+{% elif filetype == 'Image' %}
+{% render_bundle 'sharedFileViewImage' bundle_ext %}
+{% elif filetype == 'SVG' %}
+{% render_bundle 'sharedFileViewSVG' bundle_ext %}
+{% elif filetype == 'Video' %}
+{% render_bundle 'sharedFileViewVideo' bundle_ext %}
+{% elif filetype == 'Audio' %}
+{% render_bundle 'sharedFileViewAudio' bundle_ext %}
+{% elif filetype == 'PDF' %}
+{% render_bundle 'sharedFileViewPDF' bundle_ext %}
+{% elif filetype == 'Document' %}
+{% render_bundle 'sharedFileViewDocument' bundle_ext %}
+{% elif filetype == 'SpreadSheet' %}
+{% render_bundle 'sharedFileViewSpreadsheet' bundle_ext %}
+{% elif filetype == 'SDoc' %}
+{% render_bundle 'sharedFileViewSdoc' bundle_ext %}
+{% elif filetype == 'Unknown' %}
+{% render_bundle 'sharedFileViewUnknown' bundle_ext %}
+{% elif filetype == 'Excalidraw' %}
+{% render_bundle 'sharedFileViewExdraw' bundle_ext %}
+{% endif %}
