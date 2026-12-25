@@ -7,7 +7,7 @@ import SysAdmin from '@/pages/sys-admin';
 
 const root = createRoot(document.getElementById('wrapper'));
 root.render(
-  <I18nextProvider value={i18n}>
+  <I18nextProvider i18n={i18n}>
     <LocationProvider history={globalHistory}>
       <SysAdmin />
     </LocationProvider>
