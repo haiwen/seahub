@@ -683,6 +683,8 @@ def file_revisions(request, repo_id):
         can_revert_file = False
 
     if file_type == 'sdoc':
+        if not repo_perm or not parse_repo_perm(repo_perm).can_preview:
+            return render_error(request, _('Permission denied.'))
         file_uuid = get_seadoc_file_uuid(repo, path)
         from seahub.seadoc.utils import gen_seadoc_access_token
         return render(request, 'sdoc_file_revisions.html', {
@@ -695,7 +697,7 @@ def file_revisions(request, repo_id):
             'can_compare': can_compare,
             'can_revert_file': can_revert_file,
             'assets_url': '/api/v2.1/seadoc/download-image/' + file_uuid,
-            'seadoc_access_token': gen_seadoc_access_token(file_uuid, u_filename, username, permission='rw'),
+            'seadoc_access_token': gen_seadoc_access_token(file_uuid, u_filename, username, permission=PERMISSION_READ),
             'seadoc_server_url' : SEADOC_SERVER_URL
         })
 

@@ -15,15 +15,17 @@ from django.utils.html import strip_spaces_between_tags
 from django.utils.http import http_date
 from django.urls import reverse
 
+from seahub.constants import PERMISSION_READ
+from seahub.tags.models import FileUUIDMap
 from seahub.wiki2.models import Wiki2 as Wiki
 from seahub.wiki2.models import Wiki2Publish, Wiki2Settings
-from seahub.utils import get_file_type_and_ext, render_permission_error
+from seahub.utils import get_file_type_and_ext, normalize_file_path, render_permission_error
 from seahub.utils.file_types import SEADOC
 from seahub.auth.decorators import login_required
 from seahub.wiki2.utils import (check_wiki_permission, get_wiki_config,
                                WIKI_CONFIG_PATH, WIKI_CONFIG_FILE_NAME)
 from seahub.views import get_seadoc_file_uuid
-from seahub.utils.repo import get_repo_owner, is_repo_admin, list_user_admin_reops
+from seahub.utils.repo import get_repo_owner, is_repo_admin, list_user_admin_reops, parse_repo_perm
 from seahub.settings import SEADOC_SERVER_URL
 from seahub.seadoc.utils import gen_seadoc_access_token
 from seahub.api2.endpoints.utils import sdoc_export_to_html, convert_file_token
@@ -393,6 +395,7 @@ def wiki_publish_view(request, publish_url, page_id=None):
         return response
 
 
+@login_required
 def wiki_history_view(request, wiki_id):
     """ view wiki history page. for wiki2
     """
@@ -405,22 +408,31 @@ def wiki_history_view(request, wiki_id):
     repo_owner = get_repo_owner(request, wiki_id)
     wiki.owner = repo_owner
 
-    page_id = request.GET.get('page_id')
-
-    if page_id:
-        wiki_config = get_wiki_config(wiki.repo_id, username)
-        pages = wiki_config.get('pages', [])
-        page_info = next(filter(lambda t: t['id'] == page_id, pages), {})
-
     # perm check
     if not check_wiki_permission(wiki, username):
         return render_permission_error(request, 'Permission denied.')
 
+    page_id = request.GET.get('page_id')
+    pages = get_wiki_config(wiki.repo_id, username).get('pages', []) if page_id else []
+    page_info = next((page for page in pages if page.get('id') == page_id), {})
+    path = page_info.get('path')
+    if not isinstance(path, str) or not path:
+        raise Http404
+
     repo_id = wiki.repo_id
     repo = seafile_api.get_repo(repo_id)
-    file_uuid = page_info['docUuid']
+    filePath = normalize_file_path(posixpath.normpath('/' + path.lstrip('/')))
+    filename = posixpath.basename(filePath)
+    permission = seafile_api.check_permission_by_path(repo_id, filePath, username)
+    if not permission or not parse_repo_perm(permission).can_preview:
+        return render_permission_error(request, 'Permission denied.')
+
+    uuid_map = FileUUIDMap.objects.get_fileuuidmap_by_path(
+        repo_id, posixpath.dirname(filePath), filename, is_dir=False)
+    if not uuid_map or str(uuid_map.uuid) != page_info.get('docUuid'):
+        raise Http404
+    file_uuid = str(uuid_map.uuid)
     file_name = page_info['name']
-    filePath = page_info['path']
     wiki_config = json.dumps(page_info)
 
     return render(request, "wiki/wiki_file_revisions.html", {
@@ -430,7 +442,7 @@ def wiki_history_view(request, wiki_id):
         "file_name": file_name,
         "filePath": filePath,
         'assets_url': '/api/v2.1/seadoc/download-image/' + file_uuid,
-        "seadoc_access_token": gen_seadoc_access_token(file_uuid, file_name, username, permission='rw'),
+        "seadoc_access_token": gen_seadoc_access_token(file_uuid, file_name, username, permission=PERMISSION_READ),
         "seadoc_server_url": SEADOC_SERVER_URL
     })
 
