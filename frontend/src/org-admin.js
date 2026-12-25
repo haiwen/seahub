@@ -7,7 +7,7 @@ import Org from '@/pages/org-admin';
 
 const root = createRoot(document.getElementById('wrapper'));
 root.render(
-  <I18nextProvider value={i18n}>
+  <I18nextProvider i18n={i18n}>
     <LocationProvider history={globalHistory}>
       <Org />
     </LocationProvider>
