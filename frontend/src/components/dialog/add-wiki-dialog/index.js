@@ -21,7 +21,6 @@ import {
   getSuggestedIconPage,
   getWikiAiCustomMessageParts,
   getWikiAiErrorMessage,
-  isHomepageWikiIcon,
   normalizeSuggestedIcons,
 } from '../../wiki-card-view/constants-utils';
 import { WikiIconGlyph } from '../../wiki-card-view/wiki-icon';
@@ -48,7 +47,6 @@ class AddWikiDialog extends React.Component {
       options: [myWikiOption],
       selectedColor: DEFAULT_WIKI_COLOR,
       selectedIcon: DEFAULT_WIKI_ICON,
-      pinnedIcon: null,
       isCustomIconPage: true,
       isThinking: false,
       suggestedIcons: [],
@@ -336,13 +334,12 @@ class AddWikiDialog extends React.Component {
 
   openCustomIconPage = () => {
     this.clearNameBlurTimer();
-    this.setState((state) => ({
+    this.setState({
       isCustomIconPage: true,
-      pinnedIcon: isHomepageWikiIcon(state.selectedIcon) ? state.pinnedIcon : state.selectedIcon,
       isThinking: false,
       suggestedIcons: [],
       errorMessage: '',
-    }));
+    });
   };
 
   renderAiCustomMessage = (message) => {
@@ -404,7 +401,6 @@ class AddWikiDialog extends React.Component {
       if (!state.draftSelectedIcon) return null;
       return {
         selectedIcon: state.draftSelectedIcon,
-        pinnedIcon: isHomepageWikiIcon(state.draftSelectedIcon) ? state.pinnedIcon : state.draftSelectedIcon,
         isCustomIconPage: true,
         isIconSelectorOpen: false,
         draftSelectedIcon: null,
@@ -426,11 +422,10 @@ class AddWikiDialog extends React.Component {
       suggestedIconName,
       truncatedSuggestedIconNames,
       name,
-      pinnedIcon,
       selectedColor,
       selectedIcon,
     } = this.state;
-    const iconOptions = getDisplayedWikiIconOptions(pinnedIcon);
+    const iconOptions = getDisplayedWikiIconOptions(selectedIcon);
     const hasSuggestedIcons = suggestedIcons.length > 0;
     const showNoSuggestedIcons = hasSuggestedIconResponse && !hasSuggestedIcons;
     const isSuggestedIconPending = !isCustomIconPage && (isThinking || suggestedIconName !== name.trim());

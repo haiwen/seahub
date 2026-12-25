@@ -18,7 +18,6 @@ import {
   getSuggestedIconPage,
   getWikiAiCustomMessageParts,
   getWikiAiErrorMessage,
-  isHomepageWikiIcon,
   normalizeSuggestedIcons,
   resolveWikiIcon,
 } from '../../wiki-card-view/constants-utils';
@@ -51,7 +50,6 @@ class EditWikiPopover extends React.Component {
       name: props.wiki.name,
       selectedColor: props.wiki.color || DEFAULT_WIKI_COLOR,
       selectedIcon,
-      pinnedIcon: isHomepageWikiIcon(selectedIcon) ? null : selectedIcon,
       isCustomIconPage: true,
       isThinking: false,
       suggestedIcons: [],
@@ -303,14 +301,13 @@ class EditWikiPopover extends React.Component {
 
   openCustomIconPage = () => {
     this.clearNameBlurTimer();
-    this.setState((state) => ({
+    this.setState({
       isCustomIconPage: true,
-      pinnedIcon: isHomepageWikiIcon(state.selectedIcon) ? state.pinnedIcon : state.selectedIcon,
       isThinking: false,
       suggestedIcons: [],
       truncatedSuggestedIconNames: {},
       errorMessage: '',
-    }));
+    });
   };
 
   renderAiCustomMessage = (message) => {
@@ -430,7 +427,6 @@ class EditWikiPopover extends React.Component {
       if (!state.draftSelectedIcon) return null;
       return {
         selectedIcon: state.draftSelectedIcon,
-        pinnedIcon: isHomepageWikiIcon(state.draftSelectedIcon) ? state.pinnedIcon : state.draftSelectedIcon,
         isCustomIconPage: true,
         isIconSelectorOpen: false,
         draftSelectedIcon: null,
@@ -493,14 +489,13 @@ class EditWikiPopover extends React.Component {
       isThinking,
       hasSuggestedIconResponse,
       name,
-      pinnedIcon,
       selectedColor,
       selectedIcon,
       suggestedIcons,
       suggestedIconName,
       truncatedSuggestedIconNames,
     } = this.state;
-    const iconOptions = getDisplayedWikiIconOptions(pinnedIcon);
+    const iconOptions = getDisplayedWikiIconOptions(selectedIcon);
     const hasSuggestedIcons = suggestedIcons.length > 0;
     const showNoSuggestedIcons = hasSuggestedIconResponse && !hasSuggestedIcons;
     const isSuggestedIconPending = !isCustomIconPage && (isThinking || suggestedIconName !== name.trim());
