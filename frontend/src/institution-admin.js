@@ -1,9 +1,8 @@
 import { LocationProvider, globalHistory } from '@gatsbyjs/reach-router';
-import { createRoot } from 'react-dom/client';
+import mountPage from '@/components/mount-page';
 import Institutions from '@/pages/institution-admin';
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(
+mountPage(
   <LocationProvider history={globalHistory}>
     <Institutions />
   </LocationProvider>

@@ -2,13 +2,13 @@ import React from 'react';
 import { navigate } from '@gatsbyjs/reach-router';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
-import { createRoot } from 'react-dom/client';
 import { seafileAPI } from '@/api/seafile-api';
 import ConfirmRestoreRepo from '@/components/dialog/confirm-restore-repo';
 import ErrorTip from '@/components/error-tip';
 import Icon from '@/components/icon';
 import Loading from '@/components/loading';
 import ModalPortal from '@/components/modal-portal';
+import mountPage from '@/components/mount-page';
 import OpIcon from '@/components/op-icon';
 import toaster from '@/components/toast';
 import CommonToolbar from '@/components/toolbar/common-toolbar';
@@ -359,5 +359,4 @@ FolderItem.propTypes = {
   renderFolder: PropTypes.func.isRequired,
 };
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<RepoSnapshot />);
+mountPage(<RepoSnapshot />);

@@ -1,8 +1,8 @@
 import React from 'react';
 import { Button } from 'reactstrap';
-import { createRoot } from 'react-dom/client';
 import Account from '@/components/account';
 import Logo from '@/components/logo';
+import mountPage from '@/components/mount-page';
 import TermsPreviewWidget from '@/components/terms-preview-widget';
 import { gettext } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
@@ -49,5 +49,4 @@ class TCAccept extends React.Component {
   }
 }
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<TCAccept />);
+mountPage(<TCAccept />);

@@ -1,12 +1,12 @@
 import React from 'react';
 import { navigate } from '@gatsbyjs/reach-router';
 import PropTypes from 'prop-types';
-import { createRoot } from 'react-dom/client';
 import { seafileAPI } from '@/api/seafile-api';
 import CleanTrash from '@/components/dialog/clean-trash';
 import Icon from '@/components/icon';
 import Loading from '@/components/loading';
 import ModalPortal from '@/components/modal-portal';
+import mountPage from '@/components/mount-page';
 import toaster from '@/components/toast';
 import CommonToolbar from '@/components/toolbar/common-toolbar';
 import { gettext, siteRoot, mediaUrl, logoPath, logoWidth, logoHeight, siteTitle } from '@/utils/constants';
@@ -456,5 +456,4 @@ FolderItem.propTypes = {
   renderFolder: PropTypes.func.isRequired,
 };
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<RepoFolderTrash />);
+mountPage(<RepoFolderTrash />);

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import mountPage from '@/components/mount-page';
 import SeafileCodeMirror from '@/components/seafile-codemirror';
 import SharedFileView from '@/components/shared-file-view/shared-file-view';
 import SharedFileViewTip from '@/components/shared-file-view/shared-file-view-tip';
@@ -38,5 +38,4 @@ const SharedFileViewText = () => {
   );
 };
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<SharedFileViewText />);
+mountPage(<SharedFileViewText />);

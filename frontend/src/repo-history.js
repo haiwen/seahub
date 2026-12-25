@@ -1,7 +1,6 @@
 import React from 'react';
 import { navigate } from '@gatsbyjs/reach-router';
 import PropTypes from 'prop-types';
-import { createRoot } from 'react-dom/client';
 import { seafileAPI } from '@/api/seafile-api';
 import CommitDetails from '@/components/dialog/commit-details';
 import UpdateRepoCommitLabels from '@/components/dialog/edit-repo-commit-labels';
@@ -9,6 +8,7 @@ import ErrorTip from '@/components/error-tip';
 import Icon from '@/components/icon';
 import Loading from '@/components/loading';
 import ModalPortal from '@/components/modal-portal';
+import mountPage from '@/components/mount-page';
 import Paginator from '@/components/paginator';
 import CommonToolbar from '@/components/toolbar/common-toolbar';
 import { gettext, siteRoot, mediaUrl, logoPath, logoWidth, logoHeight, siteTitle } from '@/utils/constants';
@@ -349,5 +349,4 @@ Item.propTypes = {
   item: PropTypes.object.isRequired,
 };
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<RepoHistory />);
+mountPage(<RepoHistory />);

@@ -1,10 +1,10 @@
 import React from 'react';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
-import { createRoot } from 'react-dom/client';
 import { systemAdminAPI } from '@/api/system-admin-api';
 import Icon from '@/components/icon';
 import Loading from '@/components/loading';
+import mountPage from '@/components/mount-page';
 import CommonToolbar from '@/components/toolbar/common-toolbar';
 import { gettext, siteRoot, mediaUrl, logoPath, logoWidth, logoHeight, siteTitle } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
@@ -280,5 +280,4 @@ FolderItem.propTypes = {
   renderFolder: PropTypes.func.isRequired,
 };
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<RepoSnapshot />);
+mountPage(<RepoSnapshot />);

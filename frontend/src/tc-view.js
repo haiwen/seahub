@@ -1,8 +1,8 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
 import Account from '@/components/account';
 import EmptyTip from '@/components/empty-tip';
 import Logo from '@/components/logo';
+import mountPage from '@/components/mount-page';
 import TermsPreviewWidget from '@/components/terms-preview-widget';
 import { gettext } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
@@ -48,5 +48,4 @@ class TCView extends React.Component {
   }
 }
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<TCView />);
+mountPage(<TCView />);

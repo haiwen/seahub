@@ -1,6 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import mountPage from '@/components/mount-page';
 import PlainMarkdownEditor from '@/pages/plain-markdown-editor';
 
-const root = createRoot(document.getElementById('root'));
-root.render(<PlainMarkdownEditor />);
+mountPage(<PlainMarkdownEditor />, 'root');

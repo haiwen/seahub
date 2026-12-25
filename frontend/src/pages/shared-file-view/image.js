@@ -1,6 +1,6 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
 import Icon from '@/components/icon';
+import mountPage from '@/components/mount-page';
 import SharedFileView from '@/components/shared-file-view/shared-file-view';
 import SharedFileViewTip from '@/components/shared-file-view/shared-file-view-tip';
 import { gettext, siteRoot, enableThumbnailServer } from '@/utils/constants';
@@ -66,5 +66,4 @@ class FileContent extends React.Component {
   }
 }
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<SharedFileViewImage />);
+mountPage(<SharedFileViewImage />);
