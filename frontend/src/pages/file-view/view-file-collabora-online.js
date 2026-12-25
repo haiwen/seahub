@@ -6,8 +6,8 @@ import FileView from '@/components/file-view/file-view';
 import FileViewTip from '@/components/file-view/file-view-tip';
 import SeahubModalHeader from '@/components/seahub-modal-header';
 import toaster from '@/components/toast';
-import { gettext, siteRoot } from './utils/constants';
-import { Utils } from './utils/utils';
+import { gettext, siteRoot } from '@/utils/constants';
+import { Utils } from '@/utils/utils';
 
 const {
   err,
