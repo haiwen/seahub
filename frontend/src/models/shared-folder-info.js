@@ -8,6 +8,10 @@ class SharedFolderInfo {
     this.share_type = object.share_type;
     this.share_permission = object.share_permission;
     this.share_permission_name = object.share_permission_name;
+    this.is_owner = object.is_owner;
+    this.creator_email = object.creator_email || '';
+    this.creator_name = object.creator_name || '';
+    this.creator_contact_email = object.creator_contact_email || '';
     if (object.share_type === 'group') {
       this.group_id = object.group_id;
       this.group_name = object.group_name;

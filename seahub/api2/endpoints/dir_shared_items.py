@@ -2,6 +2,7 @@
 import logging
 import json
 
+from django.db import DatabaseError
 from django.http import HttpResponse
 from pysearpc import SearpcError
 from rest_framework import status
@@ -24,12 +25,13 @@ from seahub.base.templatetags.seahub_tags import email2nickname, \
         email2contact_email
 from seahub.base.accounts import User
 from seahub.group.utils import is_group_member, is_group_admin
-from seahub.share.models import ExtraSharePermission, ExtraGroupsSharePermission
+from seahub.share.models import ExtraSharePermission, ExtraGroupsSharePermission, RepoShareCreator
 from seahub.share.utils import is_repo_admin, share_dir_to_user, \
         share_dir_to_group, update_user_dir_permission, \
         update_group_dir_permission, check_user_share_out_permission, \
-        check_group_share_out_permission, normalize_custom_permission_name
-from seahub.utils import (is_org_context, is_valid_username,
+        check_group_share_out_permission, normalize_custom_permission_name, \
+        get_shared_repo_id, delete_share_creator, build_creator_info
+from seahub.utils import (is_org_context, is_valid_username, normalize_dir_path,
                           send_perm_audit_msg, SeafileDB)
 from seahub.share.signals import share_repo_to_user_successful, share_repo_to_group_successful, \
     change_repo_perm_successful, delete_repo_perm_successful
@@ -52,7 +54,7 @@ class DirSharedItemsEndpoint(APIView):
     permission_classes = (IsAuthenticated,)
     throttle_classes = (UserRateThrottle,)
 
-    def list_user_shared_items(self, request, repo_id, path):
+    def list_user_shared_items(self, request, repo_id, path, include_creator=False):
 
         if is_org_context(request):
             # when calling seafile API to share authority related functions, change the username to repo owner.
@@ -77,9 +79,18 @@ class DirSharedItemsEndpoint(APIView):
 
         # change is_admin to True if user is repo admin.
         admin_users = ExtraSharePermission.objects.get_admin_users_by_repo(repo_id)
+        if not share_items:
+            return []
+        shared_repo_id = None
+        creators = {}
+        if include_creator:
+            shared_repo_id = get_shared_repo_id(repo_id, path, repo_owner)
+            creators = RepoShareCreator.objects.get_creator_map([shared_repo_id], share_type='user')
+        nickname_cache, contact_email_cache = {}, {}
         ret = []
         for item in share_items:
             avatar_url, is_default, date_uploaded = api_avatar_url(item.user)
+            creator = creators.get((shared_repo_id, 'user', item.user.lower()))
             ret.append({
                 "share_type": "user",
                 "user_info": {
@@ -89,11 +100,12 @@ class DirSharedItemsEndpoint(APIView):
                     "avatar_url": avatar_url,
                 },
                 "permission": item.perm,
-                "is_admin": item.user in admin_users
+                "is_admin": item.user in admin_users,
+                **build_creator_info(creator, nickname_cache, contact_email_cache),
             })
         return ret
 
-    def list_group_shared_items(self, request, repo_id, path):
+    def list_group_shared_items(self, request, repo_id, path, include_creator=False):
         if is_org_context(request):
             # when calling seafile API to share authority related functions, change the username to repo owner.
             repo_owner = seafile_api.get_org_repo_owner(repo_id)
@@ -114,6 +126,13 @@ class DirSharedItemsEndpoint(APIView):
             else:
                 share_items = seafile_api.get_shared_groups_for_subdir(repo_id,
                                                                        path, repo_owner)
+        if not share_items:
+            return []
+        shared_repo_id = get_shared_repo_id(repo_id, path, repo_owner)
+        creators = {}
+        if include_creator:
+            creators = RepoShareCreator.objects.get_creator_map([shared_repo_id], share_type='group')
+        nickname_cache, contact_email_cache = {}, {}
         ret = []
         # change is_admin to True if user in admin groups.
         admin_groups = ExtraGroupsSharePermission.objects.get_admin_groups_by_repo(repo_id)
@@ -138,8 +157,11 @@ class DirSharedItemsEndpoint(APIView):
                     else:
                         seafile_api.unshare_subdir_for_group(repo_id, path,
                                                              repo_owner, group_id)
+                if shared_repo_id:
+                    delete_share_creator(repo_id, path, 'group', group_id, shared_repo_id=shared_repo_id)
                 continue
 
+            creator = creators.get((shared_repo_id, 'group', str(group_id)))
             ret.append({
                 "share_type": "group",
                 "group_info": {
@@ -148,6 +170,7 @@ class DirSharedItemsEndpoint(APIView):
                 },
                 "permission": item.perm,
                 "is_admin": group_id in admin_groups,
+                **build_creator_info(creator, nickname_cache, contact_email_cache),
             })
         return ret
 
@@ -181,7 +204,7 @@ class DirSharedItemsEndpoint(APIView):
 
         has_shared = False
         for item in items:
-            if username == item['user_info']['name']:
+            if username.lower() == item['user_info']['name'].lower():
                 has_shared = True
                 break
 
@@ -214,12 +237,13 @@ class DirSharedItemsEndpoint(APIView):
         if seafile_api.get_dir_id_by_path(repo.id, path) is None:
             return api_error(status.HTTP_404_NOT_FOUND, 'Folder %s not found.' % path)
 
+        include_creator = is_repo_admin(request.user.username, repo_id)
         ret = []
         if shared_to_user:
-            ret += self.list_user_shared_items(request, repo_id, path)
+            ret += self.list_user_shared_items(request, repo_id, path, include_creator=include_creator)
 
         if shared_to_group:
-            ret += self.list_group_shared_items(request, repo_id, path)
+            ret += self.list_group_shared_items(request, repo_id, path, include_creator=include_creator)
 
         return HttpResponse(json.dumps(ret), status=200,
                             content_type=json_content_type)
@@ -360,6 +384,7 @@ class DirSharedItemsEndpoint(APIView):
         result = {}
         result['failed'] = []
         result['success'] = []
+        nickname_cache, contact_email_cache = {}, {}
 
         if share_type == 'user':
             share_to_users = request.data.getlist('username')
@@ -372,7 +397,7 @@ class DirSharedItemsEndpoint(APIView):
                     continue
 
                 try:
-                    User.objects.get(email=to_user)
+                    user = User.objects.get(email=to_user)
                 except User.DoesNotExist:
                     result['failed'].append({
                         'email': to_user,
@@ -380,6 +405,7 @@ class DirSharedItemsEndpoint(APIView):
                         })
                     continue
 
+                to_user = user.username
                 if self.has_shared_to_user(request, repo_id, path, to_user):
                     result['failed'].append({
                         'email': to_user,
@@ -409,8 +435,6 @@ class DirSharedItemsEndpoint(APIView):
                         if to_user == repo_owner:
                             error_msg = _('Library can not be shared with owner')
                             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
-
-                        share_dir_to_user(repo, path, repo_owner, username, to_user, permission, org_id)
                     else:
                         if is_org_user(to_user):
                             error_msg = 'User %s is a member of organization.' % to_user
@@ -426,8 +450,7 @@ class DirSharedItemsEndpoint(APIView):
                             error_msg = _('Library can not be shared with owner')
                             return api_error(status.HTTP_400_BAD_REQUEST, error_msg)
 
-                        share_dir_to_user(repo, path, repo_owner, username, to_user, permission, None)
-
+                    share_dir_to_user(repo, path, repo_owner, username, to_user, permission, org_id)
                     avatar_url, is_default, date_uploaded = api_avatar_url(to_user)
                     result['success'].append({
                         "share_type": "user",
@@ -438,7 +461,8 @@ class DirSharedItemsEndpoint(APIView):
                             "avatar_url": avatar_url,
                         },
                         "permission": PERMISSION_READ_WRITE if permission == PERMISSION_ADMIN else permission,
-                        "is_admin": permission == PERMISSION_ADMIN
+                        "is_admin": permission == PERMISSION_ADMIN,
+                        **build_creator_info(username, nickname_cache, contact_email_cache),
                     })
 
                     # send a signal when sharing repo successful
@@ -448,11 +472,11 @@ class DirSharedItemsEndpoint(APIView):
 
                     send_perm_audit_msg('add-repo-perm', username, to_user,
                                         repo_id, path, permission)
-                except SearpcError as e:
+                except (SearpcError, DatabaseError) as e:
                     logger.error(e)
                     result['failed'].append({
                         'email': to_user,
-                        'error_msg': 'Internal Server Error'
+                        'error_msg': getattr(e, 'public_msg', 'Internal Server Error')
                         })
                     continue
 
@@ -514,7 +538,6 @@ class DirSharedItemsEndpoint(APIView):
                             continue
 
                         repo_owner = seafile_api.get_org_repo_owner(repo_id)
-                        share_dir_to_group(repo, path, repo_owner, username, gid, permission, org_id)
                     else:
                         if ccnet_api.get_org_id_by_group(gid) > 0:
                             result['failed'].append({
@@ -524,8 +547,8 @@ class DirSharedItemsEndpoint(APIView):
                             continue
 
                         repo_owner = seafile_api.get_repo_owner(repo_id)
-                        share_dir_to_group(repo, path, repo_owner, username, gid, permission, None)
 
+                    share_dir_to_group(repo, path, repo_owner, username, gid, permission, org_id)
                     result['success'].append({
                         "share_type": "group",
                         "group_info": {
@@ -533,7 +556,8 @@ class DirSharedItemsEndpoint(APIView):
                             "name": group.group_name,
                         },
                         "permission": PERMISSION_READ_WRITE if permission == PERMISSION_ADMIN else permission,
-                        "is_admin": permission == PERMISSION_ADMIN
+                        "is_admin": permission == PERMISSION_ADMIN,
+                        **build_creator_info(username, nickname_cache, contact_email_cache),
                     })
 
                     share_repo_to_group_successful.send(sender=None,
@@ -543,11 +567,11 @@ class DirSharedItemsEndpoint(APIView):
 
                     send_perm_audit_msg('add-repo-perm', username, gid,
                                         repo_id, path, permission)
-                except SearpcError as e:
+                except (SearpcError, DatabaseError) as e:
                     logger.error(e)
                     result['failed'].append({
                         'group_name': group.group_name,
-                        'error_msg': 'Internal Server Error'
+                        'error_msg': getattr(e, 'public_msg', 'Internal Server Error')
                         })
                     continue
                     
@@ -587,6 +611,7 @@ class DirSharedItemsEndpoint(APIView):
                 return api_error(status.HTTP_400_BAD_REQUEST, 'Email %s invalid.' % shared_to)
 
             permission = check_user_share_out_permission(repo_id, path, shared_to, is_org_context(request))
+            shared_repo_id = get_shared_repo_id(repo_id, path, repo_owner)
 
             if is_org_context(request):
                 # when calling seafile API to share authority related functions, change the username to repo owner.
@@ -604,6 +629,9 @@ class DirSharedItemsEndpoint(APIView):
                 else:
                     seafile_api.unshare_subdir_for_user(
                             repo_id, path, repo_owner, shared_to)
+
+            if shared_repo_id:
+                delete_share_creator(repo_id, path, 'user', shared_to, shared_repo_id=shared_repo_id)
 
             # Delete share permission at ExtraSharePermission table.
             if path == '/':
@@ -631,9 +659,14 @@ class DirSharedItemsEndpoint(APIView):
             except ValueError:
                 return api_error(status.HTTP_400_BAD_REQUEST, 'group_id %s invalid' % group_id)
 
+            if (normalize_dir_path(path) == '/' and repo_owner and '@seafile_group' in repo_owner
+                    and repo_owner.split('@')[0] == str(group_id)):
+                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+
             # hacky way to get group repo permission
             is_org = is_org_context(request)
             permission = check_group_share_out_permission(repo_id, path, group_id, is_org)
+            shared_repo_id = get_shared_repo_id(repo_id, path, repo_owner)
 
             if is_org:
                 # when calling seafile API to share authority related functions, change the username to repo owner.
@@ -645,10 +678,13 @@ class DirSharedItemsEndpoint(APIView):
                             org_id, repo_id, path, repo_owner, group_id)
             else:
                 if path == '/':
-                    seafile_api.unset_group_repo(repo_id, group_id, username)
+                    seafile_api.unset_group_repo(repo_id, group_id, repo_owner)
                 else:
                     seafile_api.unshare_subdir_for_group(
                             repo_id, path, repo_owner, group_id)
+
+            if shared_repo_id:
+                delete_share_creator(repo_id, path, 'group', group_id, shared_repo_id=shared_repo_id)
 
             # delete share permission if repo is deleted
             if path == '/':

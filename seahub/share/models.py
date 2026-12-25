@@ -715,6 +715,58 @@ class CustomSharePermissions(models.Model):
         }
 
 
+class RepoShareCreatorManager(models.Manager):
+    def set_creator(self, origin_repo_id, shared_repo_id, share_type, share_to,
+                    creator, org_id=-1):
+        return self.update_or_create(
+            shared_repo_id=shared_repo_id, share_type=share_type,
+            share_to=str(share_to).lower(),
+            defaults={
+                'origin_repo_id': origin_repo_id,
+                'creator': creator.lower(),
+                'org_id': org_id,
+            },
+        )
+
+    def delete_creator(self, shared_repo_id, share_type, share_to):
+        return self.filter(shared_repo_id=shared_repo_id, share_type=share_type,
+                           share_to=str(share_to).lower()).delete()
+
+    def get_creator_map(self, shared_repo_ids, share_type=None):
+        shared_repo_ids = [repo_id for repo_id in shared_repo_ids if repo_id]
+        if not shared_repo_ids:
+            return {}
+        creators = self.filter(shared_repo_id__in=shared_repo_ids)
+        if share_type is not None:
+            creators = creators.filter(share_type=share_type)
+        return {
+            (repo_id, kind, recipient): creator
+            for repo_id, kind, recipient, creator in creators.values_list(
+                'shared_repo_id', 'share_type', 'share_to', 'creator')
+        }
+
+
+class RepoShareCreator(models.Model):
+    origin_repo_id = models.CharField(max_length=36)
+    shared_repo_id = models.CharField(max_length=36)
+    share_type = models.CharField(max_length=10)
+    share_to = LowerCaseCharField(max_length=255)
+    creator = LowerCaseCharField(max_length=255)
+    org_id = models.IntegerField(default=-1)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = RepoShareCreatorManager()
+
+    class Meta:
+        db_table = 'share_reposharecreator'
+        unique_together = (('shared_repo_id', 'share_type', 'share_to'),)
+        indexes = [
+            models.Index(fields=['creator', 'org_id'], name='share_reposharecreator_co_idx'),
+            models.Index(fields=['origin_repo_id', 'share_type'], name='share_reposharecreator_os_idx'),
+            models.Index(fields=['share_type', 'share_to'], name='share_reposharecreator_st_idx'),
+        ]
+
+
 # signal handlers
 
 @receiver(repo_deleted)
@@ -729,3 +781,4 @@ def remove_share_info(sender, **kwargs):
     ExtraGroupsSharePermission.objects.filter(repo_id=repo_id).delete()
 
     CustomSharePermissions.objects.filter(repo_id=repo_id).delete()
+    RepoShareCreator.objects.filter(origin_repo_id=repo_id).delete()

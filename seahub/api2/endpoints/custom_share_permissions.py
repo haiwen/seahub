@@ -12,7 +12,7 @@ from seaserv import seafile_api
 from seahub.api2.authentication import TokenAuthentication
 from seahub.api2.throttling import UserRateThrottle
 from seahub.api2.utils import api_error
-from seahub.share.utils import is_repo_admin, normalize_custom_permission_name
+from seahub.share.utils import is_repo_admin, normalize_custom_permission_name, delete_share_creator
 from seahub.utils.repo import get_repo_owner
 from seahub.share.models import CustomSharePermissions
 from seahub.views import check_folder_permission
@@ -205,6 +205,7 @@ class CustomSharePermissionView(APIView):
         for share in share_items:
             if share.perm == permission:
                 seafile_api.remove_share(repo_id, repo_owner, share.user)
+                delete_share_creator(repo_id, '/', 'user', share.user)
 
         # delete custom permission
         permission_obj.delete()

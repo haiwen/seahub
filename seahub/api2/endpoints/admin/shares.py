@@ -17,7 +17,8 @@ from seahub.share.models import ExtraSharePermission, ExtraGroupsSharePermission
 from seahub.share.utils import update_user_dir_permission, \
         update_group_dir_permission, share_dir_to_user, share_dir_to_group, \
         has_shared_to_user, has_shared_to_group, check_user_share_out_permission, \
-        check_group_share_out_permission, normalize_custom_permission_name
+        check_group_share_out_permission, normalize_custom_permission_name, \
+        get_shared_repo_id, delete_share_creator
 from seahub.share.signals import share_repo_to_user_successful, share_repo_to_group_successful
 
 from seahub.base.accounts import User
@@ -421,6 +422,7 @@ class AdminShares(APIView):
 
             try:
                 permission = check_user_share_out_permission(repo.repo_id, path, email)
+                shared_repo_id = get_shared_repo_id(repo.repo_id, path, repo_owner)
 
                 if path == '/':
                     seafile_api.remove_share(repo.repo_id, repo_owner, email)
@@ -428,6 +430,8 @@ class AdminShares(APIView):
                     seafile_api.unshare_subdir_for_user(
                             repo.repo_id, path, repo_owner, email)
 
+                if shared_repo_id:
+                    delete_share_creator(repo.repo_id, path, 'user', email, shared_repo_id=shared_repo_id)
                 if path == '/':
                     ExtraSharePermission.objects.delete_share_permission(repo.repo_id, 
                                                                          email)
@@ -453,6 +457,7 @@ class AdminShares(APIView):
             try:
 
                 permission = check_group_share_out_permission(repo.repo_id, path, group_id)
+                shared_repo_id = get_shared_repo_id(repo.repo_id, path, repo_owner)
 
                 if path == '/':
                     seafile_api.unset_group_repo(repo.repo_id, group_id, repo_owner)
@@ -460,6 +465,8 @@ class AdminShares(APIView):
                     seafile_api.unshare_subdir_for_group(
                             repo.repo_id, path, repo_owner, group_id)
 
+                if shared_repo_id:
+                    delete_share_creator(repo.repo_id, path, 'group', group_id, shared_repo_id=shared_repo_id)
                 if path == '/':
                     ExtraGroupsSharePermission.objects.delete_share_permission(repo.repo_id, 
                                                                                group_id)

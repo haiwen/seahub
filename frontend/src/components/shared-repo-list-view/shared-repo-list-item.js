@@ -424,12 +424,17 @@ class SharedRepoListItem extends React.Component {
             }
             return operations.filter((op, i, arr) => !(op === 'Divider' && arr[i + 1] === 'Divider'));
           } else {
+            if (isAdmin) {
+              operations.push('Share Admin');
+            }
             operations.push('Unshare');
           }
+        } else if (isAdmin) {
+          operations.push('Share Admin');
         }
       } else {
         if (isRepoOwner || isAdmin) {
-          operations.push('Share');
+          operations.push('Share', 'Share Admin');
         }
         if (isStaff || isRepoOwner || isAdmin) {
           operations.push('Unshare');
@@ -562,6 +567,13 @@ class SharedRepoListItem extends React.Component {
           onClick: this.onToggleStarRepo
         };
       const menuItems = [starItem];
+      if (operations.includes('Share Admin')) {
+        menuItems.push({
+          key: 'Share Admin',
+          label: gettext('Share Admin'),
+          onClick: this.toggleRepoShareAdminDialog
+        });
+      }
       return (
         <div className="d-flex align-items-center lh-1">
           {operations.map(item => {

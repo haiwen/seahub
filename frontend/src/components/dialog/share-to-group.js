@@ -100,6 +100,9 @@ class GroupItem extends React.Component {
             onPermissionChanged={this.onChangeUserPermission}
           />
         </td>
+        <td className="text-truncate" title={item.creator_contact_email || item.creator_email || ''}>
+          {item.creator_name || '--'}
+        </td>
         <td>
           <OpIcon
             id={`delete-icon-${index}`}
@@ -257,6 +260,9 @@ class ShareToGroup extends React.Component {
             'group_info': { 'id': item.group_id, 'name': item.group_name },
             'permission': item.permission,
             'share_type': 'group',
+            'creator_email': item.creator_email || '',
+            'creator_name': item.creator_name || '',
+            'creator_contact_email': item.creator_contact_email || '',
           };
           return sharedItem;
         });
@@ -372,13 +378,21 @@ class ShareToGroup extends React.Component {
   render() {
     const enableAddCustomPermission = isPro && !isSeafilePlus;
     const isDesktop = Utils.isDesktop();
-    const columnWidths = isDesktop ? ['47%', '35%', '18%'] : ['40%', '35%', '25%'];
-    const thead = (
+    const thead = isMobile ? (
       <thead>
         <tr>
-          <th width={columnWidths[0]}>{gettext('Group')}</th>
-          <th width={columnWidths[1]}>{gettext('Permission')}</th>
-          <th width={columnWidths[2]}></th>
+          <th width="40%">{gettext('Group')}</th>
+          <th width="35%">{gettext('Permission')}</th>
+          <th width="25%"></th>
+        </tr>
+      </thead>
+    ) : (
+      <thead>
+        <tr>
+          <th width={isDesktop ? '36%' : '35%'}>{gettext('Group')}</th>
+          <th width={isDesktop ? '27%' : '25%'}>{gettext('Permission')}</th>
+          <th width={isDesktop ? '22%' : '20%'}>{gettext('Creator')}</th>
+          <th width={isDesktop ? '15%' : '20%'}></th>
         </tr>
       </thead>
     );
@@ -412,6 +426,7 @@ class ShareToGroup extends React.Component {
                   onAddCustomPermissionToggle={this.props.onAddCustomPermissionToggle}
                 />
               </td>
+              {!isMobile && <td></td>}
               <td>
                 <Button color="primary" onClick={this.shareToGroup}>{gettext('Submit')}</Button>
               </td>
@@ -421,7 +436,7 @@ class ShareToGroup extends React.Component {
                 let errMessage = item.group_name + ': ' + item.error_msg;
                 return (
                   <tr key={index}>
-                    <td colSpan={3}><p className="error">{errMessage}</p></td>
+                    <td colSpan={isMobile ? 3 : 4}><p className="error">{errMessage}</p></td>
                   </tr>
                 );
               })

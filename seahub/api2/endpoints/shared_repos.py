@@ -21,7 +21,7 @@ from seahub.share.models import ExtraSharePermission, ExtraGroupsSharePermission
         CustomSharePermissions
 from seahub.share.utils import update_user_dir_permission, update_group_dir_permission,\
         check_user_share_out_permission, check_group_share_out_permission, \
-        normalize_custom_permission_name
+        normalize_custom_permission_name, delete_share_creator
 
 logger = logging.getLogger(__name__)
 
@@ -296,9 +296,11 @@ class SharedRepo(APIView):
             try:
                 if org_id:
                     seafile_api.org_remove_share(org_id, repo_id,
-                                                 username, user)
+                                                 repo_owner, user)
                 else:
-                    seafile_api.remove_share(repo_id, username, user)
+                    seafile_api.remove_share(repo_id, repo_owner, user)
+                ExtraSharePermission.objects.delete_share_permission(repo_id, user)
+                delete_share_creator(repo_id, '/', 'user', user)
             except Exception as e:
                 logger.error(e)
                 error_msg = 'Internal Server Error'
@@ -325,7 +327,9 @@ class SharedRepo(APIView):
                 if is_org:
                     seaserv.del_org_group_repo(repo_id, org_id, group_id)
                 else:
-                    seafile_api.unset_group_repo(repo_id, group_id, username)
+                    seafile_api.unset_group_repo(repo_id, group_id, repo_owner)
+                ExtraGroupsSharePermission.objects.delete_share_permission(repo_id, group_id)
+                delete_share_creator(repo_id, '/', 'group', group_id)
             except Exception as e:
                 logger.error(e)
                 error_msg = 'Internal Server Error'

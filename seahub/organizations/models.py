@@ -241,6 +241,8 @@ class OrgAdminSettings(models.Model):
 # handle signal
 @receiver(org_deleted)
 def org_deleted_cb(sender, **kwargs):
+    from seahub.share.models import RepoShareCreator
+
     org_id = kwargs['org_id']
 
     OrgSAMLConfig.objects.filter(org_id=org_id).delete()
@@ -249,3 +251,4 @@ def org_deleted_cb(sender, **kwargs):
     OrgMemberQuota.objects.filter(org_id=org_id).delete()
     OrgQuotaUsage.objects.filter(org_id=org_id).delete()
     OrgLastActivityTime.objects.filter(org_id=org_id).delete()
+    RepoShareCreator.objects.filter(org_id=org_id).delete()

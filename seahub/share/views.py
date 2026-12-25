@@ -14,6 +14,7 @@ from pysearpc import SearpcError
 
 from seahub.share.models import FileShare, UploadLinkShare
 from seahub.share.signals import share_repo_to_user_successful
+from seahub.share.utils import record_share_creator
 from seahub.auth.decorators import login_required, login_required_ajax
 from seahub.base.decorators import require_POST
 from seahub.contacts.signals import mail_sended
@@ -54,6 +55,7 @@ def share_to_group(request, repo, group, permission):
     group_id = group.id
     from_user = request.user.username
 
+    org_id = None
     if is_org_context(request):
         org_id = request.user.org.org_id
         group_repo_ids = seafile_api.get_org_group_repoids(org_id, group.id)
@@ -65,12 +67,12 @@ def share_to_group(request, repo, group, permission):
 
     try:
         if is_org_context(request):
-            org_id = request.user.org.org_id
             seafile_api.add_org_group_repo(repo_id, org_id, group_id,
                                            from_user, permission)
         else:
             seafile_api.set_group_repo(repo_id, group_id, from_user,
                                        permission)
+        record_share_creator(repo.origin_repo_id or repo_id, repo_id, 'group', group_id, from_user, org_id)
         return True
     except Exception as e:
         logger.error(e)
@@ -98,7 +100,6 @@ def share_to_user(request, repo, to_user, permission):
 
     try:
         if is_org_context(request):
-            org_id = request.user.org.org_id
             org_share_repo(org_id, repo_id, from_user, to_user, permission)
         else:
             seafile_api.share_repo(repo_id, from_user, to_user, permission)
@@ -106,6 +107,7 @@ def share_to_user(request, repo, to_user, permission):
         logger.error(e)
         return False
     else:
+        record_share_creator(repo.origin_repo_id or repo_id, repo_id, 'user', to_user, from_user, org_id)
         # send a signal when sharing repo successful
         share_repo_to_user_successful.send(sender=None,
                                            from_user=from_user,
