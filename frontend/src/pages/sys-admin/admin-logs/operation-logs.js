@@ -105,6 +105,7 @@ class Item extends Component {
       case 'user_migrate': return gettext('Migrate User');
       case 'user_activate': return gettext('Activate User');
       case 'user_deactivate': return gettext('Deactivate User');
+      case 'user_update_contact_email': return gettext('Update User Contact Email');
       case 'group_member_add': return gettext('Add User to Group');
       case 'group_member_delete': return gettext('Delete User from Group');
       default: return '';
@@ -178,7 +179,7 @@ class Item extends Component {
 
       case 'user_add':
         detailText = gettext('Added user {user}')
-          .replace('{user}', '<a href="' + userPageUrl + '">' + detail.email + '</a>');
+          .replace('{user}', '<a href="' + userPageUrl + '">' + Utils.HTMLescape(detail.contact_email || detail.email) + '</a>');
         return detailText;
 
       case 'user_delete':
@@ -201,6 +202,20 @@ class Item extends Component {
         detailText = gettext('Deactivated user {user}')
           .replace('{user}', '<a href="' + userPageUrl + '">' + Utils.HTMLescape(detail.contact_email || detail.email) + '</a>');
         return detailText;
+
+      case 'user_update_contact_email': {
+        const userDisplay = Utils.HTMLescape(detail.old_contact_email || detail.email);
+        const userLink = '<a href="' + userPageUrl + '">' + userDisplay + '</a>';
+        if (detail.new_contact_email) {
+          detailText = gettext('Updated user {user} contact email to {new_email}')
+            .replace('{user}', userLink)
+            .replace('{new_email}', '<span class="font-weight-bold">' + Utils.HTMLescape(detail.new_contact_email) + '</span>');
+        } else {
+          detailText = gettext('Cleared user {user} contact email')
+            .replace('{user}', userLink);
+        }
+        return detailText;
+      }
 
       case 'group_member_add':
         detailText = gettext('Added user {user} to group {group}')

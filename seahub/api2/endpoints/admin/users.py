@@ -59,7 +59,7 @@ from seahub.institutions.models import Institution
 from seahub.avatar.templatetags.avatar_tags import api_avatar_url
 from seahub.admin_log.signals import admin_operation
 from seahub.admin_log.models import USER_DELETE, USER_ADD, \
-        USER_ACTIVATE, USER_DEACTIVATE
+        USER_ACTIVATE, USER_DEACTIVATE, USER_UPDATE_CONTACT_EMAIL
 from seahub.api2.endpoints.group_owned_libraries import get_group_id_by_repo_owner
 from seahub.group.utils import group_id_to_name
 from seahub.institutions.models import InstitutionAdmin
@@ -352,6 +352,8 @@ def update_user_info(request, user, password, is_active, is_staff, role,
 
     # update user
     result_code = user.save()
+    if result_code == -1:
+        return result_code
 
     # update additional user info
     if is_pro_version() and role:
@@ -901,7 +903,10 @@ class AdminUsers(APIView):
 
         # send admin operation log signal
         admin_op_detail = {
-            "email": email,
+            # login email, used to link to the user page
+            "email": user_obj.email,
+            # shown in the log page
+            "contact_email": user_info['contact_email'],
         }
         admin_operation.send(sender=None, admin_name=request.user.username,
                              operation=USER_ADD, detail=admin_op_detail)
@@ -1401,6 +1406,10 @@ class AdminUser(APIView):
             return api_error(status.HTTP_400_BAD_REQUEST, _('Unable to reset password.'))
 
         old_is_active = user_obj.is_active
+        old_contact_email = None
+        if contact_email is not None:
+            old_profile = Profile.objects.get_profile_by_user(user_obj.email)
+            old_contact_email = old_profile.contact_email if old_profile and old_profile.contact_email else ''
         try:
             result_code = update_user_info(
                 request,
@@ -1439,6 +1448,18 @@ class AdminUser(APIView):
             operation = USER_ACTIVATE if user_obj.is_active else USER_DEACTIVATE
             admin_operation.send(sender=None, admin_name=request.user.username,
                                  operation=operation, detail=admin_op_detail)
+
+        if contact_email is not None:
+            new_contact_email = contact_email.strip()
+            if old_contact_email != new_contact_email:
+                admin_op_detail = {
+                    # login email, used to link to the user page
+                    "email": user_obj.email,
+                    "old_contact_email": old_contact_email,
+                    "new_contact_email": new_contact_email,
+                }
+                admin_operation.send(sender=None, admin_name=request.user.username,
+                                     operation=USER_UPDATE_CONTACT_EMAIL, detail=admin_op_detail)
 
         update_status_tip = ''
         if is_active is not None:
