@@ -5,7 +5,7 @@ import { compareTwoString } from './compare-two-string';
 import { mediaUrl, gettext, serviceURL, siteRoot, isPro, fileAuditEnabled, canGenerateShareLink, canGenerateUploadLink, shareLinkPasswordMinLength, username, folderPermEnabled, onlyofficeConverterExtensions, enableSeadoc, enableRepoSnapshotLabel,
   enableResetEncryptedRepoPassword, isEmailConfigured, isSystemStaff,
   enableOnlyoffice, onlyofficeEditFileExtension,
-  enableOfficeWebApp, officeWebAppEditFileExtension, enableMultipleOfficeSuite, officeSuiteEditFileExtension } from './constants';
+  enableOfficeWebApp, officeWebAppEditFileExtension, enableMultipleOfficeSuite, officeSuiteEditFileExtension, enableBloxberg } from './constants';
 import PermissionDeniedTip from './permission-denied-tip';
 import TextTranslation from './text-translation';
 
@@ -630,7 +630,7 @@ export const Utils = {
       SHARE, DOWNLOAD, DELETE, RENAME, MOVE, COPY, UNLOCK, LOCK, UNFREEZE_DOCUMENT, FREEZE_DOCUMENT,
       HISTORY, ACCESS_LOG, PROPERTIES, OPEN_WITH, OPEN_WITH_DEFAULT, OPEN_VIA_CLIENT, OPEN_WITH_ONLYOFFICE, ONLYOFFICE_CONVERT,
       CONVERT_AND_EXPORT, CONVERT_TO_MARKDOWN, CONVERT_TO_DOCX, EXPORT_DOCX, EXPORT_MARKDOWN, CONVERT_TO_SDOC, EXPORT_SDOC,
-      STAR, UNSTAR, MORE
+      STAR, UNSTAR, MORE, BLOCKCHAIN_CERTIFY
     } = TextTranslation;
     const permission = dirent.permission;
     const { isCustomPermission, customPermission } = Utils.getUserPermission(permission);
@@ -765,6 +765,9 @@ export const Utils = {
       subOpList.push(PROPERTIES, HISTORY);
       if (isPro && fileAuditEnabled) {
         subOpList.push(ACCESS_LOG);
+      }
+      if (enableBloxberg && isRepoOwner && !currentRepoInfo.encrypted) {
+        subOpList.push(BLOCKCHAIN_CERTIFY);
       }
 
       list.push({ ...MORE, subOpList });
