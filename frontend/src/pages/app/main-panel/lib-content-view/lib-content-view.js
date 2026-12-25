@@ -155,8 +155,6 @@ class LibContentView extends React.Component {
     window.onpopstate = this.onpopstate;
     this.lastModifyTime = new Date();
     this.isNeedUpdateHistoryState = true; // Load, refresh page, switch mode for the first time, no need to set historyState
-    this.currentMoveItemName = '';
-    this.currentMoveItemPath = '';
     this.unsubscribeEventBus = null;
     this.cachedColumns = null;
     this.cachedTableViewColumns = null;
@@ -467,6 +465,8 @@ class LibContentView extends React.Component {
 
   componentWillUnmount() {
     this.stopAsyncCopyMoveProgress();
+    this.onAsyncMoveComplete = null;
+    this.crossRepoMoveInfo = null;
     this.pendingRepoUpdate = null;
     window.onpopstate = this.oldOnpopstate;
     this.direntListRequest = null;
@@ -1084,8 +1084,13 @@ class LibContentView extends React.Component {
   async getAsyncCopyMoveProgress() {
     let { asyncOperationType, asyncCopyMoveTaskId } = this.state;
     try {
-      let res = await seafileAPI.queryAsyncOperationProgress(asyncCopyMoveTaskId);
-      let data = res.data;
+      let data;
+      if (!asyncCopyMoveTaskId) {
+        data = { successful: true };
+      } else {
+        let res = await seafileAPI.queryAsyncOperationProgress(asyncCopyMoveTaskId);
+        data = res.data;
+      }
       if (!this.isCopyMoveProgressPolling || asyncCopyMoveTaskId !== this.state.asyncCopyMoveTaskId) {
         return;
       }
@@ -1119,42 +1124,44 @@ class LibContentView extends React.Component {
 
       if (data.successful) {
         this.stopAsyncCopyMoveProgress();
+        const moveInfo = this.crossRepoMoveInfo && this.crossRepoMoveInfo.taskId === asyncCopyMoveTaskId
+          ? this.crossRepoMoveInfo
+          : null;
+        const onAsyncMoveComplete = moveInfo ? this.onAsyncMoveComplete : null;
+        this.crossRepoMoveInfo = null;
+        this.onAsyncMoveComplete = null;
         this.setState({
           asyncOperationProgress: 0,
           isCopyMoveProgressDialogShow: false,
         }, () => {
-          if (asyncOperationType === 'move') {
-            if (this.currentMoveItemName && this.currentMoveItemPath) {
+          if (asyncOperationType === 'move' && moveInfo) {
+            const { srcRepoId, srcParentDir, dstRepoId, dstParentDir, dirents, isBatchOperation } = moveInfo;
+            if (this.props.repoID === srcRepoId && dirents.length) {
+              const direntPaths = dirents.map(name => Utils.joinPath(srcParentDir, name));
               if (this.state.isTreePanelShown) {
-                this.deleteTreeNode(this.currentMoveItemPath);
+                if (isBatchOperation) {
+                  this.deleteTreeNodes(direntPaths);
+                } else {
+                  this.deleteTreeNode(direntPaths[0]);
+                }
               }
-              this.moveDirent(this.currentMoveItemName);
-              this.currentMoveItemName = '';
-              this.currentMoveItemPath = '';
-            } else if (this.crossRepoMoveInfo && this.props.repoID === this.crossRepoMoveInfo.srcRepoId) {
-              const { srcParentDir, dirents } = this.crossRepoMoveInfo;
-              if (this.state.isTreePanelShown && dirents.length) {
-                const direntPaths = dirents.map(name => Utils.joinPath(srcParentDir, name));
-                this.deleteTreeNodes(direntPaths);
-              }
-              if (this.state.path === srcParentDir && dirents.length) {
-                this.moveDirents(dirents);
+              if (this.state.path === srcParentDir) {
+                if (isBatchOperation) {
+                  this.moveDirents(dirents);
+                } else {
+                  this.moveDirent(direntPaths[0]);
+                }
               }
             }
 
-            if (this.onAsyncMoveComplete) {
-              this.onAsyncMoveComplete();
-              this.onAsyncMoveComplete = null;
+            if (onAsyncMoveComplete) {
+              onAsyncMoveComplete();
             }
 
             // Update starred files path for cross-repo move
-            if (this.crossRepoMoveInfo) {
-              const { srcRepoId, srcParentDir, dstRepoId, dstParentDir, dirents } = this.crossRepoMoveInfo;
-              seafileAPI.updateBatchMoveItemPath(srcRepoId, srcParentDir, dstRepoId, dstParentDir, dirents).catch(() => {
-                // Silently ignore errors, starred files update is not critical
-              });
-              this.crossRepoMoveInfo = null;
-            }
+            seafileAPI.updateBatchMoveItemPath(srcRepoId, srcParentDir, dstRepoId, dstParentDir, dirents).catch(() => {
+              // Silently ignore errors, starred files update is not critical
+            });
           }
 
           let message = gettext('Successfully moved files to another library.');
@@ -1207,8 +1214,6 @@ class LibContentView extends React.Component {
     let taskId = this.state.asyncCopyMoveTaskId;
     seafileAPI.cancelCopyMoveOperation(taskId);
 
-    this.currentMoveItemName = '';
-    this.currentMoveItemPath = '';
     this.onAsyncMoveComplete = null;
     this.crossRepoMoveInfo = null;
     let direntList = this.state.direntList;
@@ -1220,6 +1225,9 @@ class LibContentView extends React.Component {
     let { asyncOperationProgress } = this.state;
     if (asyncOperationProgress !== 100) {
       this.cancelCopyMoveDirent();
+    } else {
+      this.onAsyncMoveComplete = null;
+      this.crossRepoMoveInfo = null;
     }
 
     this.setState({
@@ -1257,8 +1265,11 @@ class LibContentView extends React.Component {
     seafileAPI.moveDir(repoID, destRepo.repo_id, destDirentPath, srcParentDir, dirNames).then(res => {
       if (repoID !== destRepo.repo_id) {
         this.pendingRepoUpdate = null;
+        this.onAsyncMoveComplete = null;
         // Store cross-repo move info for updating starred files after successful move
         this.crossRepoMoveInfo = {
+          taskId: res.data.task_id,
+          isBatchOperation: true,
           srcRepoId: repoID,
           srcParentDir: srcParentDir,
           dstRepoId: destRepo.repo_id,
@@ -1864,6 +1875,8 @@ class LibContentView extends React.Component {
       // Store cross-repo move info for updating starred files after successful move
       const srcDirents = isBatchOperation ? batchFileNames : [dirName];
       this.crossRepoMoveInfo = {
+        taskId,
+        isBatchOperation,
         srcRepoId: repoID,
         srcParentDir: nodeParentPath,
         dstRepoId: targetRepo.repo_id,
@@ -1879,10 +1892,6 @@ class LibContentView extends React.Component {
         isCopyMoveProgressDialogShow: true,
         isCrossRepoMove: repoID !== targetRepo.repo_id,
       }, () => {
-        if (!isBatchOperation) {
-          this.currentMoveItemName = dirName;
-          this.currentMoveItemPath = direntPath;
-        }
         this.startAsyncCopyMoveProgress();
       });
       if (byDialog) {
