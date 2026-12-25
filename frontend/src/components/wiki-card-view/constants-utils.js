@@ -84,10 +84,10 @@ const isHomepageWikiIcon = (icon) => {
   return WIKI_HOMEPAGE_ICONS.includes(resolveWikiIcon(icon));
 };
 
-const getDisplayedWikiIconOptions = (pinnedIcon) => {
-  const resolvedPinnedIcon = resolveWikiIcon(pinnedIcon);
-  const displayedIcons = pinnedIcon && !isHomepageWikiIcon(resolvedPinnedIcon)
-    ? [resolvedPinnedIcon, ...WIKI_HOMEPAGE_ICONS.slice(0, -1)]
+const getDisplayedWikiIconOptions = (selectedIcon) => {
+  const resolvedSelectedIcon = resolveWikiIcon(selectedIcon);
+  const displayedIcons = selectedIcon && !isHomepageWikiIcon(resolvedSelectedIcon)
+    ? [...WIKI_HOMEPAGE_ICONS.slice(0, -1), resolvedSelectedIcon]
     : WIKI_HOMEPAGE_ICONS;
   return displayedIcons.map(icon => WIKI_ICON_OPTIONS_BY_ID.get(icon)).filter(Boolean);
 };
