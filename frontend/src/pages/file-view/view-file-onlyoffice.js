@@ -1,7 +1,7 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
 import FileView from '@/components/file-view/file-view';
 import FileViewTip from '@/components/file-view/file-view-tip';
+import mountPage from '@/components/mount-page';
 
 const {
   err
@@ -58,5 +58,4 @@ class FileContent extends React.Component {
   }
 }
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<ViewFileOnlyoffice />);
+mountPage(<ViewFileOnlyoffice />);

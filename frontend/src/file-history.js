@@ -1,6 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import mountPage from '@/components/mount-page';
 import FileHistory from '@/pages/file-history';
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<FileHistory />);
+mountPage(<FileHistory />);

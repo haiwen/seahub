@@ -1,10 +1,10 @@
 import React, { Suspense } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { MarkdownViewer } from '@seafile/seafile-editor';
-import { createRoot } from 'react-dom/client';
 import i18n from '@/_i18n/i18n-seafile-editor';
 import { seafileAPI } from '@/api/seafile-api';
 import Loading from '@/components/loading';
+import mountPage from '@/components/mount-page';
 import SharedFileView from '@/components/shared-file-view/shared-file-view';
 import SharedFileViewTip from '@/components/shared-file-view/shared-file-view-tip';
 import toaster from '@/components/toast';
@@ -93,5 +93,4 @@ class FileContent extends React.Component {
   }
 }
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<SharedFileViewMarkdown />);
+mountPage(<SharedFileViewMarkdown />);

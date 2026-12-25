@@ -1,5 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import mountPage from '@/components/mount-page';
 import ExcalidrawEdiableViewer from '@/pages/excalidraw-editable-viewer';
 import ExcaliViewer from '@/pages/excalidraw-viewer';
 import { Utils } from '@/utils/utils';
@@ -36,5 +36,4 @@ window.seafile = {
 })();
 
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(canEdit ? <ExcalidrawEdiableViewer /> : <ExcaliViewer />);
+mountPage(canEdit ? <ExcalidrawEdiableViewer /> : <ExcaliViewer />);

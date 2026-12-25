@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
-import { createRoot } from 'react-dom/client';
 import FileView from '@/components/file-view/file-view';
 import Loading from '@/components/loading';
+import mountPage from '@/components/mount-page';
 import ExcaliEditor from '@/pages/excalidraw-editor';
 
 const ViewFileExcaliEditor = () => {
@@ -10,8 +10,7 @@ const ViewFileExcaliEditor = () => {
   );
 };
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(
+mountPage(
   <Suspense fallback={<Loading />}>
     <ViewFileExcaliEditor />
   </Suspense>

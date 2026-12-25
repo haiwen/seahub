@@ -2,7 +2,6 @@ import React from 'react';
 import { DropdownItem } from 'reactstrap';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
-import { createRoot } from 'react-dom/client';
 import { seafileAPI } from '@/api/seafile-api';
 import Account from '@/components/account';
 import CopyMoveDirentProgressDialog from '@/components/dialog/copy-move-dirent-progress-dialog';
@@ -15,6 +14,7 @@ import Icon from '@/components/icon';
 import Loading from '@/components/loading';
 import MobileItemMenu from '@/components/mobile-item-menu';
 import ModalPortal from '@/components/modal-portal';
+import mountPage from '@/components/mount-page';
 import OpElement from '@/components/op-element';
 import OpIcon from '@/components/op-icon';
 import RepoInfoBar from '@/components/repo-info-bar';
@@ -1453,5 +1453,4 @@ GridItem.propTypes = {
   visitFolder: PropTypes.func.isRequired
 };
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<SharedDirView />);
+mountPage(<SharedDirView />);

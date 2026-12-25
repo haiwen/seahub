@@ -1,6 +1,6 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
 import Account from '@/components/account';
+import mountPage from '@/components/mount-page';
 import Notification from '@/components/notification';
 import Subscription from '@/components/subscription';
 import SideNav from '@/components/user-settings/side-nav';
@@ -66,5 +66,4 @@ class UserSubscription extends React.Component {
   }
 }
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<UserSubscription />);
+mountPage(<UserSubscription />);

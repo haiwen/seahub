@@ -1,6 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import mountPage from '@/components/mount-page';
 import Wiki from '@/pages/wiki';
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<Wiki />);
+mountPage(<Wiki />);

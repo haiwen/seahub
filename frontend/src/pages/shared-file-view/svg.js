@@ -1,5 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import mountPage from '@/components/mount-page';
 import SharedFileView from '@/components/shared-file-view/shared-file-view';
 import SharedFileViewTip from '@/components/shared-file-view/shared-file-view-tip';
 
@@ -29,5 +29,4 @@ class FileContent extends React.Component {
   }
 }
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<SharedFileViewSVG />);
+mountPage(<SharedFileViewSVG />);

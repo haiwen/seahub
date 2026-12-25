@@ -1,9 +1,9 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
 import { seafileAPI } from '@/api/seafile-api';
 import FileView from '@/components/file-view/file-view';
 import FileViewTip from '@/components/file-view/file-view-tip';
 import Loading from '@/components/loading';
+import mountPage from '@/components/mount-page';
 import { siteRoot, gettext } from '@/utils/constants';
 
 import '@/css/spreadsheet-file-view.css';
@@ -105,5 +105,4 @@ class FileContent extends React.Component {
   }
 }
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<ViewFileSpreadsheet />);
+mountPage(<ViewFileSpreadsheet />);

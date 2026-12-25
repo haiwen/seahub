@@ -1,9 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { createRoot } from 'react-dom/client';
 import { systemAdminAPI } from '@/api/system-admin-api';
 import Icon from '@/components/icon';
 import Loading from '@/components/loading';
+import mountPage from '@/components/mount-page';
 import Paginator from '@/components/paginator';
 import CommonToolbar from '@/components/toolbar/common-toolbar';
 import { gettext, siteRoot, mediaUrl, logoPath, logoWidth, logoHeight, siteTitle } from '@/utils/constants';
@@ -249,5 +249,4 @@ Item.propTypes = {
   item: PropTypes.object.isRequired,
 };
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<RepoHistory />);
+mountPage(<RepoHistory />);

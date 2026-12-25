@@ -1,9 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { createRoot } from 'react-dom/client';
 import { seafileAPI } from '@/api/seafile-api';
 import FileView from '@/components/file-view/file-view';
 import FileViewTip from '@/components/file-view/file-view-tip';
+import mountPage from '@/components/mount-page';
 import SeafileCodeMirror from '@/components/seafile-codemirror';
 import toaster from '@/components/toast';
 import { gettext } from '@/utils/constants';
@@ -163,5 +163,4 @@ class ViewFileText extends React.Component {
   }
 }
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(<ViewFileText />);
+mountPage(<ViewFileText />);

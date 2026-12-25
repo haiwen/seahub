@@ -1,10 +1,9 @@
 import React from 'react';
 import { LocationProvider, globalHistory } from '@gatsbyjs/reach-router';
-import { createRoot } from 'react-dom/client';
+import mountPage from '@/components/mount-page';
 import App from '@/pages/app';
 
-const root = createRoot(document.getElementById('wrapper'));
-root.render(
+mountPage(
   <LocationProvider history={globalHistory}>
     <App />
   </LocationProvider>
