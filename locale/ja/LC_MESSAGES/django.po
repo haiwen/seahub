@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: seahub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 10:52+0800\n"
+"POT-Creation-Date: 2026-12-25 14:11+0800\n"
 "PO-Revision-Date: 2013-10-25 07:03+0000\n"
 "Last-Translator: kuruton8, 2026\n"
 "Language-Team: Japanese (http://app.transifex.com/haiwen/seahub/language/ja/)\n"
@@ -48,9 +48,11 @@ msgid ""
 msgstr "ログイン失敗: ADFS/SAMLサービスから不正なレスポンスを受け取りました。組織 (会社) の管理者に報告してください。"
 
 #: seahub/adfs_auth/views.py:123 seahub/adfs_auth/views.py:139
-#: seahub/api2/endpoints/admin/users.py:787
-#: seahub/api2/endpoints/admin/users.py:1293 seahub/base/accounts.py:1246
+#: seahub/api2/endpoints/admin/users.py:789
+#: seahub/api2/endpoints/admin/users.py:1298 seahub/base/accounts.py:1246
 #: seahub/forms.py:30 seahub/institutions/api_views.py:202
+#: seahub/invitations/views.py:47 seahub/invitations/views.py:70
+#: seahub/invitations/views.py:80
 msgid "The number of users exceeds the limit."
 msgstr "ユーザー数が上限を超えています。"
 
@@ -107,12 +109,12 @@ msgid ""
 msgstr ""
 
 #: seahub/api2/endpoints/admin/account.py:205
-#: seahub/api2/endpoints/user.py:101 seahub/api2/views.py:375
+#: seahub/api2/endpoints/user.py:101 seahub/api2/views.py:377
 msgid "Name is too long (maximum is 64 characters)"
 msgstr "名前が長すぎます (64字以下)"
 
 #: seahub/api2/endpoints/admin/account.py:209
-#: seahub/api2/endpoints/user.py:105 seahub/api2/views.py:379
+#: seahub/api2/endpoints/user.py:105 seahub/api2/views.py:381
 #: seahub/forms.py:44 seahub/profile/forms.py:27
 msgid "Name should not include '/'."
 msgstr "名前に「/」を含むことはできません。"
@@ -122,8 +124,8 @@ msgid "Login id can't be empty"
 msgstr "ログインIDは空欄にできません"
 
 #: seahub/api2/endpoints/admin/account.py:228
-#: seahub/api2/endpoints/admin/users.py:872
-#: seahub/api2/endpoints/admin/users.py:1321
+#: seahub/api2/endpoints/admin/users.py:874
+#: seahub/api2/endpoints/admin/users.py:1326
 #, python-format
 msgid "Login id %s already exists."
 msgstr "ログインID %s はすでに存在します。"
@@ -137,44 +139,50 @@ msgid "Space quota can't be empty"
 msgstr "利用可能容量は必須項目です。"
 
 #: seahub/api2/endpoints/admin/account.py:257
-#: seahub/api2/endpoints/admin/users.py:1369
-#: seahub/api2/endpoints/admin/users.py:1373
-#: seahub/api2/endpoints/admin/users.py:1386
-#: seahub/api2/endpoints/admin/users.py:1390
+#: seahub/api2/endpoints/admin/users.py:1374
+#: seahub/api2/endpoints/admin/users.py:1378
+#: seahub/api2/endpoints/admin/users.py:1391
+#: seahub/api2/endpoints/admin/users.py:1395
 #: seahub/institutions/api_views.py:174
 msgid "Must be an integer that is greater than or equal to 0."
 msgstr "0以上の整数である必要があります"
 
 #: seahub/api2/endpoints/admin/account.py:316
-#: seahub/api2/endpoints/admin/users.py:1401
-#: seahub/api2/endpoints/admin/users.py:1530 seahub/auth/forms.py:166
+#: seahub/api2/endpoints/admin/users.py:1406
+#: seahub/api2/endpoints/admin/users.py:1551 seahub/auth/forms.py:166
 #: seahub/organizations/api/admin/user_set_password.py:55
 #: seahub/views/sysadmin.py:581
 msgid "Unable to reset password."
 msgstr "パスワードをリセットできません。"
 
 #: seahub/api2/endpoints/admin/address_book/groups.py:82
-#: seahub/api2/endpoints/admin/groups.py:135
-#: seahub/api2/endpoints/admin/groups.py:275
-#: seahub/api2/endpoints/groups.py:237 seahub/api2/endpoints/groups.py:310
-#: seahub/api2/views.py:4654 seahub/group/forms.py:36
+#: seahub/api2/endpoints/admin/groups.py:136
+#: seahub/api2/endpoints/admin/groups.py:281
+#: seahub/api2/endpoints/admin/groups.py:285
+#: seahub/api2/endpoints/groups.py:237 seahub/api2/endpoints/groups.py:312
+#: seahub/api2/endpoints/groups.py:324 seahub/api2/views.py:4710
+#: seahub/group/forms.py:36
 msgid ""
 "Name can only contain letters, numbers, spaces, hyphen, dot, single quote, "
 "brackets or underscore."
 msgstr "名前は文字、数字、スペース、ハイフン、ドット、シングルクォート、ブラケット、アンダースコアのみを使用できます。"
 
-#: seahub/api2/endpoints/admin/address_book/groups.py:87
-#: seahub/api2/endpoints/admin/groups.py:142
-#: seahub/api2/endpoints/admin/groups.py:279
-#: seahub/api2/endpoints/groups.py:242 seahub/api2/endpoints/groups.py:315
-msgid "There is already a group with that name."
-msgstr "該当グループ名は既に存在します。"
+#: seahub/api2/endpoints/admin/address_book/groups.py:118
+#: seahub/api2/endpoints/admin/groups.py:341
+#: seahub/api2/endpoints/admin/groups.py:511
+#: seahub/api2/endpoints/groups.py:319
+#: seahub/organizations/api/address_book/groups.py:128
+#: seahub/organizations/api/admin/groups.py:278
+#: seahub/organizations/api/admin/groups.py:367
+#| msgid "There is already a group with that name."
+msgid "There is already a department with that name at the same level."
+msgstr ""
 
-#: seahub/api2/endpoints/admin/address_book/groups.py:235
+#: seahub/api2/endpoints/admin/address_book/groups.py:249
 msgid "There are libraries in this department."
 msgstr "この部門のライブラリがあります"
 
-#: seahub/api2/endpoints/admin/address_book/groups.py:239
+#: seahub/api2/endpoints/admin/address_book/groups.py:253
 msgid "There are sub-departments in this department."
 msgstr "この部門のサブ部門があります"
 
@@ -186,17 +194,23 @@ msgid "My Library"
 msgstr "マイ・ライブラリ"
 
 #: seahub/api2/endpoints/admin/group_owned_libraries.py:92
-#: seahub/api2/endpoints/admin/libraries.py:224
+#: seahub/api2/endpoints/admin/libraries.py:244
 #: seahub/api2/endpoints/group_libraries.py:211
-#: seahub/api2/endpoints/group_owned_libraries.py:141
-#: seahub/api2/views.py:1146 seahub/api2/views.py:1389
-#: seahub/api2/views.py:4830
+#: seahub/api2/endpoints/group_owned_libraries.py:142
+#: seahub/api2/views.py:1148 seahub/api2/views.py:1391
+#: seahub/api2/views.py:4886
 #| msgid "User %s already exists."
 msgid "Library name already exists."
 msgstr ""
 
-#: seahub/api2/endpoints/admin/groups.py:223
-#: seahub/api2/endpoints/groups.py:341
+#: seahub/api2/endpoints/admin/groups.py:143
+#: seahub/api2/endpoints/admin/groups.py:349
+#: seahub/api2/endpoints/groups.py:242 seahub/api2/endpoints/groups.py:329
+msgid "There is already a group with that name."
+msgstr "該当グループ名は既に存在します。"
+
+#: seahub/api2/endpoints/admin/groups.py:224
+#: seahub/api2/endpoints/groups.py:355
 #, python-format
 msgid "User %s is already group owner."
 msgstr "ユーザー%sはすでにグループ所有者です。"
@@ -214,16 +228,16 @@ msgid ""
 "institution"
 msgstr "機関に%sを追加できませんでした：ユーザーはすでにこの機関に属しています"
 
-#: seahub/api2/endpoints/admin/libraries.py:296 seahub/views/sysadmin.py:792
+#: seahub/api2/endpoints/admin/libraries.py:317 seahub/views/sysadmin.py:795
 msgid "System library can not be deleted."
 msgstr "システムライブラリーは削除できません。"
 
-#: seahub/api2/endpoints/admin/libraries.py:418 seahub/api2/views.py:1912
+#: seahub/api2/endpoints/admin/libraries.py:439 seahub/api2/views.py:1914
 #, python-format
 msgid "Transfer failed: role of %s is %s, can not add library."
 msgstr "ライブラリー転送に失敗しました：%sのロールは%sで、ライブラリーを追加できません。"
 
-#: seahub/api2/endpoints/admin/libraries.py:444 seahub/api2/views.py:1917
+#: seahub/api2/endpoints/admin/libraries.py:465 seahub/api2/views.py:1919
 msgid "Library can not be transferred to owner."
 msgstr "ライブラリは所有者に転送することはできません"
 
@@ -235,9 +249,9 @@ msgstr "チーム  {org.org_name}  が非アクティブになりました"
 
 #: seahub/api2/endpoints/admin/share_links.py:225
 #: seahub/api2/endpoints/repo_share_links.py:155
-#: seahub/api2/endpoints/share_links.py:604
-#: seahub/api2/endpoints/share_links.py:832
-#: seahub/api2/endpoints/via_repo_token.py:3167
+#: seahub/api2/endpoints/share_links.py:609
+#: seahub/api2/endpoints/share_links.py:841
+#: seahub/api2/endpoints/via_repo_token.py:3246
 msgid "There is an associated published library."
 msgstr "関連する公開ライブラリがあります"
 
@@ -258,8 +272,8 @@ msgstr "メール%sが無効"
 #: seahub/api2/endpoints/admin/shares.py:271
 #: seahub/api2/endpoints/dir_shared_items.py:386
 #: seahub/api2/endpoints/dir_shared_items.py:499
-#: seahub/api2/endpoints/group_owned_libraries.py:977
-#: seahub/api2/endpoints/group_owned_libraries.py:1261
+#: seahub/api2/endpoints/group_owned_libraries.py:978
+#: seahub/api2/endpoints/group_owned_libraries.py:1262
 #: seahub/api2/endpoints/repo_share_invitations.py:202
 #, python-format
 #| msgid "This item has been shared to %s."
@@ -292,8 +306,8 @@ msgstr "ユーザ"
 #: seahub/organizations/api/admin/statistics.py:406
 #: seahub/templates/registration/registration_form.html:28
 #: seahub/views/sysadmin.py:252 seahub/views/sysadmin.py:256
-#: seahub/views/sysadmin.py:736 seahub/views/sysadmin.py:867
-#: seahub/views/sysadmin.py:882
+#: seahub/views/sysadmin.py:739 seahub/views/sysadmin.py:870
+#: seahub/views/sysadmin.py:885
 msgid "Name"
 msgstr "氏名"
 
@@ -341,7 +355,7 @@ msgstr "リンクアップロード"
 #: seahub/organizations/api/admin/statistics.py:406
 #: seahub/templates/registration/registration_form.html:32
 #: seahub/views/sysadmin.py:252 seahub/views/sysadmin.py:256
-#: seahub/views/sysadmin.py:865 seahub/views/sysadmin.py:880
+#: seahub/views/sysadmin.py:868 seahub/views/sysadmin.py:883
 msgid "Email"
 msgstr "メールアドレス"
 
@@ -370,95 +384,95 @@ msgstr "スペース使用量"
 #: seahub/base/management/commands/export_users.py:48
 #: seahub/organizations/api/admin/statistics.py:407
 #: seahub/views/sysadmin.py:253 seahub/views/sysadmin.py:257
-#: seahub/views/sysadmin.py:869 seahub/views/sysadmin.py:883
+#: seahub/views/sysadmin.py:872 seahub/views/sysadmin.py:886
 msgid "Space Quota"
 msgstr "スペースクォータ"
 
-#: seahub/api2/endpoints/admin/users.py:648
-#: seahub/api2/endpoints/admin/users.py:685
+#: seahub/api2/endpoints/admin/users.py:650
+#: seahub/api2/endpoints/admin/users.py:687
 #: seahub/organizations/api/admin/users.py:158
 msgid "There are more than 500 users, and sort is not offered."
 msgstr "500人以上のユーザーがいて、並べ替えは提供されていません。"
 
-#: seahub/api2/endpoints/admin/users.py:886
+#: seahub/api2/endpoints/admin/users.py:888
 #, python-format
 msgid "Successfully added user %(user)s."
 msgstr "ユーザー%(user)sが正常に追加されました"
 
-#: seahub/api2/endpoints/admin/users.py:890
+#: seahub/api2/endpoints/admin/users.py:892
 #: seahub/api2/endpoints/admin/users_batch.py:392 seahub/views/sysadmin.py:632
 #, python-format
 msgid "You are invited to join %s"
 msgstr "あなたは「%s」に招待されています。"
 
-#: seahub/api2/endpoints/admin/users.py:894
+#: seahub/api2/endpoints/admin/users.py:896
 #, python-format
 msgid "Successfully added user %(user)s. An email notification has been sent."
 msgstr "ユーザー%(user)sが正常に追加されました。メール通知が送信されました。"
 
-#: seahub/api2/endpoints/admin/users.py:897
+#: seahub/api2/endpoints/admin/users.py:899
 #, python-format
 msgid ""
 "Successfully added user %(user)s. But email notification can not be sent, "
 "because Email service is not properly configured."
 msgstr "ユーザー%(user)sが正常に追加されました。しかし、メール通知を送信できませんでした。メールサービスが適切に設定されていない可能性があります。"
 
-#: seahub/api2/endpoints/admin/users.py:1445
+#: seahub/api2/endpoints/admin/users.py:1466
 msgid "Edit succeeded"
 msgstr "編集完了"
 
-#: seahub/api2/endpoints/admin/users.py:1451 seahub/views/sysadmin.py:529
+#: seahub/api2/endpoints/admin/users.py:1472 seahub/views/sysadmin.py:529
 #, python-format
 msgid "Your account on %s is activated"
 msgstr "%sのあなたのアカウントを有効化しました。"
 
-#: seahub/api2/endpoints/admin/users.py:1458
+#: seahub/api2/endpoints/admin/users.py:1479
 msgid "Edit succeeded, an email has been sent."
 msgstr "編集完了、歓迎メールを送信しました。"
 
-#: seahub/api2/endpoints/admin/users.py:1462
+#: seahub/api2/endpoints/admin/users.py:1483
 msgid ""
 "Edit succeeded, but failed to send email, please check your email "
 "configuration."
 msgstr "編集完了しました。しかし、メール送信に失敗しました。メール設定を確認してください。"
 
-#: seahub/api2/endpoints/admin/users.py:1548 seahub/auth/forms.py:194
+#: seahub/api2/endpoints/admin/users.py:1569 seahub/auth/forms.py:194
 #: seahub/organizations/api/admin/user_set_password.py:80
 #, python-format
 msgid "Reset Password on %s"
 msgstr "%s のパスワード再設定"
 
-#: seahub/api2/endpoints/admin/users.py:1552
+#: seahub/api2/endpoints/admin/users.py:1573
 #: seahub/organizations/api/admin/user_set_password.py:84
 #, python-brace-format
 msgid "A password reset link has been sent to {contact_email}."
 msgstr "パスワードリセットリンクは、{contact_email} に送信されました。"
 
-#: seahub/api2/endpoints/admin/users.py:1570 seahub/views/sysadmin.py:570
+#: seahub/api2/endpoints/admin/users.py:1591 seahub/views/sysadmin.py:570
 #, python-format
 msgid "Password has been reset on %s"
 msgstr "パスワードは「%s」にリセットされました。"
 
-#: seahub/api2/endpoints/admin/users.py:1572
+#: seahub/api2/endpoints/admin/users.py:1593
 #, python-format
 msgid "Successfully reset password, an email has been sent to %(user)s."
 msgstr "パスワードが %(user)s へ正常にリセットされました。メール通知が送信されました。"
 
-#: seahub/api2/endpoints/admin/users.py:1576 seahub/views/sysadmin.py:604
+#: seahub/api2/endpoints/admin/users.py:1597 seahub/views/sysadmin.py:604
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s, but failed to send email to "
 "%(user)s, please check your email configuration."
 msgstr "パスワードが %(passwd)sにリセットされましたが、 %(user)sへのメール送信が失敗しました。,メール設定を確認してください。"
 
-#: seahub/api2/endpoints/admin/users.py:1579
+#: seahub/api2/endpoints/admin/users.py:1600
 #: seahub/organizations/api/admin/user_set_password.py:94
 #: seahub/views/sysadmin.py:608
 #, python-format
 msgid "Successfully reset password to %(passwd)s for user %(user)s."
 msgstr "%(user)sのパスワードを %(passwd)s にリセットしました。"
 
-#: seahub/api2/endpoints/admin/users.py:1582 seahub/views/sysadmin.py:611
+#: seahub/api2/endpoints/admin/users.py:1603 seahub/views/sysadmin.py:611
 #, python-format
 msgid ""
 "Successfully reset password to %(passwd)s for user %(user)s. But email "
@@ -484,13 +498,13 @@ msgstr "ウイルスファイルが見つかりません"
 #: seahub/api2/endpoints/repo_share_invitations.py:213
 #: seahub/api2/endpoints/send_upload_link_email.py:126
 #: seahub/api2/endpoints/send_upload_link_email.py:145
-#: seahub/api2/endpoints/share_links.py:617
+#: seahub/api2/endpoints/share_links.py:622
 #: seahub/api2/endpoints/subscription.py:52
 #: seahub/api2/endpoints/subscription.py:92
 #: seahub/api2/endpoints/subscription.py:129
 #: seahub/api2/endpoints/upload_links.py:336
-#: seahub/api2/endpoints/wiki2.py:521 seahub/api2/endpoints/wiki2.py:549
-#: seahub/api2/endpoints/wiki_pages.py:143 seahub/api2/views.py:4157
+#: seahub/api2/endpoints/wiki2.py:522 seahub/api2/endpoints/wiki2.py:550
+#: seahub/api2/endpoints/wiki_pages.py:143 seahub/api2/views.py:4210
 #: seahub/notifications/models.py:628 seahub/notifications/models.py:669
 #: seahub/notifications/models.py:711 seahub/notifications/models.py:762
 #: seahub/notifications/models.py:818 seahub/notifications/models.py:845
@@ -499,35 +513,34 @@ msgstr "ウイルスファイルが見つかりません"
 #: seahub/notifications/models.py:958 seahub/notifications/models.py:984
 #: seahub/notifications/models.py:1008 seahub/notifications/models.py:1025
 #: seahub/notifications/models.py:1042 seahub/notifications/models.py:1071
-#: seahub/seadoc/apis.py:2923 seahub/share/views.py:186
+#: seahub/seadoc/apis.py:2953 seahub/share/views.py:186
 #: seahub/subscription/views.py:90 seahub/utils/__init__.py:176
-#: seahub/views/__init__.py:843 seahub/views/ajax.py:398
-#: seahub/views/ajax.py:402 seahub/views/sysadmin.py:187
+#: seahub/views/__init__.py:849 seahub/views/sysadmin.py:187
 msgid "Internal Server Error"
 msgstr "サーバ内部エラー"
 
 #: seahub/api2/endpoints/copy_move_task.py:81
 #: seahub/api2/endpoints/move_folder_merge.py:137
-#: seahub/api2/endpoints/via_repo_token.py:1399
+#: seahub/api2/endpoints/via_repo_token.py:1474
 msgid "Destination path is too long."
 msgstr "行き先パスは長すぎます。"
 
 #: seahub/api2/endpoints/copy_move_task.py:91
 #: seahub/api2/endpoints/move_folder_merge.py:133
-#: seahub/api2/endpoints/via_repo_token.py:1395
+#: seahub/api2/endpoints/via_repo_token.py:1470
 msgid "Invalid destination path"
 msgstr "行き先パス名が不正です。"
 
 #: seahub/api2/endpoints/copy_move_task.py:148
 #: seahub/api2/endpoints/move_folder_merge.py:176
 #: seahub/api2/endpoints/repos_batch.py:505
-#: seahub/api2/endpoints/wiki2.py:2032 seahub/api2/endpoints/wiki2.py:2079
-#: seahub/api2/views.py:2005 seahub/api2/views.py:2045
-#: seahub/api2/views.py:2107 seahub/api2/views.py:2152
-#: seahub/api2/views.py:2198 seahub/api2/views.py:2247
-#: seahub/api2/views.py:2715 seahub/api2/views.py:2823
-#: seahub/seadoc/apis.py:431 seahub/seadoc/apis.py:573
-#: seahub/seadoc/apis.py:674 seahub/seadoc/apis.py:3286
+#: seahub/api2/endpoints/wiki2.py:2042 seahub/api2/endpoints/wiki2.py:2092
+#: seahub/api2/views.py:2007 seahub/api2/views.py:2047
+#: seahub/api2/views.py:2109 seahub/api2/views.py:2154
+#: seahub/api2/views.py:2200 seahub/api2/views.py:2249
+#: seahub/api2/views.py:2717 seahub/api2/views.py:2825
+#: seahub/seadoc/apis.py:433 seahub/seadoc/apis.py:596
+#: seahub/seadoc/apis.py:697 seahub/seadoc/apis.py:3319
 msgid "Out of quota."
 msgstr "クォータを超えています"
 
@@ -541,9 +554,9 @@ msgstr "フォルダ %(src)s をフォルダ %(des)s のサブフォルダに移
 #: seahub/api2/endpoints/file.py:518 seahub/api2/endpoints/file.py:594
 #: seahub/api2/endpoints/file.py:739 seahub/api2/endpoints/file.py:852
 #: seahub/api2/endpoints/file.py:965
-#: seahub/api2/endpoints/via_repo_token.py:1139
-#: seahub/api2/endpoints/via_repo_token.py:1279
-#: seahub/api2/endpoints/wiki2.py:867
+#: seahub/api2/endpoints/via_repo_token.py:1214
+#: seahub/api2/endpoints/via_repo_token.py:1354
+#: seahub/api2/endpoints/wiki2.py:868
 msgid "File is locked"
 msgstr "ファイルがロックされています"
 
@@ -552,12 +565,12 @@ msgid "Cancel failed"
 msgstr "キャンセル失敗"
 
 #: seahub/api2/endpoints/dir_shared_items.py:370
-#: seahub/api2/endpoints/group_owned_libraries.py:961
+#: seahub/api2/endpoints/group_owned_libraries.py:962
 msgid "username invalid."
 msgstr "ユーザ名無効"
 
 #: seahub/api2/endpoints/dir_shared_items.py:379
-#: seahub/api2/endpoints/group_owned_libraries.py:970
+#: seahub/api2/endpoints/group_owned_libraries.py:971
 #, python-format
 msgid "User %s not found."
 msgstr "ユーザー%sが見つかりません"
@@ -569,30 +582,32 @@ msgid "Library can not be shared with owner"
 msgstr ""
 
 #: seahub/api2/endpoints/file.py:204 seahub/api2/endpoints/upload_links.py:548
-#: seahub/api2/endpoints/via_repo_token.py:978
-#: seahub/api2/endpoints/wiki2.py:659 seahub/api2/views.py:2053
-#: seahub/seadoc/apis.py:3293
+#: seahub/api2/endpoints/via_repo_token.py:1053
+#: seahub/api2/endpoints/wiki2.py:660 seahub/api2/views.py:2055
+#: seahub/seadoc/apis.py:3326
 msgid "The number of files in library exceeds the limit"
 msgstr "ライブラリ内のファイル数が制限を超えています"
 
 #: seahub/api2/endpoints/file.py:311
 #: seahub/api2/endpoints/file_participants.py:113
 #: seahub/api2/endpoints/file_tag.py:203 seahub/api2/endpoints/file_tag.py:216
-#: seahub/api2/endpoints/share_links.py:597
+#: seahub/api2/endpoints/share_links.py:602
 #: seahub/api2/endpoints/subscription.py:36
 #: seahub/api2/endpoints/subscription.py:72
 #: seahub/api2/endpoints/subscription.py:112
 #: seahub/api2/endpoints/upload_links.py:323
-#: seahub/api2/endpoints/wiki2.py:1721 seahub/api2/endpoints/wikis.py:132
+#: seahub/api2/endpoints/wiki2.py:1722 seahub/api2/endpoints/wikis.py:132
 #: seahub/profile/forms.py:24 seahub/profile/views.py:289
-#: seahub/seadoc/apis.py:2907 seahub/seadoc/views.py:37
+#: seahub/seadoc/apis.py:2937 seahub/seadoc/views.py:37
 #: seahub/seadoc/views.py:91 seahub/seadoc/views.py:174
 #: seahub/seadoc/views.py:223 seahub/subscription/views.py:27
-#: seahub/subscription/views.py:43 seahub/thumbnail/views.py:54
-#: seahub/thumbnail/views.py:124 seahub/views/__init__.py:646
-#: seahub/views/ajax.py:83 seahub/views/ajax.py:113 seahub/views/ajax.py:119
-#: seahub/views/sso.py:259 seahub/views/sysadmin.py:138
-#: seahub/views/sysadmin.py:154 seahub/views/sysadmin.py:183
+#: seahub/subscription/views.py:43 seahub/thumbnail/views.py:56
+#: seahub/thumbnail/views.py:130 seahub/thumbnail/views.py:142
+#: seahub/thumbnail/views.py:154 seahub/views/__init__.py:646
+#: seahub/views/__init__.py:687 seahub/views/ajax.py:81
+#: seahub/views/ajax.py:111 seahub/views/ajax.py:117 seahub/views/sso.py:259
+#: seahub/views/sysadmin.py:138 seahub/views/sysadmin.py:154
+#: seahub/views/sysadmin.py:183
 msgid "Permission denied."
 msgstr "権限がありません。"
 
@@ -608,15 +623,15 @@ msgstr ""
 
 #: seahub/api2/endpoints/file.py:757 seahub/api2/endpoints/file.py:777
 #: seahub/api2/endpoints/file.py:1052
-#: seahub/api2/endpoints/via_repo_token.py:1296
+#: seahub/api2/endpoints/via_repo_token.py:1371
 msgid "File is not locked."
 msgstr "ファイルはロックされていません。"
 
-#: seahub/api2/endpoints/file.py:804 seahub/api2/endpoints/share_links.py:914
+#: seahub/api2/endpoints/file.py:804 seahub/api2/endpoints/share_links.py:923
 msgid "You can not refresh this file's lock."
 msgstr "このファイルのロックを更新することはできません"
 
-#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2914
+#: seahub/api2/endpoints/file_participants.py:120 seahub/seadoc/apis.py:2944
 msgid "The participant already exists."
 msgstr "参加者はすでに存在します。"
 
@@ -636,7 +651,7 @@ msgstr "ユーザー%sはすでにグループメンバーです。"
 
 #: seahub/api2/endpoints/group_members.py:116
 #: seahub/api2/endpoints/group_members.py:367
-#: seahub/api2/endpoints/group_members.py:526 seahub/api2/views.py:1907
+#: seahub/api2/endpoints/group_members.py:526 seahub/api2/views.py:1909
 #: seahub/organizations/api/admin/user_repos.py:50
 #: seahub/organizations/api/admin/user_repos.py:103
 #: seahub/organizations/api/admin/user_two_factor_auth.py:47
@@ -663,13 +678,13 @@ msgid "Email or LoginID"
 msgstr "電子メールまたはログインID"
 
 #: seahub/api2/endpoints/group_members.py:588 seahub/views/sysadmin.py:243
-#: seahub/views/sysadmin.py:351 seahub/views/sysadmin.py:733
-#: seahub/views/sysadmin.py:745 seahub/views/sysadmin.py:893
+#: seahub/views/sysadmin.py:351 seahub/views/sysadmin.py:736
+#: seahub/views/sysadmin.py:748 seahub/views/sysadmin.py:896
 msgid "Failed to export Excel"
 msgstr "Excelのエクスポートに失敗しました。"
 
-#: seahub/api2/endpoints/group_owned_libraries.py:404
-#: seahub/api2/endpoints/group_owned_libraries.py:680
+#: seahub/api2/endpoints/group_owned_libraries.py:405
+#: seahub/api2/endpoints/group_owned_libraries.py:681
 msgid "Permission already exists."
 msgstr "許可が既に存在します。"
 
@@ -693,7 +708,7 @@ msgstr "%sはすでに招待されています。"
 #: seahub/api2/endpoints/invitations.py:68
 #: seahub/api2/endpoints/invitations.py:144
 #: seahub/api2/endpoints/repo_share_invitations.py:178
-#: seahub/api2/endpoints/share_link_auth.py:138 seahub/base/accounts.py:1257
+#: seahub/api2/endpoints/share_link_auth.py:129 seahub/base/accounts.py:1257
 #: seahub/organizations/api/admin/users.py:271
 #, python-format
 msgid "User %s already exists."
@@ -718,79 +733,79 @@ msgid ""
 msgstr "メールの送信に失敗しました。"
 
 #: seahub/api2/endpoints/multi_share_links.py:121
-#: seahub/api2/endpoints/multi_share_links.py:380
-#: seahub/api2/endpoints/share_links.py:359
-#: seahub/api2/endpoints/upload_links.py:172 seahub/share/utils.py:283
+#: seahub/api2/endpoints/multi_share_links.py:384
+#: seahub/api2/endpoints/share_links.py:360
+#: seahub/api2/endpoints/upload_links.py:172 seahub/share/utils.py:309
 msgid "Password is required."
 msgstr "パスワードは入力必須です"
 
 #: seahub/api2/endpoints/multi_share_links.py:126
-#: seahub/api2/endpoints/share_links.py:365
+#: seahub/api2/endpoints/share_links.py:366
 #: seahub/api2/endpoints/upload_links.py:178
-#: seahub/api2/endpoints/webdav_secret.py:60 seahub/share/utils.py:289
+#: seahub/api2/endpoints/webdav_secret.py:60 seahub/share/utils.py:315
 msgid "Password is too short."
 msgstr "パスワードが短すぎます"
 
 #: seahub/api2/endpoints/multi_share_links.py:130
-#: seahub/api2/endpoints/share_links.py:369
+#: seahub/api2/endpoints/share_links.py:370
 #: seahub/api2/endpoints/upload_links.py:182
-#: seahub/api2/endpoints/webdav_secret.py:64 seahub/share/utils.py:291
+#: seahub/api2/endpoints/webdav_secret.py:64 seahub/share/utils.py:317
 msgid "Password is too weak."
 msgstr "パスワードが弱すぎます"
 
 #: seahub/api2/endpoints/multi_share_links.py:134
-#: seahub/api2/endpoints/share_links.py:373
+#: seahub/api2/endpoints/share_links.py:374
 #: seahub/api2/endpoints/upload_links.py:186
-#: seahub/api2/endpoints/webdav_secret.py:52 seahub/share/utils.py:293
+#: seahub/api2/endpoints/webdav_secret.py:52 seahub/share/utils.py:319
 msgid ""
 "Password can only contain number, upper letter, lower letter and other "
 "symbols."
 msgstr "パスワードは数字、大文字、小文字、その他の記号のみを使用できます。"
 
 #: seahub/api2/endpoints/multi_share_links.py:157
-#: seahub/api2/endpoints/multi_share_links.py:403
-#: seahub/api2/endpoints/share_links.py:396
-#: seahub/api2/endpoints/share_links.py:745
+#: seahub/api2/endpoints/multi_share_links.py:407
+#: seahub/api2/endpoints/share_links.py:397
+#: seahub/api2/endpoints/share_links.py:754
 #: seahub/api2/endpoints/upload_links.py:209
-#: seahub/api2/endpoints/upload_links.py:405 seahub/api2/views.py:3717
-#: seahub/share/utils.py:312
+#: seahub/api2/endpoints/upload_links.py:405 seahub/api2/views.py:3770
+#: seahub/share/utils.py:338
 #, python-format
 msgid "Expire days should be greater or equal to %s"
 msgstr "有効期限は%s以上である必要があります"
 
 #: seahub/api2/endpoints/multi_share_links.py:162
-#: seahub/api2/endpoints/multi_share_links.py:409
-#: seahub/api2/endpoints/share_links.py:402
-#: seahub/api2/endpoints/share_links.py:751
+#: seahub/api2/endpoints/multi_share_links.py:413
+#: seahub/api2/endpoints/share_links.py:403
+#: seahub/api2/endpoints/share_links.py:760
 #: seahub/api2/endpoints/upload_links.py:215
-#: seahub/api2/endpoints/upload_links.py:411 seahub/api2/views.py:3723
-#: seahub/share/utils.py:314
+#: seahub/api2/endpoints/upload_links.py:411 seahub/api2/views.py:3776
+#: seahub/share/utils.py:340
 #, python-format
 msgid "Expire days should be less than or equal to %s"
 msgstr "有効期限は%s以下である必要があります"
 
 #: seahub/api2/endpoints/multi_share_links.py:182
-#: seahub/api2/endpoints/multi_share_links.py:431
-#: seahub/api2/endpoints/share_links.py:424
-#: seahub/api2/endpoints/share_links.py:775
+#: seahub/api2/endpoints/multi_share_links.py:435
+#: seahub/api2/endpoints/share_links.py:425
+#: seahub/api2/endpoints/share_links.py:784
 #: seahub/api2/endpoints/upload_links.py:237
-#: seahub/api2/endpoints/upload_links.py:435 seahub/share/utils.py:335
+#: seahub/api2/endpoints/upload_links.py:435 seahub/share/utils.py:361
 #, python-format
 msgid "Expiration time should be later than %s."
 msgstr "有効期限は%sより遅くする必要があります"
 
 #: seahub/api2/endpoints/multi_share_links.py:191
-#: seahub/api2/endpoints/multi_share_links.py:440
-#: seahub/api2/endpoints/share_links.py:433
-#: seahub/api2/endpoints/share_links.py:784
+#: seahub/api2/endpoints/multi_share_links.py:444
+#: seahub/api2/endpoints/share_links.py:434
+#: seahub/api2/endpoints/share_links.py:793
 #: seahub/api2/endpoints/upload_links.py:246
-#: seahub/api2/endpoints/upload_links.py:444 seahub/share/utils.py:337
+#: seahub/api2/endpoints/upload_links.py:444 seahub/share/utils.py:363
 #, python-format
 msgid "Expiration time should be earlier than %s."
 msgstr "有効期限は%sより早くする必要があります"
 
 #: seahub/api2/endpoints/query_copy_move_progress.py:47
-#: seahub/seadoc/apis.py:727
+#: seahub/seadoc/apis.py:750
 #: seahub/templates/remote_user/create_unknown_user_false.html:4
 #: seahub/templates/remote_user/error.html:4
 msgid "Error"
@@ -817,11 +832,11 @@ msgstr "このライブラリのパスワードをリセットできません。
 msgid "New password of library %s"
 msgstr "ライブラリ%sの新しいパスワード"
 
-#: seahub/api2/endpoints/repo_set_password.py:69 seahub/api2/views.py:4154
+#: seahub/api2/endpoints/repo_set_password.py:69 seahub/api2/views.py:4207
 msgid "Wrong password"
 msgstr "パスワードが違います。"
 
-#: seahub/api2/endpoints/repo_set_password.py:75 seahub/api2/views.py:4160
+#: seahub/api2/endpoints/repo_set_password.py:75 seahub/api2/views.py:4213
 msgid "Decrypt library error"
 msgstr "ライブラリ復号化エラー"
 
@@ -892,23 +907,23 @@ msgstr "メールが無効"
 msgid "Password for the upload link on %s"
 msgstr ""
 
-#: seahub/api2/endpoints/share_link_auth.py:147
+#: seahub/api2/endpoints/share_link_auth.py:138
 #, python-format
 msgid "User %s does not exist."
 msgstr "ユーザー%sは存在しません。"
 
-#: seahub/api2/endpoints/share_link_auth.py:310
+#: seahub/api2/endpoints/share_link_auth.py:277
 #, python-format
 msgid "Email %s already exists."
 msgstr "メールアドレス%sはすでに存在します。"
 
-#: seahub/api2/endpoints/share_link_auth.py:316
+#: seahub/api2/endpoints/share_link_auth.py:283
 #, python-format
 msgid "Email %s is invalid."
 msgstr "メールアドレス%sは無効です。"
 
-#: seahub/api2/endpoints/share_links.py:502
-#: seahub/api2/endpoints/share_links.py:511
+#: seahub/api2/endpoints/share_links.py:507
+#: seahub/api2/endpoints/share_links.py:516
 #, python-format
 msgid "Share link %s already exists."
 msgstr "共有リンク%sはすでに存在します。"
@@ -960,7 +975,7 @@ msgid ""
 "%(nb_max_avatars)d."
 msgstr " すでに %(nb_avatars)d このプロフィール画像を有しています。最大 %(nb_max_avatars)d こまで設定できます。"
 
-#: seahub/api2/endpoints/via_repo_token.py:3012 seahub/share/decorators.py:125
+#: seahub/api2/endpoints/via_repo_token.py:3091 seahub/share/decorators.py:125
 msgid "The number of share link exceeds the limit."
 msgstr "共有リンクの数が制限を超えています。"
 
@@ -969,20 +984,20 @@ msgstr "共有リンクの数が制限を超えています。"
 msgid "Length of WebDAV password should be less than 30."
 msgstr "WebDAVパスワードの長さは30文字以下にしてください。"
 
-#: seahub/api2/endpoints/wiki2.py:262 seahub/api2/endpoints/wiki2.py:1736
+#: seahub/api2/endpoints/wiki2.py:263 seahub/api2/endpoints/wiki2.py:1737
 #: seahub/api2/endpoints/wikis.py:141
 msgid "Name can only contain letters, numbers, blank, hyphen or underscore."
 msgstr "名前には、文字、数字、空白、ハイフン、またはアンダースコアのみを含めることができます"
 
-#: seahub/api2/endpoints/wiki2.py:1471
+#: seahub/api2/endpoints/wiki2.py:1472
 msgid "URL is invalid"
 msgstr "URLが無効です。"
 
-#: seahub/api2/endpoints/wiki2.py:1475
+#: seahub/api2/endpoints/wiki2.py:1476
 msgid "The custom part of URL should have 5-30 characters."
 msgstr "URLのカスタム部分は5-30文字の間である必要があります。"
 
-#: seahub/api2/endpoints/wiki2.py:1502
+#: seahub/api2/endpoints/wiki2.py:1503
 msgid "This custom domain is already in use and cannot be used for your wiki"
 msgstr "このカスタムドメインは既に使用されており、あなたのwikiには使用できません。"
 
@@ -1003,7 +1018,7 @@ msgstr "%sは他人に取られています。別の名前を試してくださ�
 msgid "A share link for you"
 msgstr "あなたの共有リンク"
 
-#: seahub/api2/views.py:1903
+#: seahub/api2/views.py:1905
 #| msgid "Permission error: only group staff can add member"
 msgid "Permission error: you are not the admin of the department"
 msgstr "権限エラー：あなたはこの部门の管理者ではありません。"
@@ -1027,8 +1042,8 @@ msgstr "メールアドレスまたはユーザ名"
 #: seahub/templates/registration/password_set_form.html:18
 #: seahub/templates/registration/registration_form.html:34
 #: seahub/templates/share_access_validation.html:23
-#: seahub/templates/sysadmin/sudo_mode.html:43 seahub/views/sysadmin.py:866
-#: seahub/views/sysadmin.py:881
+#: seahub/templates/sysadmin/sudo_mode.html:43 seahub/views/sysadmin.py:869
+#: seahub/views/sysadmin.py:884
 msgid "Password"
 msgstr "パスワード"
 
@@ -1089,8 +1104,8 @@ msgstr "旧パスワードが不正です。"
 msgid "Password (again)"
 msgstr "パスワード再入力"
 
-#: seahub/auth/forms.py:299 seahub/forms.py:35 seahub/invitations/views.py:39
-#: seahub/invitations/views.py:54 seahub/organizations/forms.py:44
+#: seahub/auth/forms.py:299 seahub/forms.py:35 seahub/invitations/views.py:42
+#: seahub/invitations/views.py:60 seahub/organizations/forms.py:44
 #: seahub/organizations/forms.py:51 seahub/organizations/views.py:265
 #: seahub/profile/forms.py:46
 msgid "A user with this email already exists."
@@ -1121,20 +1136,20 @@ msgstr "パスワードの変更に失敗しました。"
 msgid "Team {domain} does not have permission to use ADFS/SAML SSO."
 msgstr "チーム {domain} は ADFS/SAML SSO を使用する権限がありません。"
 
-#: seahub/avatar/models.py:144 seahub/avatar/models.py:172
+#: seahub/avatar/models.py:149 seahub/avatar/models.py:177
 #, python-format
 msgid "Avatar for %s"
 msgstr "%s のプロフィール画像"
 
-#: seahub/avatar/views.py:77
+#: seahub/avatar/views.py:78
 msgid "Successfully uploaded a new avatar."
 msgstr "新しいプロフィール画像がアップロードされました。"
 
-#: seahub/avatar/views.py:111
+#: seahub/avatar/views.py:112
 msgid "Successfully updated your avatar."
 msgstr "プロフィール画像を更新しました。"
 
-#: seahub/avatar/views.py:151
+#: seahub/avatar/views.py:152
 msgid "Successfully deleted the requested avatars."
 msgstr "プロフィール画像を削除しました。"
 
@@ -1243,14 +1258,14 @@ msgid "Status"
 msgstr "状態"
 
 #: seahub/base/management/commands/export_users.py:43
-#: seahub/views/sysadmin.py:252 seahub/views/sysadmin.py:868
+#: seahub/views/sysadmin.py:252 seahub/views/sysadmin.py:871
 msgid "Role"
 msgstr "役割"
 
 #: seahub/base/management/commands/export_users.py:45
 #: seahub/base/management/commands/export_users.py:49
 #: seahub/views/sysadmin.py:254 seahub/views/sysadmin.py:258
-#: seahub/views/sysadmin.py:736
+#: seahub/views/sysadmin.py:739
 msgid "Create At"
 msgstr "作成日"
 
@@ -1371,7 +1386,7 @@ msgid "Recovered deleted folder"
 msgstr "フォルダを復元しました"
 
 #: seahub/base/templatetags/seahub_tags.py:175
-#: seahub/base/templatetags/seahub_tags.py:246 seahub/views/ajax.py:457
+#: seahub/base/templatetags/seahub_tags.py:246 seahub/views/ajax.py:394
 msgid "Changed library name or description"
 msgstr "ライブラリ名や説明文を変更しました"
 
@@ -1512,9 +1527,9 @@ msgstr "説明文が長すぎます（最大１００文字です）"
 msgid "Name %s is not valid"
 msgstr "ユーザー名に「%s」は使用できません"
 
-#: seahub/forms.py:97 seahub/share/views.py:156 seahub/views/ajax.py:305
-#: seahub/views/ajax.py:309 seahub/views/ajax.py:313 seahub/views/ajax.py:324
-#: seahub/views/ajax.py:444
+#: seahub/forms.py:97 seahub/share/views.py:156 seahub/views/ajax.py:303
+#: seahub/views/ajax.py:307 seahub/views/ajax.py:311 seahub/views/ajax.py:322
+#: seahub/views/ajax.py:381
 msgid "Argument missing"
 msgstr "パラメーターが足りません"
 
@@ -1637,12 +1652,13 @@ msgid "The %(site_name)s team"
 msgstr " %(site_name)s ちーむ"
 
 #: seahub/group/views.py:110 seahub/views/__init__.py:471
-#: seahub/views/ajax.py:378 seahub/views/ajax.py:424 seahub/views/file.py:1321
-#: seahub/views/file.py:1349 seahub/views/file.py:1639
-#: seahub/views/file.py:1679 seahub/views/file.py:2120
-#: seahub/views/file.py:2138 seahub/views/file.py:2144
-#: seahub/views/repo.py:115 seahub/views/repo.py:172 seahub/views/repo.py:230
-#: seahub/views/repo.py:258 seahub/views/repo.py:287 seahub/views/repo.py:384
+#: seahub/views/ajax.py:361 seahub/views/file.py:1323
+#: seahub/views/file.py:1351 seahub/views/file.py:1644
+#: seahub/views/file.py:1686 seahub/views/file.py:2130
+#: seahub/views/file.py:2148 seahub/views/file.py:2154
+#: seahub/views/repo.py:114 seahub/views/repo.py:171 seahub/views/repo.py:229
+#: seahub/views/repo.py:257 seahub/views/repo.py:283 seahub/views/repo.py:290
+#: seahub/views/repo.py:383
 msgid "Permission denied"
 msgstr "権限がありません。"
 
@@ -1826,7 +1842,7 @@ msgstr "パスワードを再度入力してください"
 msgid "Passwords don't match"
 msgstr "パスワードが一致しません。"
 
-#: seahub/invitations/views.py:60
+#: seahub/invitations/views.py:66
 msgid ""
 "An (inactive) regular account already exists for this mail address, can not "
 "proceed to accept the invitation."
@@ -2447,7 +2463,7 @@ msgid "Per page: "
 msgstr "ページあたり："
 
 #: seahub/organizations/views.py:368 seahub/organizations/views.py:397
-#: seahub/thumbnail/views.py:112
+#: seahub/thumbnail/views.py:124
 msgid "Invalid token."
 msgstr "無効なトークンです。"
 
@@ -2508,7 +2524,7 @@ msgstr "暗号化ライブラリーを既定のライブラリに設定できま
 msgid "Successfully set \"%s\" as your default library."
 msgstr "「%s」を既定のライブラリーに設定しました。"
 
-#: seahub/repo_metadata/apis.py:162
+#: seahub/repo_metadata/apis.py:168
 #, python-format
 msgid ""
 "Metadata feature is not supported for libraries containing more than %s "
@@ -2519,7 +2535,7 @@ msgstr "メタデータ機能は、%s 以上のファイルを含むライブラ
 #: seahub/seadoc/views.py:164 seahub/seadoc/views.py:213
 #: seahub/seadoc/views.py:253 seahub/views/__init__.py:462
 #: seahub/views/__init__.py:505 seahub/views/__init__.py:641
-#: seahub/views/__init__.py:807 seahub/views/ajax.py:373
+#: seahub/views/__init__.py:809
 msgid "Library does not exist"
 msgstr "ライブラリーが存在しません"
 
@@ -2619,7 +2635,7 @@ msgstr "クラウド上でのみ編集"
 msgid "Share Link"
 msgstr "共有リンク"
 
-#: seahub/share/views.py:179 seahub/views/sysadmin.py:736
+#: seahub/share/views.py:179 seahub/views/sysadmin.py:739
 msgid "Creator"
 msgstr "作成者"
 
@@ -2631,13 +2647,13 @@ msgstr "権限"
 msgid "Expiration"
 msgstr "有効期限"
 
-#: seahub/share/views.py:210 seahub/thumbnail/views.py:43
-#: seahub/thumbnail/views.py:119 seahub/views/ajax.py:140
-#: seahub/views/ajax.py:415
+#: seahub/share/views.py:210 seahub/thumbnail/views.py:45
+#: seahub/thumbnail/views.py:137 seahub/views/ajax.py:138
+#: seahub/views/ajax.py:352
 msgid "Library does not exist."
 msgstr "ライブラリが存在しません。"
 
-#: seahub/share/views.py:214 seahub/views/ajax.py:383
+#: seahub/share/views.py:214
 msgid "Folder does not exist."
 msgstr "フォルダーが存在しません。"
 
@@ -3256,21 +3272,21 @@ msgid "Search failed"
 msgstr "検索に失敗しました"
 
 #: seahub/templates/wiki/_wiki_publish_ssr_search.html:67
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:116
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:130
 msgid "Clear search"
 msgstr "検索をクリア"
 
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:90
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:97
 msgid "Enter characters to start searching"
 msgstr "検索を開始するには文字を入力してください"
 
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:100
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:114
 #| msgid "No result found"
 msgid "No result"
 msgstr "結果なし"
 
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:105
-#: seahub/templates/wiki/_wiki_publish_ssr_search.html:110
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:119
+#: seahub/templates/wiki/_wiki_publish_ssr_search.html:124
 msgid "Wiki pages"
 msgstr ""
 
@@ -3324,12 +3340,12 @@ msgstr ""
 msgid "Cover"
 msgstr "サムネイル"
 
-#: seahub/thumbnail/views.py:49 seahub/thumbnail/views.py:130
+#: seahub/thumbnail/views.py:51 seahub/thumbnail/views.py:148
 #: seahub/views/__init__.py:503
 msgid "Invalid arguments."
 msgstr "無効な引数です。"
 
-#: seahub/thumbnail/views.py:65 seahub/thumbnail/views.py:143
+#: seahub/thumbnail/views.py:72 seahub/thumbnail/views.py:169
 msgid "Failed to create thumbnail."
 msgstr "サムネイルの作成に失敗しました。"
 
@@ -3504,44 +3520,40 @@ msgstr "指定された改版履歴がありません。"
 msgid "Unknown error"
 msgstr "不明なエラー"
 
-#: seahub/views/__init__.py:814 seahub/views/repo.py:291
+#: seahub/views/__init__.py:816 seahub/views/repo.py:287
 #, python-format
 msgid "\"%s\" does not exist."
 msgstr "「%s」は存在しません。"
 
-#: seahub/views/__init__.py:846
+#: seahub/views/__init__.py:852
 #, python-format
 msgid "Unable to download \"%s\""
 msgstr "「%s」をダウンロードできません。"
 
-#: seahub/views/ajax.py:161 seahub/views/ajax.py:438
+#: seahub/views/ajax.py:159 seahub/views/ajax.py:375
 msgid "Library is encrypted."
 msgstr "ライブラリは暗号化されています。"
 
-#: seahub/views/ajax.py:167
+#: seahub/views/ajax.py:165
 msgid "Error: no head commit id"
 msgstr "エラー：no head commit id"
 
-#: seahub/views/ajax.py:318
+#: seahub/views/ajax.py:316
 msgid "Wrong repo id"
 msgstr "repo id不正"
 
-#: seahub/views/ajax.py:329 seahub/views/ajax.py:361
+#: seahub/views/ajax.py:327
 msgid "Bad upload link token."
 msgstr "アップロードリンクのトークンが不正。"
 
-#: seahub/views/ajax.py:335 seahub/views/file.py:575 seahub/views/file.py:607
-#: seahub/views/file.py:1341 seahub/views/file.py:1673
-#: seahub/views/file.py:2282 seahub/views/file.py:2287
-#: seahub/views/file.py:2294
+#: seahub/views/ajax.py:333 seahub/views/file.py:575 seahub/views/file.py:607
+#: seahub/views/file.py:1343 seahub/views/file.py:1680
+#: seahub/views/file.py:2292 seahub/views/file.py:2297
+#: seahub/views/file.py:2304
 msgid "File does not exist"
 msgstr "ファイルが見つかりません"
 
-#: seahub/views/ajax.py:368
-msgid "Bad repo id in upload link."
-msgstr "アップロードID中に不正なrepo id"
-
-#: seahub/views/ajax.py:460
+#: seahub/views/ajax.py:397
 msgid "No conflict in the merge."
 msgstr "マージ中に競合が有りません。"
 
@@ -3575,18 +3587,18 @@ msgstr "ファイルサイズが%sを超えています。オンラインで開�
 #: seahub/views/file.py:562 seahub/views/file.py:584 seahub/views/file.py:589
 #: seahub/views/file.py:643 seahub/views/file.py:1192
 #: seahub/views/file.py:1218 seahub/views/file.py:1248
-#: seahub/views/file.py:1397 seahub/views/file.py:1715
-#: seahub/views/file.py:2246
+#: seahub/views/file.py:1404 seahub/views/file.py:1726
+#: seahub/views/file.py:2256
 msgid "Unable to view file"
 msgstr "ファイルを閲覧できません"
 
 #: seahub/views/file.py:883 seahub/views/file.py:1140
-#: seahub/views/file.py:1514 seahub/views/file.py:1784
+#: seahub/views/file.py:1521 seahub/views/file.py:1795
 msgid "Error when prepare Office Online file preview page."
 msgstr "Office Onlineファイルプレビューページを準備できません。"
 
 #: seahub/views/file.py:918 seahub/views/file.py:1156
-#: seahub/views/file.py:1535 seahub/views/file.py:1801
+#: seahub/views/file.py:1542 seahub/views/file.py:1812
 msgid "Error when prepare OnlyOffice file preview page."
 msgstr "OnlyOfficeファイルプレビューページを準備できません。"
 
@@ -3594,31 +3606,31 @@ msgstr "OnlyOfficeファイルプレビューページを準備できません�
 msgid "Unable to download file, invalid file path"
 msgstr "ファイルをダウンロードできません。無効なファイルパスです。"
 
-#: seahub/views/file.py:1293
+#: seahub/views/file.py:1295
 msgid "Unable to download file, wrong file path"
 msgstr "ファイルをダウンロードできません。無効なファイルパスです。"
 
-#: seahub/views/file.py:1300
+#: seahub/views/file.py:1302
 msgid "Unable to download file."
 msgstr "ファイルをダウンロードできません。"
 
-#: seahub/views/file.py:1482 seahub/views/file.py:1563
-#: seahub/views/file.py:1762 seahub/views/file.py:1855
-#: seahub/views/repo.py:325
+#: seahub/views/file.py:1489 seahub/views/file.py:1568
+#: seahub/views/file.py:1773 seahub/views/file.py:1865
+#: seahub/views/repo.py:324
 #, python-format
 msgid "Share link for %s."
 msgstr "「%s」の共有リンク。"
 
-#: seahub/views/file.py:2004 seahub/views/file.py:2009
+#: seahub/views/file.py:2014 seahub/views/file.py:2019
 msgid "Unable to download file"
 msgstr "ファイルをダウンロードできません"
 
-#: seahub/views/file.py:2268
+#: seahub/views/file.py:2278
 #| msgid "Wiki not found."
 msgid "revision not found"
 msgstr "リビジョンが見つかりません。"
 
-#: seahub/views/file.py:2275
+#: seahub/views/file.py:2285
 msgid "The original file does not exist"
 msgstr "元のファイルが存在しません。"
 
@@ -3698,12 +3710,12 @@ msgstr "パスワード再設定の失敗：ユーザが存在しない"
 msgid "Fail to add user %s."
 msgstr "ユーザ %s の追加に失敗しました。"
 
-#: seahub/views/sysadmin.py:690 seahub/views/sysadmin.py:703
+#: seahub/views/sysadmin.py:693 seahub/views/sysadmin.py:706
 #, python-format
 msgid "Successfully added user %s. An email notification has been sent."
 msgstr "ユーザ %s を追加しました。電子メール通知が送信されました。"
 
-#: seahub/views/sysadmin.py:693 seahub/views/sysadmin.py:706
+#: seahub/views/sysadmin.py:696 seahub/views/sysadmin.py:709
 #, python-format
 #| msgid ""
 #| "sfully added user %s. An error accurs when sending email ification, ase "
@@ -3713,51 +3725,51 @@ msgid ""
 " please check your email configuration."
 msgstr ""
 
-#: seahub/views/sysadmin.py:695 seahub/views/sysadmin.py:708
+#: seahub/views/sysadmin.py:698 seahub/views/sysadmin.py:711
 #, python-format
 msgid "Successfully added user %s."
 msgstr "ユーザ「%s」を追加しました。"
 
-#: seahub/views/sysadmin.py:710
+#: seahub/views/sysadmin.py:713
 #, python-format
 msgid ""
 "Successfully added user %s. But email notification can not be sent, because "
 "Email service is not properly configured."
 msgstr "ユーザ %s の追加に失敗しました。電子メール通知の送信中にエラーが発生しました。メール設定を確認してください。"
 
-#: seahub/views/sysadmin.py:765
+#: seahub/views/sysadmin.py:768
 msgid "Input should be a number"
 msgstr "数値を入力してください。"
 
-#: seahub/views/sysadmin.py:771
+#: seahub/views/sysadmin.py:774
 msgid "Success"
 msgstr "成功"
 
-#: seahub/views/sysadmin.py:775
+#: seahub/views/sysadmin.py:778
 msgid "Input number should be greater than 0"
 msgstr "数値は0より大きい必要があります。"
 
-#: seahub/views/sysadmin.py:816
+#: seahub/views/sysadmin.py:819
 msgid "Successfully deleted."
 msgstr "ユーザを削除しました。"
 
-#: seahub/views/sysadmin.py:846
+#: seahub/views/sysadmin.py:849
 #, python-format
 msgid "Successfully set %s as admin."
 msgstr "%s を管理者に設定しました。"
 
-#: seahub/views/sysadmin.py:848
+#: seahub/views/sysadmin.py:851
 #, python-format
 msgid "Failed to set %s as admin: user does not exist."
 msgstr "ユーザ %s を管理者に設定できません。ユーザが存在しません。"
 
-#: seahub/views/sysadmin.py:867 seahub/views/sysadmin.py:868
-#: seahub/views/sysadmin.py:869 seahub/views/sysadmin.py:882
-#: seahub/views/sysadmin.py:883
+#: seahub/views/sysadmin.py:870 seahub/views/sysadmin.py:871
+#: seahub/views/sysadmin.py:872 seahub/views/sysadmin.py:885
+#: seahub/views/sysadmin.py:886
 msgid "Optional"
 msgstr "オプション"
 
-#: seahub/views/sysadmin.py:974
+#: seahub/views/sysadmin.py:977
 #| msgid "Invalid date."
 msgid "Invalid license data."
 msgstr ""
@@ -3765,6 +3777,9 @@ msgstr ""
 #: seahub/wiki/views.py:22
 msgid "Unable to view Wiki"
 msgstr "Wikiを表示できません"
+
+#~ msgid "Bad repo id in upload link."
+#~ msgstr "Bad repo id in upload link."
 
 #~ msgid "Please choose a folder."
 #~ msgstr "Please choose a folder."
