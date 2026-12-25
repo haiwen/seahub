@@ -54,7 +54,7 @@ const DirOthers = ({ userPerm, repoID, currentRepoInfo, currentMode, updateRepoI
       {userPerm == 'rw' && (
         <Item
           text={gettext('Trash')}
-          iconSymbol="trash"
+          iconSymbol="delete"
           op={handleTrashClick}
           isActive={currentMode === 'trash'}
         />
