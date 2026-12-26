@@ -61,7 +61,7 @@ class SendShareLinkApiTest(BaseTestCase):
         json_resp = json.loads(resp.content)
         assert json_resp['success'][0] == self.admin.email
         assert 'test.txt' in mail.outbox[0].body
-        assert mail.outbox[0].extra_headers['Reply-to'] == self.user.email
+        assert mail.outbox[0].extra_headers['Reply-To'] == self.user.email
 
     @patch('seahub.utils.IS_EMAIL_CONFIGURED', True)
     @patch('seahub.api2.endpoints.send_share_link_email.IS_EMAIL_CONFIGURED', True)
@@ -88,7 +88,7 @@ class SendShareLinkApiTest(BaseTestCase):
         json_resp = json.loads(resp.content)
         assert json_resp['success'][0] == self.admin.email
         assert 'test.txt' in mail.outbox[0].body
-        assert mail.outbox[0].extra_headers['Reply-to'] == contact_email
+        assert mail.outbox[0].extra_headers['Reply-To'] == contact_email
 
     @patch('seahub.utils.IS_EMAIL_CONFIGURED', False)
     @patch('seahub.api2.endpoints.send_share_link_email.IS_EMAIL_CONFIGURED', False)
