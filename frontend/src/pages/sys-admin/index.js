@@ -80,7 +80,7 @@ class SysAdmin extends React.Component {
     const pageList = [
       {
         tab: 'devices',
-        urlPartList: ['desktop-devices', 'mobile-devices', 'device-errors']
+        urlPartList: ['devices/']
       },
       {
         tab: 'libraries',
