@@ -2458,11 +2458,14 @@ class LibContentView extends React.Component {
   };
 
   deleteDirent(direntPath) {
-    if (direntPath === this.state.path) {
-      // The deleted item is current item
-      let parentPath = Utils.getDirName(direntPath);
+    const { path } = this.state;
+    if (direntPath === path || path.startsWith(direntPath + '/')) {
+      const parentPath = Utils.getDirName(direntPath);
+      this.setState(({ isTreePanelShown, treeData }) => ({
+        currentNode: isTreePanelShown && parentPath !== '/' ? treeData.getNodeByPath(parentPath) : null,
+      }));
       this.showDir(parentPath);
-    } else if (Utils.isChildPath(direntPath, this.state.path)) {
+    } else if (Utils.isChildPath(direntPath, path)) {
       // The deleted item is inside current path
       let name = Utils.getFileName(direntPath);
       let direntList = this.state.direntList.filter(item => {
@@ -2470,10 +2473,6 @@ class LibContentView extends React.Component {
       });
       this.recalculateSelectedDirents([name], direntList);
       this.setState({ direntList: direntList });
-    } else if (Utils.isAncestorPath(direntPath, this.state.path)) {
-      // the deleted item is ancestor of the current item
-      let parentPath = Utils.getDirName(direntPath);
-      this.showDir(parentPath);
     }
     // else do nothing
   }
