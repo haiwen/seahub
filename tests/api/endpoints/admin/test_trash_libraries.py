@@ -172,6 +172,14 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         force_authenticate(request, user=self.org_admin)
         return self.view(request, org_id=str(target_org_id), repo_id=repo_id)
 
+    def _delete(self, repo_id, org_id=None):
+        target_org_id = self.org_id if org_id is None else org_id
+        request = self.factory.delete(
+            f'/api/v2.1/org/{target_org_id}/admin/trash-libraries/{repo_id}/'
+        )
+        force_authenticate(request, user=self.org_admin)
+        return self.view(request, org_id=str(target_org_id), repo_id=repo_id)
+
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id', return_value=None)
     def test_restore_not_found(self, mock_get_trash_repo, mock_pro):
@@ -276,3 +284,37 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         mock_set_org_owner.assert_called_once_with(
             self.org_id, repo_id, self.org_admin.username
         )
+
+    @patch('seahub.api2.permissions.is_pro_version', return_value=True)
+    @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id', return_value=None)
+    def test_delete_not_found(self, mock_get_trash_repo, mock_pro):
+        resp = self._delete(str(uuid.uuid4()))
+        self.assertEqual(404, resp.status_code)
+
+    @patch('seahub.api2.permissions.is_pro_version', return_value=True)
+    @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
+    def test_delete_other_org_repo_forbidden(self, mock_get_trash_repo, mock_pro):
+        repo_id = str(uuid.uuid4())
+        mock_get_trash_repo.return_value = RepoTrash(
+            repo_id=repo_id,
+            owner_id='member@other-org.com',
+            org_id=999,
+        )
+        resp = self._delete(repo_id)
+        self.assertEqual(403, resp.status_code)
+
+    @patch('seahub.api2.permissions.is_pro_version', return_value=True)
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.del_repo_from_trash', return_value=0)
+    @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
+    def test_delete_org_repo_when_owner_deleted(
+        self, mock_get_trash_repo, mock_del_trash, mock_pro
+    ):
+        repo_id = str(uuid.uuid4())
+        mock_get_trash_repo.return_value = RepoTrash(
+            repo_id=repo_id,
+            owner_id='deleted@org.com',
+            org_id=self.org_id,
+        )
+        resp = self._delete(repo_id)
+        self.assertEqual(200, resp.status_code)
+        mock_del_trash.assert_called_once_with(repo_id)

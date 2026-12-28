@@ -184,18 +184,20 @@ class OrgAdminTrashLibrary(APIView):
         1. only org admin can perform this action.
         """
         org_id = int(org_id)
-        owner = seafile_api.get_trash_repo_owner(repo_id)
-        if not owner:
+        try:
+            db_api = SeafileDB()
+            trash_repo = db_api.get_trash_repo_by_id(repo_id)
+        except Exception as e:
+            logger.error(e)
+            error_msg = 'Internal Server Error'
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
+
+        if not trash_repo:
             error_msg = "Library does not exist in trash."
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        if '@seafile_group' in owner:
-            group_org_id = ccnet_api.get_org_id_by_group(int(owner.split('@')[0]))
-            if group_org_id != org_id:
-                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
-        else:
-            if not org_user_exists(org_id, owner):
-                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+        if trash_repo.org_id != org_id:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         try:
             seafile_api.del_repo_from_trash(repo_id)
