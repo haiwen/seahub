@@ -11,6 +11,7 @@ class RepoTrash(object):
         self.head_id = kwargs.get('head_id')
         self.owner_id = kwargs.get('owner_id')
         self.size = kwargs.get('size')
+        self.org_id = kwargs.get('org_id')
         self.del_time = kwargs.get('del_time')
 
 
@@ -320,6 +321,30 @@ class SeafileDB:
                 trash_repo_list.append(trash_repo_obj)
             cursor.close()
         return trash_repo_list
+
+    def get_trash_repo_by_id(self, repo_id):
+
+        sql = f"""
+        SELECT repo_id, repo_name, head_id, owner_id, `size`, org_id, del_time
+        FROM `{self.db_name}`.`RepoTrash`
+        WHERE repo_id = %s
+        """
+        with connection.cursor() as cursor:
+            cursor.execute(sql, [repo_id])
+            item = cursor.fetchone()
+            if not item:
+                return None
+
+            params = {
+                'repo_id': item[0],
+                'repo_name': item[1],
+                'head_id': item[2],
+                'owner_id': item[3],
+                'size': item[4],
+                'org_id': item[5],
+                'del_time': item[6],
+            }
+            return RepoTrash(**params)
 
     def empty_org_repo_trash(self, org_id):
         """

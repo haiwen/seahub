@@ -136,21 +136,40 @@ class OrgAdminTrashLibrary(APIView):
         """
 
         org_id = int(org_id)
-        owner = seafile_api.get_trash_repo_owner(repo_id)
-        if not owner:
+        try:
+            db_api = SeafileDB()
+            trash_repo = db_api.get_trash_repo_by_id(repo_id)
+        except Exception as e:
+            logger.error(e)
+            error_msg = 'Internal Server Error'
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
+
+        if not trash_repo:
             error_msg = "Library does not exist in trash."
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        if '@seafile_group' in owner:
-            group_org_id = ccnet_api.get_org_id_by_group(int(owner.split('@')[0]))
-            if group_org_id != org_id:
-                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
-        else:
-            if not org_user_exists(org_id, owner):
-                return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
+        if trash_repo.org_id != org_id:
+            return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
+        owner = trash_repo.owner_id
         try:
+            if '@seafile_group' in owner:
+                group_id = get_group_id_by_repo_owner(owner)
+                group = ccnet_api.get_group(group_id)
+                is_owner_deleted = (
+                    not group or ccnet_api.get_org_id_by_group(group_id) != org_id
+                )
+            else:
+                is_owner_deleted = (
+                    not org_user_exists(org_id, owner) or not ccnet_api.get_emailuser(owner)
+                )
+
             seafile_api.restore_repo_from_trash(repo_id)
+            if is_owner_deleted:
+                if seafile_api.set_org_repo_owner(org_id, repo_id, request.user.username) < 0:
+                    logger.error('Failed to set org repo owner for restored library %s', repo_id)
+                    error_msg = 'Internal Server Error'
+                    return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
         except SearpcError as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
