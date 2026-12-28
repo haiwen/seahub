@@ -80,7 +80,7 @@ class SysAdmin extends React.Component {
     const pageList = [
       {
         tab: 'devices',
-        urlPartList: ['desktop-devices', 'mobile-devices', 'device-errors']
+        urlPartList: ['devices/']
       },
       {
         tab: 'libraries',
@@ -146,13 +146,14 @@ class SysAdmin extends React.Component {
   }
 
   getCurrentTabForPageList = (pageList) => {
-    let urlPartList; let tab;
+    let urlPartList;
+    let tab;
     const urlBase = `${siteRoot}sys/`;
     for (let i = 0, len = pageList.length; i < len; i++) {
       urlPartList = pageList[i].urlPartList;
       tab = pageList[i].tab;
       for (let j = 0, len = urlPartList.length; j < len; j++) {
-        if (location.href.indexOf(`${urlBase}${urlPartList[j]}`) != -1) {
+        if (location.pathname.indexOf(`${urlBase}${urlPartList[j]}`) != -1) {
           return tab;
         }
       }
