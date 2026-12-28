@@ -1024,7 +1024,7 @@ class LibContentView extends React.Component {
       if (!isCurrentRequest()) return;
       Utils.getErrorMsg(err, true);
       if (err.response && err.response.status === 403) {
-        this.setState({ isDirentListLoading: false });
+        this.setState({ isDirentListLoading: false, userPerm: '' });
         return;
       }
       this.setState({
@@ -1733,6 +1733,10 @@ class LibContentView extends React.Component {
     this.updateCurrentNotExistDirent(dirent);
     let path = Utils.joinPath(this.state.path, dirent.name);
     this.deleteItem(path, dirent.isDir());
+  };
+
+  onDeleteCurrentFolder = () => {
+    this.deleteItem(this.state.path, true);
   };
 
   onRenameTreeNode = (node, newName) => {
@@ -2454,11 +2458,14 @@ class LibContentView extends React.Component {
   };
 
   deleteDirent(direntPath) {
-    if (direntPath === this.state.path) {
-      // The deleted item is current item
-      let parentPath = Utils.getDirName(direntPath);
+    const { path } = this.state;
+    if (direntPath === path || path.startsWith(direntPath + '/')) {
+      const parentPath = Utils.getDirName(direntPath);
+      this.setState(({ isTreePanelShown, treeData }) => ({
+        currentNode: isTreePanelShown && parentPath !== '/' ? treeData.getNodeByPath(parentPath) : null,
+      }));
       this.showDir(parentPath);
-    } else if (Utils.isChildPath(direntPath, this.state.path)) {
+    } else if (Utils.isChildPath(direntPath, path)) {
       // The deleted item is inside current path
       let name = Utils.getFileName(direntPath);
       let direntList = this.state.direntList.filter(item => {
@@ -2466,10 +2473,6 @@ class LibContentView extends React.Component {
       });
       this.recalculateSelectedDirents([name], direntList);
       this.setState({ direntList: direntList });
-    } else if (Utils.isAncestorPath(direntPath, this.state.path)) {
-      // the deleted item is ancestor of the current item
-      let parentPath = Utils.getDirName(direntPath);
-      this.showDir(parentPath);
     }
     // else do nothing
   }
@@ -3153,6 +3156,8 @@ class LibContentView extends React.Component {
       const { upload } = customPermission.permission;
       canUpload = upload;
     }
+    const canDeleteCurrentFolder = this.state.pathExist && !this.state.isDirentListLoading &&
+      !this.state.isViewFile && currentRepoInfo.status !== 'read-only';
 
     const isDesktop = Utils.isDesktop();
     let isRepoInfoBarShow = false;
@@ -3294,6 +3299,7 @@ class LibContentView extends React.Component {
                             showShareBtn={showShareBtn}
                             onUploadFile={this.onUploadFile}
                             onUploadFolder={this.onUploadFolder}
+                            onDeleteFolder={canDeleteCurrentFolder ? this.onDeleteCurrentFolder : undefined}
                             fullDirentList={this.state.direntList}
                             filePermission={this.state.filePermission}
                             onFileTagChanged={this.onToolbarFileTagChanged}
