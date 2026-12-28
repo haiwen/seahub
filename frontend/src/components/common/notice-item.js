@@ -359,8 +359,9 @@ class NoticeItem extends React.Component {
       if (is_resolved) {
         if (detail.resolve_comment && detail.resolve_comment !== '\u200B') {
           notice = gettext('Marked "{resolve_comment}" as resolved in document {sdoc_link}');
-          notice = notice.replace('{resolve_comment}', detail.resolve_comment);
-          notice = notice.replace('{sdoc_link}', sdoc_link);
+          notice = notice.replace(/\{resolve_comment\}|\{sdoc_link\}/g, (placeholder) => (
+            placeholder === '{resolve_comment}' ? Utils.HTMLescape(detail.resolve_comment) : sdoc_link
+          ));
         } else {
           notice = gettext('Marked as resolved in document {sdoc_link}');
           notice = notice.replace('{sdoc_link}', sdoc_link);
@@ -386,8 +387,9 @@ class NoticeItem extends React.Component {
       if (is_resolved) {
         if (detail.resolve_comment && detail.resolve_comment !== '\u200B') {
           notice = gettext('Marked "{resolve_comment}" as resolved in document {sdoc_link}');
-          notice = notice.replace('{resolve_comment}', detail.resolve_comment);
-          notice = notice.replace('{sdoc_link}', sdoc_link);
+          notice = notice.replace(/\{resolve_comment\}|\{sdoc_link\}/g, (placeholder) => (
+            placeholder === '{resolve_comment}' ? Utils.HTMLescape(detail.resolve_comment) : sdoc_link
+          ));
         } else {
           notice = gettext('Marked as resolved in document {sdoc_link}');
           notice = notice.replace('{sdoc_link}', sdoc_link);

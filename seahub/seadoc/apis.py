@@ -2861,9 +2861,11 @@ class SdocParticipantsView(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         repo_id = uuid_map.repo_id
+        path = posixpath.join(uuid_map.parent_path, uuid_map.filename)
 
         # permission check
-        if not check_folder_permission(request, repo_id, '/'):
+        permission = check_folder_permission(request, repo_id, path)
+        if not permission or not parse_repo_perm(permission).can_preview:
             return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
 
         emails = request.data.get('emails')
@@ -2895,7 +2897,8 @@ class SdocParticipantsView(APIView):
                 continue
 
             # permission check
-            if not check_folder_permission(request, repo_id, '/'):
+            permission = seafile_api.check_permission_by_path(repo_id, path, user.username)
+            if not permission or not parse_repo_perm(permission).can_preview:
                 error_dic = {'email': email, 'error_msg': _('Permission denied.'), 'error_code': 403}
                 failed.append(error_dic)
                 continue
