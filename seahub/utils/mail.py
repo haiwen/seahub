@@ -66,7 +66,7 @@ class SmimeEmailMessage(EmailMessage):
         )
 
 
-        for header in ['Subject', 'From', 'To', 'Date']:
+        for header in ['Subject', 'From', 'To', 'Date', 'Reply-To']:
             if header in original_msg.keys():
                 signed_msg[header] = original_msg[header]
 
