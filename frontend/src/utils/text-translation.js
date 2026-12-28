@@ -1,4 +1,4 @@
-import { gettext, pgettext } from './constants';
+import { gettext } from './constants';
 
 // item --> '' : {key : '', value : gettext('')};
 const TextTranslation = {
@@ -81,9 +81,7 @@ const TextTranslation = {
   },
   OPEN_WITH_DEFAULT: {
     key: 'Open with Default',
-    // Contextual translation: 'Default' is also used as a user-role filter
-    // value (see orgs-content.js), where Latvian needs a different word.
-    value: pgettext('Open with', 'Default')
+    value: `${gettext('Web viewer')} (${gettext('Default')})`
   },
   OPEN_VIA_CLIENT: {
     key: 'Open via Client',
