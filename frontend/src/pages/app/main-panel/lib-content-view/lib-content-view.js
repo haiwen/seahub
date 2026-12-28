@@ -1024,7 +1024,7 @@ class LibContentView extends React.Component {
       if (!isCurrentRequest()) return;
       Utils.getErrorMsg(err, true);
       if (err.response && err.response.status === 403) {
-        this.setState({ isDirentListLoading: false });
+        this.setState({ isDirentListLoading: false, userPerm: '' });
         return;
       }
       this.setState({
@@ -1733,6 +1733,10 @@ class LibContentView extends React.Component {
     this.updateCurrentNotExistDirent(dirent);
     let path = Utils.joinPath(this.state.path, dirent.name);
     this.deleteItem(path, dirent.isDir());
+  };
+
+  onDeleteCurrentFolder = () => {
+    this.deleteItem(this.state.path, true);
   };
 
   onRenameTreeNode = (node, newName) => {
@@ -3153,6 +3157,8 @@ class LibContentView extends React.Component {
       const { upload } = customPermission.permission;
       canUpload = upload;
     }
+    const canDeleteCurrentFolder = this.state.pathExist && !this.state.isDirentListLoading &&
+      !this.state.isViewFile && currentRepoInfo.status !== 'read-only';
 
     const isDesktop = Utils.isDesktop();
     let isRepoInfoBarShow = false;
@@ -3294,6 +3300,7 @@ class LibContentView extends React.Component {
                             showShareBtn={showShareBtn}
                             onUploadFile={this.onUploadFile}
                             onUploadFolder={this.onUploadFolder}
+                            onDeleteFolder={canDeleteCurrentFolder ? this.onDeleteCurrentFolder : undefined}
                             fullDirentList={this.state.direntList}
                             filePermission={this.state.filePermission}
                             onFileTagChanged={this.onToolbarFileTagChanged}

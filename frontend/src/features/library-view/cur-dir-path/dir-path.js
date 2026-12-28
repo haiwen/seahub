@@ -36,6 +36,7 @@ const propTypes = {
   showShareBtn: PropTypes.bool.isRequired,
   onUploadFile: PropTypes.func.isRequired,
   onUploadFolder: PropTypes.func.isRequired,
+  onDeleteFolder: PropTypes.func,
   direntList: PropTypes.array.isRequired,
   repoTags: PropTypes.array.isRequired,
   filePermission: PropTypes.string,
@@ -403,6 +404,7 @@ class DirPath extends React.Component {
               isGroupOwnedRepo={this.props.isGroupOwnedRepo}
               onUploadFile={this.props.onUploadFile}
               onUploadFolder={this.props.onUploadFolder}
+              onDeleteFolder={this.props.onDeleteFolder}
               loadDirentList={this.props.loadDirentList}
             >
               <span className="last-path-item" title={item}>{item}</span>

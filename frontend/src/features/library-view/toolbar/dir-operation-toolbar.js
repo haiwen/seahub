@@ -21,6 +21,7 @@ const propTypes = {
   showShareBtn: PropTypes.bool.isRequired,
   onUploadFile: PropTypes.func.isRequired,
   onUploadFolder: PropTypes.func.isRequired,
+  onDeleteFolder: PropTypes.func,
   direntList: PropTypes.array.isRequired,
   children: PropTypes.object,
   eventBus: PropTypes.object,
@@ -98,7 +99,7 @@ class DirOperationToolbar extends React.Component {
   };
 
   render() {
-    const { userPerm } = this.props;
+    const { userPerm, onDeleteFolder } = this.props;
     const { isCustomPermission, customPermission } = Utils.getUserPermission(userPerm);
     const isShowDropdownMenu = (userPerm === 'rw' || userPerm === 'admin' || userPerm === 'cloud-edit' || isCustomPermission);
     if (!isShowDropdownMenu) {
@@ -111,11 +112,19 @@ class DirOperationToolbar extends React.Component {
 
     let canUpload = true;
     let canCreate = true;
+    let canDelete = true;
     if (isCustomPermission) {
       const { permission } = customPermission;
       canUpload = permission.upload;
       canCreate = permission.create;
+      canDelete = permission.delete;
     }
+
+    const deleteFolderItem = canDelete && onDeleteFolder ? {
+      key: 'delete-folder',
+      label: gettext('Delete'),
+      onClick: onDeleteFolder,
+    } : null;
 
     let content = null;
     if (Utils.isDesktop()) {
@@ -214,6 +223,13 @@ class DirOperationToolbar extends React.Component {
         });
       }
 
+      if (deleteFolderItem) {
+        opList.push('Divider', {
+          ...deleteFolderItem,
+          icon_dom: <Icon symbol="delete" className="dropdown-item-icon" />,
+        });
+      }
+
       content = (
         <CustomDropdown
           items={opList}
@@ -237,6 +253,9 @@ class DirOperationToolbar extends React.Component {
           { key: 'new-folder', label: gettext('New Folder'), onClick: this.onCreateFolder },
           { key: 'new-file', label: gettext('New File'), onClick: () => this.onCreateFile('') }
         );
+      }
+      if (deleteFolderItem) {
+        mobileItems.push(deleteFolderItem);
       }
 
       content = (

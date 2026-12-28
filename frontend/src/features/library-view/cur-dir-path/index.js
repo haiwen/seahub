@@ -37,6 +37,7 @@ const propTypes = {
   showShareBtn: PropTypes.bool.isRequired,
   onUploadFile: PropTypes.func.isRequired,
   onUploadFolder: PropTypes.func.isRequired,
+  onDeleteFolder: PropTypes.func,
   fullDirentList: PropTypes.array.isRequired,
   filePermission: PropTypes.string,
   repoTags: PropTypes.array.isRequired,
@@ -83,6 +84,7 @@ class CurDirPath extends React.Component {
           showShareBtn={this.props.showShareBtn}
           onUploadFile={this.props.onUploadFile}
           onUploadFolder={this.props.onUploadFolder}
+          onDeleteFolder={this.props.onDeleteFolder}
           direntList={this.props.fullDirentList}
           filePermission={this.props.filePermission}
           onFileTagChanged={this.props.onFileTagChanged}
