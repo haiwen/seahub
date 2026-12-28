@@ -2,6 +2,7 @@ const paths = require('./paths');
 
 const fileViewDir = '/pages/file-view';
 const sharedFileViewDir = '/pages/shared-file-view';
+const termsAndConditionsDir = '/pages/terms-and-conditions';
 
 const entryFiles = {
   app: '/app.js',
@@ -39,8 +40,8 @@ const entryFiles = {
   sysAdmin: '/sys-admin.js',
   sysadminRepoHistory: '/pages/sys-admin/repo-history/index.js',
   sysadminRepoSnapshot: '/pages/sys-admin/repo-snapshot/index.js',
-  TCAccept: '/tc-accept.js',
-  TCView: '/tc-view.js',
+  TCAccept: `${termsAndConditionsDir}/tc-accept.js`,
+  TCView: `${termsAndConditionsDir}/tc-view.js`,
   twoFactorSetup: '/two-factor-setup.js',
   uploadLink: '/upload-link.js',
   viewFileCollaboraOnline: `${fileViewDir}/view-file-collabora-online.js`,
