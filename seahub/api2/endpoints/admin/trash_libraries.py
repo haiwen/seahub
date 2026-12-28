@@ -11,6 +11,7 @@ from seaserv import seafile_api, ccnet_api
 from pysearpc import SearpcError
 
 from seahub.utils import is_valid_username
+from seahub.utils.ccnet_db import CcnetDB
 from seahub.utils.db_api import SeafileDB
 from seahub.utils.timeutils import timestamp_to_isoformat_timestr
 
@@ -23,6 +24,18 @@ from seahub.group.utils import group_id_to_name
 from seahub.api2.endpoints.group_owned_libraries import get_group_id_by_repo_owner
 
 logger = logging.getLogger(__name__)
+
+def parse_group_repo_owner(owner):
+    """Return positive group_id for '<group_id>@seafile_group', or None for normal user."""
+    if '@seafile_group' not in owner:
+        return None
+    if not owner.endswith('@seafile_group'):
+        raise ValueError('Invalid group repo owner: %s' % owner)
+    group_id = int(owner[:-len('@seafile_group')])
+    if group_id <= 0:
+        raise ValueError('Invalid group repo owner: %s' % owner)
+    return group_id
+
 
 def get_trash_repo_info(repo):
 
@@ -161,27 +174,61 @@ class AdminTrashLibrary(APIView):
             error_msg = "Library does not exist in trash."
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
-        is_org_repo = trash_repo.org_id is not None and trash_repo.org_id > 0
-        try:
-            is_owner_deleted = False
-            if not is_org_repo:
-                owner = trash_repo.owner_id
-                if '@seafile_group' in owner:
-                    group_id = get_group_id_by_repo_owner(owner)
-                    is_owner_deleted = not ccnet_api.get_group(group_id)
+        owner = trash_repo.owner_id
+        if not owner:
+            logger.error('Trash library %s has empty owner_id.', repo_id)
+            error_msg = 'Internal Server Error'
+            return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
+
+        is_non_org_repo = trash_repo.org_id == -1
+        if trash_repo.org_id in (None, 0):
+            logger.warning(
+                'Trash library %s has unexpected org_id %r; skipping owner reassignment.',
+                repo_id, trash_repo.org_id
+            )
+
+        is_owner_deleted = False
+        if is_non_org_repo:
+            try:
+                group_id = parse_group_repo_owner(owner)
+                if group_id is not None:
+                    is_owner_deleted = CcnetDB().get_group_org_info(group_id) is None
                 else:
                     is_owner_deleted = not ccnet_api.get_emailuser(owner)
+            except Exception as e:
+                logger.error(e)
+                error_msg = 'Internal Server Error'
+                return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
-            seafile_api.restore_repo_from_trash(repo_id)
-            if not is_org_repo and is_owner_deleted:
-                if seafile_api.set_repo_owner(repo_id, request.user.username) < 0:
-                    logger.error('Failed to set owner for restored library %s', repo_id)
-                    error_msg = 'Internal Server Error'
-                    return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
+        try:
+            if seafile_api.restore_repo_from_trash(repo_id) < 0:
+                logger.error('Failed to restore library %s from trash.', repo_id)
+                error_msg = 'Internal Server Error'
+                return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
         except SearpcError as e:
             logger.error(e)
             error_msg = 'Internal Server Error'
             return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
+
+        if is_non_org_repo and is_owner_deleted:
+            target_owner = request.user.username
+            try:
+                if seafile_api.set_repo_owner(repo_id, target_owner) < 0:
+                    logger.error(
+                        'Restored library %s (org_id=%r, orig_owner=%s), '
+                        'but failed to reassign owner to %s.',
+                        repo_id, trash_repo.org_id, owner, target_owner
+                    )
+                    error_msg = 'Internal Server Error'
+                    return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
+            except SearpcError as e:
+                logger.error(
+                    'Restored library %s (org_id=%r, orig_owner=%s), '
+                    'but failed to reassign owner to %s: %s',
+                    repo_id, trash_repo.org_id, owner, target_owner, e
+                )
+                error_msg = 'Internal Server Error'
+                return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR, error_msg)
 
         return Response({'success': True})
 
