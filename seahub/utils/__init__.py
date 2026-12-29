@@ -1019,7 +1019,7 @@ def send_html_email(subject, con_template, con_context, from_email, to_email,
     headers = {}
     if IS_EMAIL_CONFIGURED:
         if reply_to is not None:
-            headers['Reply-to'] = reply_to
+            headers['Reply-To'] = reply_to
 
     msg = SmimeEmailMessage(subject, t.render(con_context), from_email,
                        to_email, headers=headers)
