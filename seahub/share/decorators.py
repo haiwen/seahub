@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 from rest_framework import status
 
 from seahub.api2.utils import api_error
-from seahub.share.models import FileShare, UploadLinkShare
+from seahub.share.models import FileShare, UploadLinkShare, check_share_link_access_by_scope
 from seahub.share.utils import SCOPE_SPECIFIC_EMAILS, SCOPE_ALL_USERS, SCOPE_SPECIFIC_USERS
 from seahub.utils import render_error
 from seahub.utils import normalize_cache_key, is_pro_version, redirect_to_login
@@ -22,7 +22,9 @@ def _share_link_auth_email_entry(request, fileshare, func, *args, **kwargs):
 
     session_key = "link_authed_email_%s" % fileshare.token
     if request.session.get(session_key) is not None:
-        return func(request, fileshare, *args, **kwargs)
+        if check_share_link_access_by_scope(request, fileshare):
+            return func(request, fileshare, *args, **kwargs)
+        request.session.pop(session_key, None)
 
     login_bg_image_path = get_login_bg_image_path()
     if request.method == 'GET':
