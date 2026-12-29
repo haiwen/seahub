@@ -29,7 +29,8 @@ class DirView extends Component {
   }
 
   componentDidMount() {
-    this.loadDirentList('/');
+    const { folderPath } = this.props;
+    this.loadDirentList(folderPath ? `/${folderPath}` : '/');
   }
 
   onPathClick = (path) => {
@@ -217,6 +218,7 @@ class DirView extends Component {
 
 DirView.propTypes = {
   repoID: PropTypes.string,
+  folderPath: PropTypes.string,
 };
 
 export default DirView;

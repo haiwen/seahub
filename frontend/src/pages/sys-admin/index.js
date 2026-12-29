@@ -197,6 +197,7 @@ class SysAdmin extends React.Component {
             <StatisticLayout path={`${siteRoot}sys/statistics/*`} {...commonProps} />
             <LibrariesAndLinks path={`${siteRoot}sys/*`} {...commonProps} />
             <DirView path={`${siteRoot}sys/libraries/:repoID`} {...commonProps} />
+            <DirView path={`${siteRoot}sys/libraries/:repoID/:repoName/*folderPath`} {...commonProps} />
             <Devices path={`${siteRoot}sys/devices/`} {...commonProps}>
               <DesktopDevices path="desktop" />
               <MobileDevices path="mobile" />
