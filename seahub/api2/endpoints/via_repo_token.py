@@ -1969,7 +1969,7 @@ class ViaRepoMetadataTags(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         permission = check_folder_permission_by_repo_api(request, repo_id, '/')
-        if not permission:
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -2054,7 +2054,7 @@ class ViaRepoMetadataTags(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         permission = check_folder_permission_by_repo_api(request, repo_id, '/')
-        if not permission:
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -2279,7 +2279,7 @@ class ViaRepoMetadataTagsLinks(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         permission = check_folder_permission_by_repo_api(request, repo_id, '/')
-        if not permission:
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -2358,7 +2358,7 @@ class ViaRepoMetadataTagsLinks(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         permission = check_folder_permission_by_repo_api(request, repo_id, '/')
-        if not permission:
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -2428,7 +2428,7 @@ class ViaRepoMetadataTagsLinks(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         permission = check_folder_permission_by_repo_api(request, repo_id, '/')
-        if not permission:
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -2498,7 +2498,7 @@ class ViaRepoMetadataFileTags(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         permission = check_folder_permission_by_repo_api(request, repo_id, '/')
-        if not permission:
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
@@ -2668,7 +2668,7 @@ class ViaRepoMetadataMergeTags(APIView):
             return api_error(status.HTTP_404_NOT_FOUND, error_msg)
 
         permission = check_folder_permission_by_repo_api(request, repo_id, '/')
-        if not permission:
+        if permission != 'rw':
             error_msg = 'Permission denied.'
             return api_error(status.HTTP_403_FORBIDDEN, error_msg)
 
