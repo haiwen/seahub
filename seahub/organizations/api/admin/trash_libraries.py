@@ -175,8 +175,8 @@ class OrgAdminTrashLibrary(APIView):
                     )
                     return api_error(status.HTTP_403_FORBIDDEN, 'Permission denied.')
             else:
-                # Check account existence via get_emailuser first (raises SearpcError on DB failure
-                # and supports both EmailUser and LDAPUsers), then check org membership via SQL.
+                # Check account existence via get_emailuser first (raises SearpcError on DB failure),
+                # then check org membership via SQL.
                 user_exists = bool(ccnet_api.get_emailuser(owner))
                 is_owner_deleted = (not user_exists) or (not ccnet_db.org_user_exists(org_id, owner))
         except Exception as e:

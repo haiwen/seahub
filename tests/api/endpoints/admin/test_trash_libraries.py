@@ -18,19 +18,27 @@ from tests.common.utils import randstring
 class SeafileDBNameTest(BaseTestCase):
 
     def test_get_seafile_db_name_from_mysql_conf(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            conf_path = os.path.join(tmpdir, 'seafile.conf')
-            with open(conf_path, 'w') as f:
-                f.write('[database]\ntype = mysql\ndb_name = custom_seafile\n')
+        cases = [
+            ('[database]\ntype = mysql\ndb_name = custom_seafile\n', 'custom_seafile'),
+            ('[database]\ndb_name = custom_seafile\n', 'custom_seafile'),
+            ('[database]\ntype = mysql\n', 'seafile_db'),
+            ('[fileserver]\nport = 8082\n', 'seafile_db'),
+            ('[database]\ntype = sqlite\n', ''),
+        ]
+        for conf_content, expected in cases:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                conf_path = os.path.join(tmpdir, 'seafile.conf')
+                with open(conf_path, 'w') as f:
+                    f.write(conf_content)
 
-            env = {
-                'SEAFILE_MYSQL_DB_SEAFILE_DB_NAME': '',
-                'SEAFILE_CENTRAL_CONF_DIR': tmpdir,
-                'SEAFILE_DATA_DIR': '',
-            }
-            with patch.dict(os.environ, env, clear=False):
-                db_api = SeafileDB()
-                self.assertEqual(db_api.db_name, 'custom_seafile')
+                env = {
+                    'SEAFILE_MYSQL_DB_SEAFILE_DB_NAME': '',
+                    'SEAFILE_CENTRAL_CONF_DIR': tmpdir,
+                    'SEAFILE_DATA_DIR': '',
+                }
+                with patch.dict(os.environ, env, clear=False):
+                    db_api = SeafileDB()
+                    self.assertEqual(db_api.db_name, expected)
 
     def test_get_trash_repo_by_id_raises_when_db_name_empty(self):
         db_api = SeafileDB()
@@ -234,7 +242,10 @@ class AdminTrashLibraryTest(BaseTestCase):
         self, mock_get_trash_repo, mock_restore
     ):
         self.login_as(self.admin)
-        for bad_owner in (None, '', 'abc@seafile_group', '@seafile_group', '12@seafile_group_invalid'):
+        for bad_owner in (
+            None, '', 'abc@seafile_group', '@seafile_group', '12@seafile_group_invalid',
+            '1_2@seafile_group', '+12@seafile_group', '１２@seafile_group', '0@seafile_group',
+        ):
             repo_id = str(uuid.uuid4())
             mock_get_trash_repo.return_value = RepoTrash(
                 repo_id=repo_id,

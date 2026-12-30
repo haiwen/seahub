@@ -1,5 +1,6 @@
+import os
+import configparser
 from django.db import connection, transaction
-from seahub.utils.seafile_db import get_seafile_db_name
 
 
 class RepoTrash(object):
@@ -34,9 +35,26 @@ class SeafileDB:
         self.db_name = self._get_seafile_db_name()
 
     def _get_seafile_db_name(self):
-        db_name, error_msg = get_seafile_db_name()
-        if error_msg:
+        if env_seafile_db_name := os.environ.get('SEAFILE_MYSQL_DB_SEAFILE_DB_NAME', ''):
+            return env_seafile_db_name
+
+        conf_dir = os.environ.get('SEAFILE_CENTRAL_CONF_DIR') or \
+            os.environ.get('SEAFILE_DATA_DIR')
+
+        if not conf_dir:
             return ''
+
+        config = configparser.ConfigParser()
+        seafile_conf_path = os.path.join(conf_dir, 'seafile.conf')
+        config.read(seafile_conf_path)
+
+        if not config.has_section('database'):
+            return 'seafile_db'
+
+        if config.has_option('database', 'type') and config.get('database', 'type') != 'mysql':
+            return ''
+
+        db_name = config.get('database', 'db_name', fallback='seafile_db')
         return db_name or 'seafile_db'
 
     def get_repo_user_share_list(self, repo_id, org_id=''):

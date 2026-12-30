@@ -1,5 +1,6 @@
 # Copyright (c) 2012-2016 Seafile Ltd.
 import logging
+import re
 
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAdminUser
@@ -31,10 +32,10 @@ def parse_group_repo_owner(owner):
         return None
     if not owner.endswith('@seafile_group'):
         raise ValueError('Invalid group repo owner: %s' % owner)
-    group_id = int(owner[:-len('@seafile_group')])
-    if group_id <= 0:
+    group_id_str = owner[:-len('@seafile_group')]
+    if not re.fullmatch(r'[1-9][0-9]*', group_id_str, re.ASCII):
         raise ValueError('Invalid group repo owner: %s' % owner)
-    return group_id
+    return int(group_id_str)
 
 
 def get_trash_repo_info(repo):
