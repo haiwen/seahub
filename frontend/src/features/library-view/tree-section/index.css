@@ -32,6 +32,17 @@
   background-color: var(--bs-nav-hover-bg);
 }
 
+.tree-section .tree-section-header.tree-section-header-drop,
+.tree-section .tree-section-header.tree-section-header-drop:hover {
+  border-radius: 4px;
+  border-color: #3e84f7;
+  background-color: var(--bs-tr-active-bg);
+}
+
+.tree-section .tree-section-header.tree-section-header-drop .tree-section-header-title {
+  color: var(--bs-body-color);
+}
+
 .tree-section .tree-section-header .tree-section-header-title {
   flex: 1;
   overflow: hidden;
