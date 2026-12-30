@@ -825,7 +825,7 @@ def view_lib_file(request, repo_id, path):
         send_file_access_msg(request, repo, path, 'web')
         return render(request, template, return_dict)
 
-    elif filetype == PDF and not open_with_onlyoffice == 'true':
+    elif filetype == PDF and not open_with_onlyoffice == 'true' and not (ENABLE_OFFICE_WEB_APP and fileext in OFFICE_WEB_APP_FILE_EXTENSION):
         return_dict['raw_path'] = raw_path
         return_dict['enable_pdf_thumbnail'] = settings.ENABLE_PDF_THUMBNAIL
 
