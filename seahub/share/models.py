@@ -7,6 +7,7 @@ import datetime
 from functools import reduce
 from constance import config
 
+from django.core.cache import cache
 from django.db import models
 from django.db.models import Q
 from django.dispatch import receiver
@@ -26,6 +27,9 @@ from seahub.constants import PERMISSION_READ, PERMISSION_ADMIN
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
+
+SHARE_LINK_PASSWORD_ATTEMPT_LIMIT = 5
+SHARE_LINK_PASSWORD_ATTEMPT_TIMEOUT = 15 * 60
 
 
 def make_password(password):
@@ -115,7 +119,27 @@ def check_share_link_access_by_scope(request, sharelink):
             return True
         
     return False
-    
+
+
+def _allow_share_link_password_attempt(request, token, is_upload_link):
+    # Use the server-provided address rather than a client-supplied header.
+    ip = request.META.get('REMOTE_ADDR', '-')
+    key = 'share_link_password_attempts:%s:%s' % (_get_link_key(token, is_upload_link), ip)
+    timeout = SHARE_LINK_PASSWORD_ATTEMPT_TIMEOUT
+
+    if cache.add(key, 1, timeout):
+        return True
+    try:
+        attempts = cache.incr(key)
+    except ValueError:
+        # The counter expired between add() and incr().
+        return cache.add(key, 1, timeout)
+    if attempts == 1:
+        # Redis can recreate a key that expires during incr(), without a TTL.
+        cache.touch(key, timeout)
+    return attempts <= SHARE_LINK_PASSWORD_ATTEMPT_LIMIT
+
+
 def check_share_link_common(request, sharelink, is_upload_link=False):
     """Check if user can view a share link
     """
@@ -136,6 +160,9 @@ def check_share_link_common(request, sharelink, is_upload_link=False):
     if not password:
         msg = _("Password can\'t be empty")
         return (False, msg)
+
+    if not _allow_share_link_password_attempt(request, sharelink.token, is_upload_link):
+        return (False, _("Too many password attempts. Please try again later."))
 
     if check_password(password, sharelink.password) or password == sharelink.get_password():
         set_share_link_access(request, sharelink.token, is_upload_link)
