@@ -19,10 +19,6 @@ const getDeleteRepoDialog = (isSysAdmin) => (
   isSysAdmin ? SysAdminDeleteRepoDialog : OrgDeleteRepoDialog
 );
 
-const getRepoUrl = (repoName, repoID) => (
-  `${siteRoot}sys/libraries/${repoID}/${encodeURIComponent(repoName)}/`
-);
-
 class RepoItem extends React.Component {
 
   constructor(props) {
@@ -61,7 +57,7 @@ class RepoItem extends React.Component {
           <td><img src={iconUrl} width="24" alt={gettext('icon')} /></td>
           <td>
             {showRepoLink
-              ? <a href={getRepoUrl(repoName, repo.repo_id)}>{repoName}</a>
+              ? <a href={`${siteRoot}sys/libraries/${repo.repo_id}/`}>{repoName}</a>
               : <span>{repoName}</span>
             }
           </td>
