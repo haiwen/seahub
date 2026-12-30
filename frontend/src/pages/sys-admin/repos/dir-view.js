@@ -29,6 +29,11 @@ class DirView extends Component {
   }
 
   componentDidMount() {
+    const path = new URLSearchParams(window.location.search).get('p');
+    if (path !== null) {
+      this.loadDirentList(path || '/');
+      return;
+    }
     const libraryUrl = `${siteRoot}sys/libraries/${this.props.repoID}/`;
     const [, ...folderSegments] = window.location.pathname.slice(libraryUrl.length).split('/');
     this.loadDirentList(decodeURIComponent(`/${folderSegments.join('/')}`));
@@ -81,8 +86,9 @@ class DirView extends Component {
         direntList: direntList,
         path: path,
       }, () => {
-        let url = siteRoot + 'sys/libraries/' + repoID + '/' + encodeURIComponent(this.state.repoName) + Utils.encodePath(path);
-        window.history.replaceState({ url: url, path: path }, path, url);
+        const libraryUrl = `${siteRoot}sys/libraries/${repoID}/`;
+        const url = path === '/' ? libraryUrl : `${libraryUrl}?p=${encodeURIComponent(path)}`;
+        window.history.replaceState({ url, path }, path, url);
       });
     }).catch((error) => {
       this.setState({
