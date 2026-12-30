@@ -13,7 +13,7 @@ const propTypes = {
   isSidePanelClosed: PropTypes.bool.isRequired,
   onCloseSidePanel: PropTypes.func.isRequired,
   currentTab: PropTypes.string.isRequired,
-  tabItemClick: PropTypes.func.isRequired
+  onItemClick: PropTypes.func.isRequired
 };
 
 class SidePanel extends React.Component {
@@ -38,7 +38,7 @@ class SidePanel extends React.Component {
                   <Link
                     className={`nav-link ellipsis ${this.getActiveClass('info')}`}
                     to={siteRoot + 'sys/info/'}
-                    onClick={() => this.props.tabItemClick('info')}
+                    onClick={this.props.onItemClick}
                   >
                     <span className="d-flex align-items-center">
                       <Icon symbol="about" />
@@ -51,7 +51,7 @@ class SidePanel extends React.Component {
                   <li className={`nav-item ${this.getActiveClass('statistic')}`}>
                     <Link className={`nav-link ellipsis ${this.getActiveClass('statistic')}`}
                       to={siteRoot + 'sys/statistics/file/'}
-                      onClick={() => this.props.tabItemClick('statistic')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="statistic" />
@@ -65,7 +65,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('devices')}`}
                       to={siteRoot + 'sys/devices/desktop/'}
-                      onClick={() => this.props.tabItemClick('devices')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="devices" />
@@ -79,7 +79,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('web-settings')}`}
                       to={siteRoot + 'sys/web-settings/'}
-                      onClick={() => this.props.tabItemClick('web-settings')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="settings" />
@@ -93,7 +93,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('libraries')}`}
                       to={siteRoot + 'sys/all-libraries/'}
-                      onClick={() => this.props.tabItemClick('libraries')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="libraries" />
@@ -107,7 +107,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('users')}`}
                       to={siteRoot + 'sys/users/'}
-                      onClick={() => this.props.tabItemClick('users')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="user" />
@@ -121,7 +121,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('groups')}`}
                       to={siteRoot + 'sys/groups/'}
-                      onClick={() => this.props.tabItemClick('groups')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="group" />
@@ -135,7 +135,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('departments')}`}
                       to={siteRoot + 'sys/departments/'}
-                      onClick={() => this.props.tabItemClick('departments')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="department" />
@@ -149,7 +149,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('organizations')}`}
                       to={siteRoot + 'sys/organizations/'}
-                      onClick={() => this.props.tabItemClick('organizations')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="organizations" />
@@ -163,7 +163,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('institutions')}`}
                       to={siteRoot + 'sys/institutions/'}
-                      onClick={() => this.props.tabItemClick('institutions')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="institutions" />
@@ -177,7 +177,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('notifications')}`}
                       to={siteRoot + 'sys/notifications/'}
-                      onClick={() => this.props.tabItemClick('notifications')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="notifications" />
@@ -191,7 +191,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('links')}`}
                       to={siteRoot + 'sys/share-links/'}
-                      onClick={() => this.props.tabItemClick('links')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="links" />
@@ -205,7 +205,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('logs')}`}
                       to={siteRoot + 'sys/logs/login'}
-                      onClick={() => this.props.tabItemClick('logs')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="activities" />
@@ -219,7 +219,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('file-scan-records')}`}
                       to={siteRoot + 'sys/file-scan-records/'}
-                      onClick={() => this.props.tabItemClick('file-scan-records')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="file-scan" />
@@ -233,7 +233,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('virus-files')}`}
                       to={siteRoot + 'sys/virus-files/all/'}
-                      onClick={() => this.props.tabItemClick('virus-files')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="virus-scan" />
@@ -247,7 +247,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('invitations')}`}
                       to={siteRoot + 'sys/invitations/'}
-                      onClick={() => this.props.tabItemClick('invitations')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="invite-guests" />
@@ -261,7 +261,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('termsandconditions')}`}
                       to={siteRoot + 'sys/terms-and-conditions/'}
-                      onClick={() => this.props.tabItemClick('termsandconditions')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="terms" />
@@ -275,7 +275,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('adminLogs')}`}
                       to={siteRoot + 'sys/admin-logs/operation'}
-                      onClick={() => this.props.tabItemClick('adminLogs')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="admin-logs" />
@@ -289,7 +289,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('work-weixin')}`}
                       to={siteRoot + 'sys/work-weixin/'}
-                      onClick={() => this.props.tabItemClick('work-weixin')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="enterprise-wechat" />
@@ -304,7 +304,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('dingtalk')}`}
                       to={siteRoot + 'sys/dingtalk/'}
-                      onClick={() => this.props.tabItemClick('dingtalk')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="dingtalk" />
@@ -319,7 +319,7 @@ class SidePanel extends React.Component {
                     <Link
                       className={`nav-link ellipsis ${this.getActiveClass('abuse-reports')}`}
                       to={siteRoot + 'sys/abuse-reports/'}
-                      onClick={() => this.props.tabItemClick('abuse-reports')}
+                      onClick={this.props.onItemClick}
                     >
                       <span className="d-flex align-items-center">
                         <Icon symbol="abuse-reports" />
