@@ -2,7 +2,7 @@ import os
 import tempfile
 import uuid
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from django.db import DatabaseError
 from django.urls import reverse
@@ -13,6 +13,11 @@ from seahub.organizations.api.admin.trash_libraries import OrgAdminTrashLibrary
 from seahub.test_utils import BaseTestCase
 from seahub.utils.db_api import RepoTrash, SeafileDB
 from tests.common.utils import randstring
+
+try:
+    from seahub.settings import LOCAL_PRO_DEV_ENV
+except ImportError:
+    LOCAL_PRO_DEV_ENV = False
 
 
 class SeafileDBNameTest(BaseTestCase):
@@ -129,6 +134,9 @@ class AdminTrashLibraryTest(BaseTestCase):
         self.assertEqual(seafile_api.get_repo_owner(repo_id), self.admin.username)
 
     def test_restore_non_org_group_repo_when_group_exists(self):
+        if not LOCAL_PRO_DEV_ENV:
+            return
+
         group_id = ccnet_api.create_group(randstring(6), self.admin.username)
         self.created_groups.append(group_id)
         seafile_api.set_group_quota(group_id, -2)
@@ -146,6 +154,9 @@ class AdminTrashLibraryTest(BaseTestCase):
         self.assertEqual(seafile_api.get_repo_owner(repo_id), group_owner)
 
     def test_restore_non_org_group_repo_when_group_deleted(self):
+        if not LOCAL_PRO_DEV_ENV:
+            return
+
         group_id = ccnet_api.create_group(randstring(6), self.admin.username)
         self.created_groups.append(group_id)
         seafile_api.set_group_quota(group_id, -2)
@@ -167,15 +178,65 @@ class AdminTrashLibraryTest(BaseTestCase):
         group_repo_ids = [r.repo_id for r in seafile_api.get_group_repos_by_owner(group_owner)]
         self.assertNotIn(repo_id, group_repo_ids)
 
-    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api.set_repo_owner')
-    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api.restore_repo_from_trash', return_value=0)
+    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api')
+    @patch('seahub.api2.endpoints.admin.trash_libraries.CcnetDB.get_group_org_info', return_value=(12, None))
+    @patch('seahub.api2.endpoints.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
+    def test_restore_non_org_group_repo_branch_when_group_exists(
+        self, mock_get_trash_repo, mock_group_org_info, mock_seafile_api
+    ):
+        mock_seafile_api.restore_repo_from_trash.return_value = 0
+        repo_id = str(uuid.uuid4())
+        mock_get_trash_repo.return_value = RepoTrash(
+            repo_id=repo_id,
+            owner_id='12@seafile_group',
+            org_id=-1,
+        )
+
+        self.login_as(self.admin)
+        url = reverse('api-v2.1-admin-trash-library', args=[repo_id])
+        resp = self.client.put(url)
+        self.assertEqual(200, resp.status_code)
+        self.assertEqual(
+            mock_seafile_api.mock_calls,
+            [call.restore_repo_from_trash(repo_id)],
+        )
+
+    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api')
+    @patch('seahub.api2.endpoints.admin.trash_libraries.CcnetDB.get_group_org_info', return_value=None)
+    @patch('seahub.api2.endpoints.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
+    def test_restore_non_org_group_repo_branch_when_group_deleted(
+        self, mock_get_trash_repo, mock_group_org_info, mock_seafile_api
+    ):
+        mock_seafile_api.restore_repo_from_trash.return_value = 0
+        mock_seafile_api.set_repo_owner.return_value = 0
+        repo_id = str(uuid.uuid4())
+        mock_get_trash_repo.return_value = RepoTrash(
+            repo_id=repo_id,
+            owner_id='12@seafile_group',
+            org_id=-1,
+        )
+
+        self.login_as(self.admin)
+        url = reverse('api-v2.1-admin-trash-library', args=[repo_id])
+        resp = self.client.put(url)
+        self.assertEqual(200, resp.status_code)
+        self.assertEqual(
+            mock_seafile_api.mock_calls,
+            [
+                call.restore_repo_from_trash(repo_id),
+                call.set_repo_owner(repo_id, self.admin.username),
+            ],
+        )
+
+    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api')
     @patch('seahub.api2.endpoints.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_org_repo_keeps_existing_behavior(
-        self, mock_get_trash_repo, mock_restore, mock_set_owner
+        self, mock_get_trash_repo, mock_seafile_api
     ):
+        mock_seafile_api.restore_repo_from_trash.return_value = 0
         for org_id in (42, 0, None):
-            mock_restore.reset_mock()
-            mock_set_owner.reset_mock()
+            mock_seafile_api.reset_mock()
+            mock_seafile_api.restore_repo_from_trash.return_value = 0
             repo_id = str(uuid.uuid4())
             mock_get_trash_repo.return_value = RepoTrash(
                 repo_id=repo_id,
@@ -191,16 +252,18 @@ class AdminTrashLibraryTest(BaseTestCase):
             url = reverse('api-v2.1-admin-trash-library', args=[repo_id])
             resp = self.client.put(url)
             self.assertEqual(200, resp.status_code)
-            mock_restore.assert_called_once_with(repo_id)
-            mock_set_owner.assert_not_called()
+            self.assertEqual(
+                mock_seafile_api.mock_calls,
+                [call.restore_repo_from_trash(repo_id)],
+            )
 
-    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api.set_repo_owner')
-    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api.restore_repo_from_trash', return_value=-1)
+    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api')
     @patch('seahub.api2.endpoints.admin.trash_libraries.ccnet_api.get_emailuser', return_value=None)
     @patch('seahub.api2.endpoints.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_rpc_failure_does_not_set_owner(
-        self, mock_get_trash_repo, mock_get_emailuser, mock_restore, mock_set_owner
+        self, mock_get_trash_repo, mock_get_emailuser, mock_seafile_api
     ):
+        mock_seafile_api.restore_repo_from_trash.return_value = -1
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
             repo_id=repo_id,
@@ -212,16 +275,19 @@ class AdminTrashLibraryTest(BaseTestCase):
         url = reverse('api-v2.1-admin-trash-library', args=[repo_id])
         resp = self.client.put(url)
         self.assertEqual(500, resp.status_code)
-        mock_restore.assert_called_once_with(repo_id)
-        mock_set_owner.assert_not_called()
+        self.assertEqual(
+            mock_seafile_api.mock_calls,
+            [call.restore_repo_from_trash(repo_id)],
+        )
 
-    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api.set_repo_owner', return_value=-1)
-    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api.restore_repo_from_trash', return_value=0)
+    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api')
     @patch('seahub.api2.endpoints.admin.trash_libraries.ccnet_api.get_emailuser', return_value=None)
     @patch('seahub.api2.endpoints.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_set_owner_failure_returns_500(
-        self, mock_get_trash_repo, mock_get_emailuser, mock_restore, mock_set_owner
+        self, mock_get_trash_repo, mock_get_emailuser, mock_seafile_api
     ):
+        mock_seafile_api.restore_repo_from_trash.return_value = 0
+        mock_seafile_api.set_repo_owner.return_value = -1
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
             repo_id=repo_id,
@@ -233,13 +299,18 @@ class AdminTrashLibraryTest(BaseTestCase):
         url = reverse('api-v2.1-admin-trash-library', args=[repo_id])
         resp = self.client.put(url)
         self.assertEqual(500, resp.status_code)
-        mock_restore.assert_called_once_with(repo_id)
-        mock_set_owner.assert_called_once_with(repo_id, self.admin.username)
+        self.assertEqual(
+            mock_seafile_api.mock_calls,
+            [
+                call.restore_repo_from_trash(repo_id),
+                call.set_repo_owner(repo_id, self.admin.username),
+            ],
+        )
 
-    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api.restore_repo_from_trash')
+    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api')
     @patch('seahub.api2.endpoints.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_invalid_or_empty_owner_returns_500(
-        self, mock_get_trash_repo, mock_restore
+        self, mock_get_trash_repo, mock_seafile_api
     ):
         self.login_as(self.admin)
         for bad_owner in (
@@ -255,13 +326,13 @@ class AdminTrashLibraryTest(BaseTestCase):
             url = reverse('api-v2.1-admin-trash-library', args=[repo_id])
             resp = self.client.put(url)
             self.assertEqual(500, resp.status_code)
-            mock_restore.assert_not_called()
+            mock_seafile_api.restore_repo_from_trash.assert_not_called()
 
-    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api.restore_repo_from_trash')
+    @patch('seahub.api2.endpoints.admin.trash_libraries.seafile_api')
     @patch('seahub.api2.endpoints.admin.trash_libraries.CcnetDB.get_group_org_info', side_effect=DatabaseError('db down'))
     @patch('seahub.api2.endpoints.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_group_db_error_returns_500_without_restoring(
-        self, mock_get_trash_repo, mock_group_info, mock_restore
+        self, mock_get_trash_repo, mock_group_info, mock_seafile_api
     ):
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
@@ -273,7 +344,7 @@ class AdminTrashLibraryTest(BaseTestCase):
         url = reverse('api-v2.1-admin-trash-library', args=[repo_id])
         resp = self.client.put(url)
         self.assertEqual(500, resp.status_code)
-        mock_restore.assert_not_called()
+        mock_seafile_api.restore_repo_from_trash.assert_not_called()
 
 
 class OrgAdminTrashLibraryTest(BaseTestCase):
@@ -302,10 +373,9 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         return self.view(request, org_id=str(target_org_id), repo_id=repo_id)
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.restore_repo_from_trash')
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.del_repo_from_trash')
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api')
     def test_non_org_admin_or_mismatched_url_org_forbidden(
-        self, mock_del_trash, mock_restore, mock_pro
+        self, mock_seafile_api, mock_pro
     ):
         repo_id = str(uuid.uuid4())
         # Forged URL org_id different from org_admin's org_id
@@ -322,8 +392,8 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         resp = self._delete(repo_id, user=non_staff)
         self.assertEqual(403, resp.status_code)
 
-        mock_restore.assert_not_called()
-        mock_del_trash.assert_not_called()
+        mock_seafile_api.restore_repo_from_trash.assert_not_called()
+        mock_seafile_api.del_repo_from_trash.assert_not_called()
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id', return_value=None)
@@ -344,15 +414,15 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         self.assertEqual(403, resp.status_code)
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.set_org_repo_owner')
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.restore_repo_from_trash', return_value=0)
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api')
     @patch('seahub.organizations.api.admin.trash_libraries.CcnetDB.org_user_exists', return_value=True)
     @patch('seahub.organizations.api.admin.trash_libraries.ccnet_api.get_emailuser', return_value=object())
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_org_repo_when_owner_exists(
         self, mock_get_trash_repo, mock_get_emailuser, mock_org_user_exists,
-        mock_restore, mock_set_org_owner, mock_pro
+        mock_seafile_api, mock_pro
     ):
+        mock_seafile_api.restore_repo_from_trash.return_value = 0
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
             repo_id=repo_id,
@@ -361,19 +431,22 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         )
         resp = self._put(repo_id)
         self.assertEqual(200, resp.status_code)
-        mock_restore.assert_called_once_with(repo_id)
-        mock_set_org_owner.assert_not_called()
+        self.assertEqual(
+            mock_seafile_api.mock_calls,
+            [call.restore_repo_from_trash(repo_id)],
+        )
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.set_org_repo_owner', return_value=0)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.restore_repo_from_trash', return_value=0)
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api')
     @patch('seahub.organizations.api.admin.trash_libraries.CcnetDB.org_user_exists', return_value=True)
     @patch('seahub.organizations.api.admin.trash_libraries.ccnet_api.get_emailuser', return_value=None)
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_org_repo_when_owner_deleted_even_if_org_user_residual(
         self, mock_get_trash_repo, mock_get_emailuser, mock_org_user_exists,
-        mock_restore, mock_set_org_owner, mock_pro
+        mock_seafile_api, mock_pro
     ):
+        mock_seafile_api.restore_repo_from_trash.return_value = 0
+        mock_seafile_api.set_org_repo_owner.return_value = 0
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
             repo_id=repo_id,
@@ -382,21 +455,25 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         )
         resp = self._put(repo_id)
         self.assertEqual(200, resp.status_code)
-        mock_restore.assert_called_once_with(repo_id)
-        mock_set_org_owner.assert_called_once_with(
-            self.org_id, repo_id, self.org_admin.username
+        self.assertEqual(
+            mock_seafile_api.mock_calls,
+            [
+                call.restore_repo_from_trash(repo_id),
+                call.set_org_repo_owner(self.org_id, repo_id, self.org_admin.username),
+            ],
         )
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.set_org_repo_owner', return_value=0)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.restore_repo_from_trash', return_value=0)
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api')
     @patch('seahub.organizations.api.admin.trash_libraries.CcnetDB.org_user_exists', return_value=False)
     @patch('seahub.organizations.api.admin.trash_libraries.ccnet_api.get_emailuser', return_value=object())
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_org_repo_when_owner_removed_from_org(
         self, mock_get_trash_repo, mock_get_emailuser, mock_org_user_exists,
-        mock_restore, mock_set_org_owner, mock_pro
+        mock_seafile_api, mock_pro
     ):
+        mock_seafile_api.restore_repo_from_trash.return_value = 0
+        mock_seafile_api.set_org_repo_owner.return_value = 0
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
             repo_id=repo_id,
@@ -405,19 +482,22 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         )
         resp = self._put(repo_id)
         self.assertEqual(200, resp.status_code)
-        mock_restore.assert_called_once_with(repo_id)
-        mock_set_org_owner.assert_called_once_with(
-            self.org_id, repo_id, self.org_admin.username
+        self.assertEqual(
+            mock_seafile_api.mock_calls,
+            [
+                call.restore_repo_from_trash(repo_id),
+                call.set_org_repo_owner(self.org_id, repo_id, self.org_admin.username),
+            ],
         )
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.restore_repo_from_trash')
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api')
     @patch('seahub.organizations.api.admin.trash_libraries.CcnetDB.org_user_exists', side_effect=DatabaseError('db down'))
     @patch('seahub.organizations.api.admin.trash_libraries.ccnet_api.get_emailuser', return_value=object())
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_org_repo_db_error_does_not_reassign_owner(
         self, mock_get_trash_repo, mock_get_emailuser, mock_org_user_exists,
-        mock_restore, mock_pro
+        mock_seafile_api, mock_pro
     ):
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
@@ -427,17 +507,17 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         )
         resp = self._put(repo_id)
         self.assertEqual(500, resp.status_code)
-        mock_restore.assert_not_called()
+        mock_seafile_api.restore_repo_from_trash.assert_not_called()
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.set_org_repo_owner')
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.restore_repo_from_trash', return_value=0)
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api')
     @patch('seahub.organizations.api.admin.trash_libraries.CcnetDB.get_group_org_info', return_value=(12, 101))
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_org_group_repo_when_group_exists(
         self, mock_get_trash_repo, mock_group_org_info,
-        mock_restore, mock_set_org_owner, mock_pro
+        mock_seafile_api, mock_pro
     ):
+        mock_seafile_api.restore_repo_from_trash.return_value = 0
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
             repo_id=repo_id,
@@ -446,18 +526,20 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         )
         resp = self._put(repo_id)
         self.assertEqual(200, resp.status_code)
-        mock_restore.assert_called_once_with(repo_id)
-        mock_set_org_owner.assert_not_called()
+        self.assertEqual(
+            mock_seafile_api.mock_calls,
+            [call.restore_repo_from_trash(repo_id)],
+        )
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.set_org_repo_owner', return_value=0)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.restore_repo_from_trash', return_value=0)
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api')
     @patch('seahub.organizations.api.admin.trash_libraries.CcnetDB.get_group_org_info', return_value=None)
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_org_group_repo_when_group_deleted(
-        self, mock_get_trash_repo, mock_group_org_info, mock_restore,
-        mock_set_org_owner, mock_pro
+        self, mock_get_trash_repo, mock_group_org_info, mock_seafile_api, mock_pro
     ):
+        mock_seafile_api.restore_repo_from_trash.return_value = 0
+        mock_seafile_api.set_org_repo_owner.return_value = 0
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
             repo_id=repo_id,
@@ -466,17 +548,20 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         )
         resp = self._put(repo_id)
         self.assertEqual(200, resp.status_code)
-        mock_restore.assert_called_once_with(repo_id)
-        mock_set_org_owner.assert_called_once_with(
-            self.org_id, repo_id, self.org_admin.username
+        self.assertEqual(
+            mock_seafile_api.mock_calls,
+            [
+                call.restore_repo_from_trash(repo_id),
+                call.set_org_repo_owner(self.org_id, repo_id, self.org_admin.username),
+            ],
         )
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.restore_repo_from_trash')
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api')
     @patch('seahub.organizations.api.admin.trash_libraries.CcnetDB.get_group_org_info', return_value=(12, 999))
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_org_group_repo_in_other_org_forbidden(
-        self, mock_get_trash_repo, mock_group_org_info, mock_restore, mock_pro
+        self, mock_get_trash_repo, mock_group_org_info, mock_seafile_api, mock_pro
     ):
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
@@ -486,17 +571,16 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         )
         resp = self._put(repo_id)
         self.assertEqual(403, resp.status_code)
-        mock_restore.assert_not_called()
+        mock_seafile_api.restore_repo_from_trash.assert_not_called()
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.set_org_repo_owner')
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.restore_repo_from_trash', return_value=-1)
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api')
     @patch('seahub.organizations.api.admin.trash_libraries.ccnet_api.get_emailuser', return_value=None)
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_org_repo_rpc_failure_does_not_set_owner(
-        self, mock_get_trash_repo, mock_get_emailuser, mock_restore,
-        mock_set_org_owner, mock_pro
+        self, mock_get_trash_repo, mock_get_emailuser, mock_seafile_api, mock_pro
     ):
+        mock_seafile_api.restore_repo_from_trash.return_value = -1
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
             repo_id=repo_id,
@@ -505,18 +589,20 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         )
         resp = self._put(repo_id)
         self.assertEqual(500, resp.status_code)
-        mock_restore.assert_called_once_with(repo_id)
-        mock_set_org_owner.assert_not_called()
+        self.assertEqual(
+            mock_seafile_api.mock_calls,
+            [call.restore_repo_from_trash(repo_id)],
+        )
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.set_org_repo_owner', return_value=-1)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.restore_repo_from_trash', return_value=0)
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api')
     @patch('seahub.organizations.api.admin.trash_libraries.ccnet_api.get_emailuser', return_value=None)
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_restore_org_repo_set_owner_failure_returns_500(
-        self, mock_get_trash_repo, mock_get_emailuser, mock_restore,
-        mock_set_org_owner, mock_pro
+        self, mock_get_trash_repo, mock_get_emailuser, mock_seafile_api, mock_pro
     ):
+        mock_seafile_api.restore_repo_from_trash.return_value = 0
+        mock_seafile_api.set_org_repo_owner.return_value = -1
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
             repo_id=repo_id,
@@ -525,9 +611,12 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         )
         resp = self._put(repo_id)
         self.assertEqual(500, resp.status_code)
-        mock_restore.assert_called_once_with(repo_id)
-        mock_set_org_owner.assert_called_once_with(
-            self.org_id, repo_id, self.org_admin.username
+        self.assertEqual(
+            mock_seafile_api.mock_calls,
+            [
+                call.restore_repo_from_trash(repo_id),
+                call.set_org_repo_owner(self.org_id, repo_id, self.org_admin.username),
+            ],
         )
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
@@ -549,11 +638,12 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         self.assertEqual(403, resp.status_code)
 
     @patch('seahub.api2.permissions.is_pro_version', return_value=True)
-    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api.del_repo_from_trash', return_value=0)
+    @patch('seahub.organizations.api.admin.trash_libraries.seafile_api')
     @patch('seahub.organizations.api.admin.trash_libraries.SeafileDB.get_trash_repo_by_id')
     def test_delete_org_repo_when_owner_deleted(
-        self, mock_get_trash_repo, mock_del_trash, mock_pro
+        self, mock_get_trash_repo, mock_seafile_api, mock_pro
     ):
+        mock_seafile_api.del_repo_from_trash.return_value = 0
         repo_id = str(uuid.uuid4())
         mock_get_trash_repo.return_value = RepoTrash(
             repo_id=repo_id,
@@ -562,4 +652,4 @@ class OrgAdminTrashLibraryTest(BaseTestCase):
         )
         resp = self._delete(repo_id)
         self.assertEqual(200, resp.status_code)
-        mock_del_trash.assert_called_once_with(repo_id)
+        mock_seafile_api.del_repo_from_trash.assert_called_once_with(repo_id)
