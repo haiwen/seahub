@@ -84,7 +84,7 @@ class SysAdmin extends React.Component {
       },
       {
         tab: 'libraries',
-        urlPartList: ['all-libraries', 'search-libraries', 'system-library', 'trash-libraries', 'libraries/']
+        urlPartList: ['all-libraries', 'all-wikis', 'search-libraries', 'system-library', 'trash-libraries', 'libraries/']
       },
       {
         tab: 'statistic',
