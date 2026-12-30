@@ -1,7 +1,7 @@
 import React from 'react';
 import MediaQuery from 'react-responsive';
 import { Modal } from 'reactstrap';
-import { Router } from '@gatsbyjs/reach-router';
+import { Location, Router } from '@gatsbyjs/reach-router';
 import { siteRoot } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
 import AbuseReports from './abuse-reports';
@@ -64,77 +64,46 @@ import UnhandledVirusFiles from './virus-scan/unhandled-virus-files';
 import '@/css/layout.css';
 import '@/css/toolbar.css';
 
+const getCurrentTab = (pathname) => {
+  const sysPath = `${siteRoot}sys/`;
+  if (!pathname.startsWith(sysPath)) {
+    return '';
+  }
+
+  const [section] = pathname.slice(sysPath.length).split('/');
+  switch (section) {
+    case 'all-libraries':
+    case 'all-wikis':
+    case 'search-libraries':
+    case 'system-library':
+    case 'trash-libraries':
+      return 'libraries';
+    case 'share-links':
+    case 'upload-links':
+      return 'links';
+    case 'search-users':
+      return 'users';
+    case 'search-groups':
+      return 'groups';
+    case 'search-organizations':
+      return 'organizations';
+    case 'statistics':
+      return 'statistic';
+    case 'terms-and-conditions':
+      return 'termsandconditions';
+    case 'admin-logs':
+      return 'adminLogs';
+    default:
+      return section;
+  }
+};
+
 class SysAdmin extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
-      isSidePanelClosed: false,
-      currentTab: 'file-scan'
+      isSidePanelClosed: false
     };
-  }
-
-  componentDidMount() {
-    let href = window.location.href.split('/');
-    let currentTab = href[href.length - 2];
-
-    const pageList = [
-      {
-        tab: 'devices',
-        urlPartList: ['devices/']
-      },
-      {
-        tab: 'libraries',
-        urlPartList: ['all-libraries', 'all-wikis', 'search-libraries', 'system-library', 'trash-libraries', 'libraries/']
-      },
-      {
-        tab: 'statistic',
-        urlPartList: ['statistics/file', 'statistics/storage', 'statistics/user', 'statistics/traffic', 'statistics/ai', 'statistics/reports', 'statistics/metrics']
-      },
-      {
-        tab: 'users',
-        urlPartList: ['users/', 'search-users/']
-      },
-      {
-        tab: 'groups',
-        urlPartList: ['groups/', 'search-groups/']
-      },
-      {
-        tab: 'organizations',
-        urlPartList: ['organizations/', 'search-organizations/', 'organizations/traffic-exceeded']
-      },
-      {
-        tab: 'links',
-        urlPartList: ['share-links/', 'upload-links/']
-      },
-      {
-        tab: 'institutions',
-        urlPartList: ['institutions/']
-      },
-      {
-        tab: 'termsandconditions',
-        urlPartList: ['terms-and-conditions/']
-      },
-      {
-        tab: 'departments',
-        urlPartList: ['departments/']
-      },
-      {
-        tab: 'logs',
-        urlPartList: ['logs/']
-      },
-      {
-        tab: 'virus-files',
-        urlPartList: ['virus-files/']
-      },
-      {
-        tab: 'adminLogs',
-        urlPartList: ['admin-logs/']
-      }
-    ];
-    const tmpTab = this.getCurrentTabForPageList(pageList);
-    currentTab = tmpTab ? tmpTab : currentTab;
-
-    this.setState({ currentTab: currentTab });
   }
 
   UNSAFE_componentWillMount() {
@@ -145,27 +114,11 @@ class SysAdmin extends React.Component {
     }
   }
 
-  getCurrentTabForPageList = (pageList) => {
-    let urlPartList;
-    let tab;
-    const urlBase = `${siteRoot}sys/`;
-    for (let i = 0, len = pageList.length; i < len; i++) {
-      urlPartList = pageList[i].urlPartList;
-      tab = pageList[i].tab;
-      for (let j = 0, len = urlPartList.length; j < len; j++) {
-        if (location.pathname.indexOf(`${urlBase}${urlPartList[j]}`) != -1) {
-          return tab;
-        }
-      }
-    }
-  };
-
   onCloseSidePanel = () => {
     this.setState({ isSidePanelClosed: !this.state.isSidePanelClosed });
   };
 
-  tabItemClick = (param) => {
-    this.setState({ currentTab: param });
+  onSidePanelItemClick = () => {
     if (!Utils.isDesktop() && !this.state.isSidePanelClosed) {
       this.setState({ isSidePanelClosed: true });
     }
@@ -177,8 +130,8 @@ class SysAdmin extends React.Component {
     });
   };
 
-  render() {
-    const { currentTab, isSidePanelClosed } = this.state;
+  renderLayout = ({ location }) => {
+    const { isSidePanelClosed } = this.state;
     const commonProps = {
       toggleSidePanel: this.toggleSidePanel
     };
@@ -188,8 +141,8 @@ class SysAdmin extends React.Component {
         <SidePanel
           isSidePanelClosed={isSidePanelClosed}
           onCloseSidePanel={this.onCloseSidePanel}
-          currentTab={currentTab}
-          tabItemClick={this.tabItemClick}
+          currentTab={getCurrentTab(location.pathname)}
+          onItemClick={this.onSidePanelItemClick}
         />
         <MainPanel>
           <Router className="reach-router">
@@ -264,6 +217,10 @@ class SysAdmin extends React.Component {
         </MediaQuery>
       </div>
     );
+  };
+
+  render() {
+    return <Location>{this.renderLayout}</Location>;
   }
 }
 
