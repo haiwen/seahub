@@ -24,27 +24,21 @@ const findFreezeInsertIndex = (menuList) => {
   return menuList.findIndex((item) => item?.key === TextTranslation.FREEZE_DOCUMENT.key || item?.key === TextTranslation.UNFREEZE_DOCUMENT.key);
 };
 
-const findOpenMethodInsertIndex = (menuList) => {
-  return menuList.findIndex((item) => {
-    const key = item?.key;
-    return key === TextTranslation.OPEN_WITH.key ||
-      key === TextTranslation.OPEN_WITH_DEFAULT.key ||
-      key === TextTranslation.OPEN_VIA_CLIENT.key ||
-      key === TextTranslation.OPEN_WITH_ONLYOFFICE.key;
-  });
+const findMoreInsertIndex = (menuList) => {
+  return menuList.findIndex((item) => item?.key === TextTranslation.MORE.key);
 };
 
 const addStandaloneChatWithAIGroup = (menuList, chatOption) => {
   const nextMenuList = trimTrailingDividers(menuList);
-  const openMethodIndex = findOpenMethodInsertIndex(nextMenuList);
+  const moreIndex = findMoreInsertIndex(nextMenuList);
 
-  if (openMethodIndex > -1) {
+  if (moreIndex > -1) {
     const insertItems = [];
-    if (openMethodIndex > 0 && !isDivider(nextMenuList[openMethodIndex - 1])) {
+    if (moreIndex > 0 && !isDivider(nextMenuList[moreIndex - 1])) {
       insertItems.push('Divider');
     }
     insertItems.push(chatOption, 'Divider');
-    nextMenuList.splice(openMethodIndex, 0, ...insertItems);
+    nextMenuList.splice(moreIndex, 0, ...insertItems);
     return nextMenuList;
   }
 

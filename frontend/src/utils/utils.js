@@ -635,6 +635,17 @@ export const Utils = {
     const permission = dirent.permission;
     const { isCustomPermission, customPermission } = Utils.getUserPermission(permission);
 
+    let fileExt = Utils.getFileExtension(dirent.name, true);
+    if (currentRepoInfo.enable_onlyoffice && (fileExt == 'csv' || fileExt == 'pdf')) {
+      let subOpList = [];
+      subOpList.push(OPEN_WITH_DEFAULT, 'Divider', OPEN_WITH_ONLYOFFICE, OPEN_VIA_CLIENT);
+      list.push({ ...OPEN_WITH, subOpList });
+    } else {
+      let subOpList = [];
+      subOpList.push(OPEN_WITH_DEFAULT, 'Divider', OPEN_VIA_CLIENT);
+      list.push({ ...OPEN_WITH, subOpList });
+    }
+
     if (isContextmenu) {
       if (permission == 'rw' || permission == 'r') {
         list.push(DOWNLOAD);
@@ -748,17 +759,6 @@ export const Utils = {
     }
 
     list.push('Divider');
-
-    let fileExt = Utils.getFileExtension(dirent.name, true);
-    if (currentRepoInfo.enable_onlyoffice && (fileExt == 'csv' || fileExt == 'pdf')) {
-      let subOpList = [];
-      subOpList.push(OPEN_WITH_DEFAULT, 'Divider', OPEN_WITH_ONLYOFFICE, OPEN_VIA_CLIENT);
-      list.push({ ...OPEN_WITH, subOpList });
-    } else {
-      let subOpList = [];
-      subOpList.push(OPEN_WITH_DEFAULT, 'Divider', OPEN_VIA_CLIENT);
-      list.push({ ...OPEN_WITH, subOpList });
-    }
 
     if (permission == 'rw') {
       let subOpList = [];

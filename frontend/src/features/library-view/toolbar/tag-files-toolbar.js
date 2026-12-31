@@ -114,8 +114,18 @@ const TagFilesToolbar = ({ currentRepoInfo }) => {
         };
       });
 
-    const startIndex = validOperations.findIndex(item => item !== 'Divider');
-    return { iconOps, menuOps: validOperations.slice(startIndex) };
+    const cleanedOperations = validOperations.reduce((acc, item) => {
+      if (item === 'Divider' && (acc.length === 0 || acc[acc.length - 1] === 'Divider')) {
+        return acc;
+      }
+      acc.push(item);
+      return acc;
+    }, []);
+    if (cleanedOperations.length > 0 && cleanedOperations[cleanedOperations.length - 1] === 'Divider') {
+      cleanedOperations.pop();
+    }
+
+    return { iconOps, menuOps: cleanedOperations };
   }, [onMenuItemClick]);
 
   const getFileOperations = useCallback(() => {
