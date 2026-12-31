@@ -65,6 +65,32 @@ class CcnetDB:
 
         self.db_name = get_ccnet_db_name()
 
+    def get_group_org_info(self, group_id):
+        sql = f"""
+        SELECT g.group_id, og.org_id
+        FROM `{self.db_name}`.`Group` g
+        LEFT JOIN `{self.db_name}`.`OrgGroup` og ON g.group_id = og.group_id
+        WHERE g.group_id = %s
+        LIMIT 1
+        """
+        with connection.cursor() as cursor:
+            cursor.execute(sql, [group_id])
+            row = cursor.fetchone()
+            if not row:
+                return None
+            return row[0], row[1]
+
+    def org_user_exists(self, org_id, email):
+        sql = f"""
+        SELECT 1
+        FROM `{self.db_name}`.`OrgUser`
+        WHERE org_id = %s AND email = %s
+        LIMIT 1
+        """
+        with connection.cursor() as cursor:
+            cursor.execute(sql, [org_id, email])
+            return cursor.fetchone() is not None
+
     def list_org_departments(self, org_id):
         sql = f"""
         SELECT

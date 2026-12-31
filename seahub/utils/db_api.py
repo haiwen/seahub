@@ -11,6 +11,7 @@ class RepoTrash(object):
         self.head_id = kwargs.get('head_id')
         self.owner_id = kwargs.get('owner_id')
         self.size = kwargs.get('size')
+        self.org_id = kwargs.get('org_id')
         self.del_time = kwargs.get('del_time')
 
 
@@ -34,12 +35,11 @@ class SeafileDB:
         self.db_name = self._get_seafile_db_name()
 
     def _get_seafile_db_name(self):
-
         if env_seafile_db_name := os.environ.get('SEAFILE_MYSQL_DB_SEAFILE_DB_NAME', ''):
             return env_seafile_db_name
 
         conf_dir = os.environ.get('SEAFILE_CENTRAL_CONF_DIR') or \
-                os.environ.get('SEAFILE_DATA_DIR')
+            os.environ.get('SEAFILE_DATA_DIR')
 
         if not conf_dir:
             return ''
@@ -51,11 +51,10 @@ class SeafileDB:
         if not config.has_section('database'):
             return 'seafile_db'
 
-        if config.has_option('database', 'type') and config.get('database', 'type') != 'sqlite':
+        if config.has_option('database', 'type') and config.get('database', 'type') != 'mysql':
             return ''
 
-        db_name = config.get('database', 'db_name')
-
+        db_name = config.get('database', 'db_name', fallback='seafile_db')
         return db_name or 'seafile_db'
 
     def get_repo_user_share_list(self, repo_id, org_id=''):
@@ -320,6 +319,32 @@ class SeafileDB:
                 trash_repo_list.append(trash_repo_obj)
             cursor.close()
         return trash_repo_list
+
+    def get_trash_repo_by_id(self, repo_id):
+        if not self.db_name:
+            raise ValueError('Seafile database name is not configured.')
+
+        sql = f"""
+        SELECT repo_id, repo_name, head_id, owner_id, `size`, org_id, del_time
+        FROM `{self.db_name}`.`RepoTrash`
+        WHERE repo_id = %s
+        """
+        with connection.cursor() as cursor:
+            cursor.execute(sql, [repo_id])
+            item = cursor.fetchone()
+            if not item:
+                return None
+
+            params = {
+                'repo_id': item[0],
+                'repo_name': item[1],
+                'head_id': item[2],
+                'owner_id': item[3],
+                'size': item[4],
+                'org_id': item[5],
+                'del_time': item[6],
+            }
+            return RepoTrash(**params)
 
     def empty_org_repo_trash(self, org_id):
         """
