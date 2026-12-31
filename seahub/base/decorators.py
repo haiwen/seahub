@@ -46,7 +46,7 @@ def repo_passwd_set_required(func):
                 return render(request, 'options/set_user_options.html', {
                         })
 
-            if (repo.enc_version == 1 or (repo.enc_version == 2 and server_crypto)) \
+            if (repo.enc_version in (1, 3, 4) or (repo.enc_version == 2 and server_crypto)) \
                     and not seafile_api.is_password_set(repo_id, username):
                 return render(request, 'decrypt_repo_form.html', {
                         'repo': repo,
