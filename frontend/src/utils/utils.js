@@ -852,11 +852,11 @@ export const Utils = {
   },
 
   getSharedLibsOperationList: function (lib) {
-    const { SHARE, UNSHARE } = TextTranslation;
+    const { SHARE, SHARE_ADMIN, UNSHARE } = TextTranslation;
     const operations = [];
 
     if (isPro && lib.is_admin) {
-      operations.push(SHARE);
+      operations.push(SHARE, SHARE_ADMIN);
     }
     operations.push(UNSHARE);
 
@@ -914,12 +914,17 @@ export const Utils = {
             }
             return operations.filter((op, i, arr) => !(op === DIVIDER && arr[i + 1] === DIVIDER));
           } else {
+            if (isAdmin) {
+              operations.push(SHARE_ADMIN);
+            }
             operations.push(UNSHARE);
           }
+        } else if (isAdmin) {
+          operations.push(SHARE_ADMIN);
         }
       } else {
         if (isRepoOwner || isAdmin) {
-          operations.push(SHARE);
+          operations.push(SHARE, SHARE_ADMIN);
         }
         if (isStaff || isRepoOwner || isAdmin) {
           operations.push(UNSHARE);

@@ -57,10 +57,11 @@ class Content extends Component {
         headers={isDesktop ? [
           { isFixed: true, width: 40 }, // icon
           { isFixed: false, width: 0.25, children: (<a className="d-flex align-items-center table-sort-op" href="#" onClick={this.sortByName}>{gettext('Name')} {sortByName && sortIcon}</a>) },
-          { isFixed: false, width: 0.25, children: gettext('Library') },
-          { isFixed: false, width: 0.2, children: gettext('Share with') },
-          { isFixed: false, width: 0.2, children: gettext('Permission') },
-          { isFixed: false, width: 0.1 },
+          { isFixed: false, width: 0.2, children: gettext('Library') },
+          { isFixed: false, width: 0.18, children: gettext('Share with') },
+          { isFixed: false, width: 0.15, children: gettext('Creator') },
+          { isFixed: false, width: 0.16, children: gettext('Permission') },
+          { isFixed: false, width: 0.06 },
         ] : [
           { isFixed: false, width: 0.12 },
           { isFixed: false, width: 0.8 },
@@ -68,7 +69,8 @@ class Content extends Component {
         ]}
       >
         {items.map((item, index) => {
-          return (<Item key={index} index={index} isDesktop={isDesktop} item={item} />);
+          const itemKey = `${item.repo_id}-${item.path}-${item.share_type}-${item.share_type === 'personal' ? item.user_email : item.group_id}`;
+          return (<Item key={itemKey} index={index} isDesktop={isDesktop} item={item} />);
         })}
       </FixedWidthTable>
     );
@@ -147,7 +149,7 @@ class Item extends Component {
       toaster.success(message);
     }).catch(error => {
       let errMessage = Utils.getErrorMsg(error);
-      toaster(errMessage);
+      toaster.danger(errMessage);
     });
   };
 
@@ -215,11 +217,19 @@ class Item extends Component {
           onFocus={this.onMouseEnter}
         >
           <td className="pl10 pr-2"><img src={iconUrl} title={iconTitle} alt={iconTitle} width="24" /></td>
-          <td><Link to={folderUrl}>{item.folder_name}</Link></td>
+          <td>
+            <Link to={folderUrl} title={item.path}>{item.folder_name}</Link>
+            {item.path && item.path !== '/' && (
+              <div className="text-secondary small text-truncate" title={item.path}>{item.path}</div>
+            )}
+          </td>
           <td><Link to={repoUrl}>{item.repo_name}</Link></td>
           <td>
             {item.share_type == 'personal' ?
               <span title={item.contact_email}>{item.user_name}</span> : item.group_name}
+          </td>
+          <td className="text-truncate" title={item.creator_contact_email || item.creator_email || ''}>
+            {item.creator_name || '--'}
           </td>
           <td>
             <SharePermissionEditor

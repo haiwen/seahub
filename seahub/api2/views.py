@@ -51,7 +51,8 @@ from seahub.avatar.templatetags.group_avatar_tags import api_grp_avatar_url, \
 from seahub.base.accounts import User
 from seahub.base.models import UserStarredFiles, DeviceToken, RepoSecretKey, FileComment, RepoTransfer
 from seahub.share.models import ExtraSharePermission, ExtraGroupsSharePermission
-from seahub.share.utils import is_repo_admin, check_group_share_in_permission, normalize_custom_permission_name
+from seahub.share.utils import is_repo_admin, check_group_share_in_permission, normalize_custom_permission_name, \
+        record_share_creator, delete_share_creator
 from seahub.base.templatetags.seahub_tags import email2nickname, \
     translate_seahub_time, translate_commit_desc_escape, \
     email2contact_email
@@ -4452,7 +4453,9 @@ class SharedRepo(APIView):
                 return api_error(status.HTTP_400_BAD_REQUEST,
                                  'User is not valid')
 
-            remove_share(repo_id, username, user)
+            remove_share(repo_id, repo_owner, user)
+            ExtraSharePermission.objects.delete_share_permission(repo_id, user)
+            delete_share_creator(repo_id, '/', 'user', user)
         elif share_type == 'group':
             group_id = request.GET.get('group_id', '')
             if not group_id:
@@ -4465,7 +4468,9 @@ class SharedRepo(APIView):
                 return api_error(status.HTTP_400_BAD_REQUEST,
                                  'Group ID is not valid.')
 
-            seafile_api.unset_group_repo(repo_id, int(group_id), username)
+            seafile_api.unset_group_repo(repo_id, int(group_id), repo_owner)
+            ExtraGroupsSharePermission.objects.delete_share_permission(repo_id, group_id)
+            delete_share_creator(repo_id, '/', 'group', group_id)
         elif share_type == 'public':
             if is_org_context(request):
                 org_id = request.user.org.org_id
@@ -4545,6 +4550,7 @@ class SharedRepo(APIView):
 
                 try:
                     seafile_api.share_repo(repo_id, username, u, permission)
+                    record_share_creator(repo_id, repo_id, 'user', u, username)
                     shared_users.append(u)
                 except SearpcError as e:
                     logger.error(e)
@@ -4561,6 +4567,7 @@ class SharedRepo(APIView):
                 for s_user in shared_users:
                     try:
                         remove_share(repo_id, username, s_user)
+                        delete_share_creator(repo_id, '/', 'user', s_user)
                     except SearpcError as e:
                         # ignoring this error, go to next unsharing
                         continue
@@ -4596,6 +4603,7 @@ class SharedRepo(APIView):
             try:
                 seafile_api.set_group_repo(repo_id,
                         group_id, username, permission)
+                record_share_creator(repo_id, repo_id, 'group', group_id, username)
             except SearpcError as e:
                 return api_error(status.HTTP_500_INTERNAL_SERVER_ERROR,
                                  "Searpc Error: " + e.msg)
@@ -4931,6 +4939,7 @@ class GroupRepos(APIView):
             repo = seafile_api.get_repo(repo_id)
             seafile_api.set_group_repo(repo.id, group.id, username, permission)
 
+        record_share_creator(repo_id, repo_id, 'group', group.id, username, org_id)
         library_template = request.data.get("library_template", '')
         repo_created.send(sender=None,
                           org_id=org_id,
@@ -5050,6 +5059,7 @@ class GroupRepo(APIView):
         else:
             seafile_api.unset_group_repo(repo_id, group_id, username)
 
+        delete_share_creator(repo_id, '/', 'group', group_id, shared_repo_id=repo_id)
         # delete extra share permission
         ExtraGroupsSharePermission.objects.delete_share_permission(repo_id, group_id)
         if repo.is_virtual:

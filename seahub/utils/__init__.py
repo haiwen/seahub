@@ -1454,6 +1454,8 @@ def get_logo_path_by_user(username):
 
 
 def transfer_repo(repo_id, new_owner, is_share, org_id=None):
+    from seahub.share.models import RepoShareCreator
+
     group_id = None
     if "seafile_group" in new_owner:
         group_id = int(new_owner.split('@')[0])
@@ -1499,6 +1501,7 @@ def transfer_repo(repo_id, new_owner, is_share, org_id=None):
                 seafile_api.transfer_repo_to_group(repo_id, group_id, PERMISSION_READ_WRITE)
             else:
                 seafile_api.set_repo_owner(repo_id, new_owner)
+        RepoShareCreator.objects.filter(origin_repo_id=repo_id).delete()
 
 
 def uuid_str_to_32_chars(file_uuid):

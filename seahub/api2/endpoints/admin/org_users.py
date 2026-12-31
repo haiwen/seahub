@@ -35,7 +35,7 @@ from seahub.api2.endpoints.utils import is_org_user
 from seahub.utils.timeutils import timestamp_to_isoformat_timestr, \
         datetime_to_isoformat_timestr
 from seahub.utils.db_api import SeafileDB
-from seahub.share.models import ExtraSharePermission
+from seahub.share.models import ExtraSharePermission, RepoShareCreator
 from seahub.organizations.models import OrgMemberQuota
 
 logger = logging.getLogger(__name__)
@@ -312,18 +312,23 @@ class AdminOrgUser(APIView):
                 user.is_active = False
 
             keep_sharing = request.data.get("keep_sharing", None)
-            username = request.user.username
-            if keep_sharing and keep_sharing == 'false':
+            if not user.is_active and keep_sharing == 'false':
                 seafile_db = SeafileDB()
                 orgs = ccnet_api.get_orgs_by_user(email)
+                target_org_id = orgs[0].org_id if orgs else -1
                 if orgs:
-                    org_id = orgs[0].org_id
-                    seafile_db.delete_received_share_by_user(email, org_id)
-                    seafile_db.delete_share_by_user(email, org_id)
+                    owned_repos = seafile_api.get_org_owned_repo_list(target_org_id, email)
+                    seafile_db.delete_received_share_by_user(email, target_org_id)
+                    seafile_db.delete_share_by_user(email, target_org_id)
                 else:
+                    owned_repos = seafile_api.get_owned_repo_list(email)
                     seafile_db.delete_received_share_by_user(email)
                     seafile_db.delete_share_by_user(email)
-                ExtraSharePermission.objects.filter(share_to=username).delete()
+                ExtraSharePermission.objects.filter(share_to=email).delete()
+                RepoShareCreator.objects.filter(share_type='user', share_to=email.lower(), org_id=target_org_id).delete()
+                if owned_repos:
+                    RepoShareCreator.objects.filter(
+                        origin_repo_id__in=[repo.id for repo in owned_repos], org_id=target_org_id).delete()
 
             try:
                 # update user status

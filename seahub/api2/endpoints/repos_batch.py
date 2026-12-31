@@ -25,7 +25,7 @@ from seahub.group.utils import is_group_member
 from seahub.base.accounts import User
 from seahub.share.utils import is_repo_admin, \
         check_user_share_out_permission, check_group_share_out_permission, \
-        normalize_custom_permission_name
+        normalize_custom_permission_name, record_share_creator, delete_share_creator
 from seahub.share.models import ExtraSharePermission, ExtraGroupsSharePermission
 from seahub.share.signals import share_repo_to_user_successful, \
         share_repo_to_group_successful
@@ -211,19 +211,21 @@ class ReposBatchView(APIView):
                         continue
 
                     try:
+                        repo_owner = get_repo_owner(request, repo_id)
                         org_id = None
                         if is_org_context(request):
                             org_id = request.user.org.org_id
                             seaserv.seafserv_threaded_rpc.org_add_share(org_id,
                                                                         repo_id,
-                                                                        username,
+                                                                        repo_owner,
                                                                         to_username,
                                                                         permission)
                         else:
                             seafile_api.share_repo(repo_id,
-                                                   username,
+                                                   repo_owner,
                                                    to_username,
                                                    permission)
+                        record_share_creator(repo_id, repo_id, 'user', to_username, username, org_id)
 
                         # send a signal when sharing repo successful
                         repo = seafile_api.get_repo(repo_id)
@@ -280,14 +282,16 @@ class ReposBatchView(APIView):
                         continue
 
                     try:
+                        repo_owner = get_repo_owner(request, repo_id)
                         org_id = None
                         if is_org_context(request):
                             org_id = request.user.org.org_id
                             seafile_api.add_org_group_repo(
-                                    repo_id, org_id, to_group_id, username, permission)
+                                    repo_id, org_id, to_group_id, repo_owner, permission)
                         else:
                             seafile_api.set_group_repo(
-                                    repo_id, to_group_id, username, permission)
+                                    repo_id, to_group_id, repo_owner, permission)
+                        record_share_creator(repo_id, repo_id, 'group', to_group_id, username, org_id)
 
                         # send a signal when sharing repo successful
                         repo = seafile_api.get_repo(repo_id)
@@ -358,6 +362,7 @@ class ReposBatchView(APIView):
                         else:
                             seafile_api.remove_share(repo_id, repo_owner, to_username)
 
+                        delete_share_creator(repo_id, '/', 'user', to_username)
                         # Delete share permission at ExtraSharePermission table.
                         ExtraSharePermission.objects.delete_share_permission(repo_id,
                                                                              to_username)
@@ -413,9 +418,11 @@ class ReposBatchView(APIView):
                             org_id = request.user.org.org_id
                             seafile_api.del_org_group_repo(repo_id, org_id, to_group_id)
                         else:
+                            repo_owner = get_repo_owner(request, repo_id)
                             seafile_api.unset_group_repo(
-                                    repo_id, to_group_id, username)
+                                    repo_id, to_group_id, repo_owner)
 
+                        delete_share_creator(repo_id, '/', 'group', to_group_id)
                         # Delete share permission at ExtraSharePermission table.
                         ExtraGroupsSharePermission.objects.delete_share_permission(repo_id,
                                                                                    to_group_id)

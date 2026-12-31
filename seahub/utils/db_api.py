@@ -51,10 +51,10 @@ class SeafileDB:
         if not config.has_section('database'):
             return 'seafile_db'
 
-        if config.has_option('database', 'type') and config.get('database', 'type') != 'sqlite':
+        if config.has_option('database', 'type') and config.get('database', 'type') == 'sqlite':
             return ''
 
-        db_name = config.get('database', 'db_name')
+        db_name = config.get('database', 'db_name', fallback='')
 
         return db_name or 'seafile_db'
 
@@ -78,18 +78,19 @@ class SeafileDB:
             FROM
                 `{self.db_name}`.`OrgSharedRepo` s
             WHERE
-                repo_id = %s;
+                repo_id = %s AND s.org_id = %s;
             """
 
         share_info_list = []
         with connection.cursor() as cursor:
 
-            cursor.execute(sql, [repo_id])
+            cursor.execute(sql, [repo_id, org_id] if org_id else [repo_id])
             for item in cursor.fetchall():
 
                 info = {}
                 info['share_type'] = 'user'
                 info['repo_id'] = item[0]
+                info['shared_repo_id'] = item[0]
                 info['path'] = '/'
                 info['share_from'] = item[1]
                 info['share_to'] = item[2]
@@ -119,18 +120,19 @@ class SeafileDB:
             FROM
                 `{self.db_name}`.`OrgGroupRepo` s
             WHERE
-                repo_id = %s;
+                repo_id = %s AND s.org_id = %s;
             """
 
         share_info_list = []
         with connection.cursor() as cursor:
 
-            cursor.execute(sql, [repo_id])
+            cursor.execute(sql, [repo_id, org_id] if org_id else [repo_id])
             for item in cursor.fetchall():
 
                 info = {}
                 info['share_type'] = 'group'
                 info['repo_id'] = item[0]
+                info['shared_repo_id'] = item[0]
                 info['path'] = '/'
                 info['share_from'] = item[1]
                 info['share_to'] = item[2]
@@ -146,7 +148,7 @@ class SeafileDB:
         if not org_id:
             sql = f"""
             SELECT
-                v.origin_repo, v.path, s.from_email, s.to_email, s.permission
+                v.origin_repo, v.path, s.from_email, s.to_email, s.permission, v.repo_id
             FROM
                 `{self.db_name}`.`SharedRepo` s join `{self.db_name}`.`VirtualRepo` v
             ON
@@ -157,19 +159,19 @@ class SeafileDB:
         else:
             sql = f"""
             SELECT
-                v.origin_repo, v.path, s.from_email, s.to_email, s.permission
+                v.origin_repo, v.path, s.from_email, s.to_email, s.permission, v.repo_id
             FROM
                 `{self.db_name}`.`OrgSharedRepo` s join `{self.db_name}`.`VirtualRepo` v
             ON
                 s.repo_id=v.repo_id
             WHERE
-                v.origin_repo = %s;
+                v.origin_repo = %s AND s.org_id = %s;
             """
 
         share_info_list = []
         with connection.cursor() as cursor:
 
-            cursor.execute(sql, [repo_id])
+            cursor.execute(sql, [repo_id, org_id] if org_id else [repo_id])
             for item in cursor.fetchall():
 
                 info = {}
@@ -179,6 +181,7 @@ class SeafileDB:
                 info['share_from'] = item[2]
                 info['share_to'] = item[3]
                 info['permission'] = item[4]
+                info['shared_repo_id'] = item[5]
 
                 share_info_list.append(info)
 
@@ -191,7 +194,7 @@ class SeafileDB:
         if not org_id:
             sql = f"""
             SELECT
-                v.origin_repo, v.path, r.user_name, r.group_id, r.permission
+                v.origin_repo, v.path, r.user_name, r.group_id, r.permission, v.repo_id
             FROM
                 `{self.db_name}`.`RepoGroup` r join `{self.db_name}`.`VirtualRepo` v
             ON
@@ -202,19 +205,19 @@ class SeafileDB:
         else:
             sql = f"""
             SELECT
-                v.origin_repo, v.path, r.owner, r.group_id, r.permission
+                v.origin_repo, v.path, r.owner, r.group_id, r.permission, v.repo_id
             FROM
                 `{self.db_name}`.`OrgGroupRepo` r join `{self.db_name}`.`VirtualRepo` v
             ON
                 r.repo_id=v.repo_id
             WHERE
-                v.origin_repo = %s;
+                v.origin_repo = %s AND r.org_id = %s;
             """
 
         share_info_list = []
         with connection.cursor() as cursor:
 
-            cursor.execute(sql, [repo_id])
+            cursor.execute(sql, [repo_id, org_id] if org_id else [repo_id])
             for item in cursor.fetchall():
 
                 info = {}
@@ -224,8 +227,42 @@ class SeafileDB:
                 info['share_from'] = item[2]
                 info['share_to'] = item[3]
                 info['permission'] = item[4]
+                info['shared_repo_id'] = item[5]
 
                 share_info_list.append(info)
+
+        return share_info_list
+
+    def get_folder_shares_by_virtual_repo_ids(self, virtual_repo_ids, org_id=''):
+        if not virtual_repo_ids:
+            return []
+
+        virtual_repo_ids = list(dict.fromkeys(virtual_repo_ids))
+        placeholders = ', '.join(['%s'] * len(virtual_repo_ids))
+        user_table, group_table = ('OrgSharedRepo', 'OrgGroupRepo') if org_id else ('SharedRepo', 'RepoGroup')
+        org_filter = 'AND s.org_id = %s' if org_id else ''
+        params = [*virtual_repo_ids, org_id] if org_id else virtual_repo_ids
+
+        share_info_list = []
+        with connection.cursor() as cursor:
+            for table, share_type, recipient in ((user_table, 'user', 'to_email'),
+                                                 (group_table, 'group', 'group_id')):
+                sql = f"""
+                SELECT v.repo_id, v.origin_repo, v.path, s.{recipient}, s.permission
+                FROM `{self.db_name}`.`{table}` s
+                JOIN `{self.db_name}`.`VirtualRepo` v ON s.repo_id = v.repo_id
+                WHERE v.repo_id IN ({placeholders}) {org_filter};
+                """
+                cursor.execute(sql, params)
+                for shared_repo_id, repo_id, path, share_to, permission in cursor.fetchall():
+                    share_info_list.append({
+                        'shared_repo_id': shared_repo_id,
+                        'repo_id': repo_id,
+                        'path': path,
+                        'share_type': share_type,
+                        'share_to': share_to,
+                        'permission': permission,
+                    })
 
         return share_info_list
 

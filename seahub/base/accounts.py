@@ -31,7 +31,7 @@ from seahub.utils import get_site_name, \
     clear_token, get_system_admins, is_pro_version, IS_EMAIL_CONFIGURED
 from seahub.utils.mail import send_html_email_with_dj_template
 from seahub.utils.licenseparse import user_number_over_limit
-from seahub.share.models import ExtraSharePermission, FileShare, UploadLinkShare
+from seahub.share.models import ExtraSharePermission, FileShare, UploadLinkShare, RepoShareCreator
 from seahub.utils.auth import gen_user_virtual_id
 from seahub.auth.models import SocialAuthUser
 from seahub.repo_auto_delete.models import RepoAutoDelete
@@ -609,7 +609,10 @@ class User(object):
         for r in owned_repos:
             seafile_api.remove_repo(r.id)
 
-        RepoAutoDelete.objects.filter(repo_id__in=[r.id for r in owned_repos]).delete()
+        owned_repo_ids = [r.id for r in owned_repos]
+        RepoAutoDelete.objects.filter(repo_id__in=owned_repo_ids).delete()
+        if owned_repo_ids:
+            RepoShareCreator.objects.filter(origin_repo_id__in=owned_repo_ids).delete()
 
         # remove shared in repos
         shared_in_repos = []
@@ -625,6 +628,7 @@ class User(object):
             for r in shared_in_repos:
                 seafile_api.remove_share(r.repo_id, r.user, username)
         ExtraSharePermission.objects.filter(share_to=username).delete()
+        RepoShareCreator.objects.filter(share_type='user', share_to=username.lower()).delete()
 
         # clear web api and repo sync token
         # when delete user
