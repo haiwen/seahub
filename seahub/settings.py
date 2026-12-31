@@ -267,6 +267,7 @@ INSTALLED_APPS = [
     'seahub.share',
     'seahub.help',
     'seahub.ai',
+    'seahub.bloxberg',
     'seahub.thumbnail',
     'seahub.password_session',
     'seahub.admin_log',
@@ -1145,6 +1146,19 @@ def get_llm_price(models):
 
     return prices
 
+
+##############################
+#    bloxberg certification  #
+##############################
+ENABLE_BLOXBERG = False
+BLOXBERG_SERVER = ''
+BLOXBERG_EXPLORER_URL = 'https://blockexplorer.bloxberg.org'
+BLOXBERG_CERTS_STORAGE = ''
+BLOXBERG_CERTS_LIMIT = 1000
+BLOXBERG_PUBLIC_KEY = ''
+BLOXBERG_API_KEY = ''
+BLOXBERG_CA_BUNDLE = True
+
 d = os.path.dirname
 EVENTS_CONFIG_FILE = os.environ.get(
     'EVENTS_CONFIG_FILE',
@@ -1433,6 +1447,9 @@ if os.environ.get('ENABLE_FACE_RECOGNITION'):
 ENABLE_FACE_RECOGNITION = ENABLE_METADATA_MANAGEMENT and ENABLE_SEAFILE_AI and ENABLE_FACE_RECOGNITION
 
 ENABLE_AI_CHAT = ENABLE_SEAFILE_AI
+
+if os.environ.get('ENABLE_BLOXBERG'):
+    ENABLE_BLOXBERG = os.environ.get('ENABLE_BLOXBERG', 'false').lower() == 'true'
 
 SEAFEVENTS_SERVER_URL = 'http://127.0.0.1:8889'
 

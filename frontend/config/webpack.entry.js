@@ -6,6 +6,8 @@ const termsAndConditionsDir = '/pages/terms-and-conditions';
 
 const entryFiles = {
   app: '/app.js',
+  bloxbergCertificate: '/features/bloxberg/pages/bloxberg-certificate.js',
+  bloxbergRepoSnapshot: '/features/bloxberg/pages/bloxberg-repo-snapshot.js',
   excalidrawEditor: '/excalidraw-editor.js',
   fileHistory: '/file-history.js',
   fileHistoryOld: '/file-history-old.js',

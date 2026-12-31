@@ -1,0 +1,113 @@
+.bloxberg-cert-page {
+  min-height: 100vh;
+  background-color: #f4f6f8;
+}
+
+.bloxberg-cert-header {
+  padding: 10px 24px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e8ec;
+}
+
+.bloxberg-cert-summary {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e8ec;
+  padding: 24px 0;
+}
+
+.bloxberg-cert-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e8ec;
+  border-radius: 6px;
+  padding: 20px 24px;
+}
+
+.bloxberg-cert-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.bloxberg-cert-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #212529;
+  word-break: break-word;
+}
+
+.bloxberg-cert-verified-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background-color: #e6f4ea;
+  color: #137333;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bloxberg-cert-meta-table {
+  margin-top: 12px;
+}
+
+.bloxberg-cert-meta-row {
+  display: flex;
+  padding: 6px 0;
+  border-bottom: 1px solid #f1f3f5;
+  font-size: 13px;
+}
+
+.bloxberg-cert-meta-row:last-child {
+  border-bottom: none;
+}
+
+.bloxberg-cert-meta-label {
+  width: 130px;
+  flex-shrink: 0;
+  font-weight: 600;
+  color: #555;
+}
+
+.bloxberg-cert-meta-value {
+  flex: 1;
+  min-width: 0;
+  color: #212529;
+  word-break: break-all;
+}
+
+.bloxberg-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+.bloxberg-cert-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.bloxberg-verifier-card {
+  background-color: #fafbfc;
+  border: 1px solid #e5e8ec;
+  border-radius: 6px;
+  padding: 16px;
+  height: 100%;
+}
+
+.bloxberg-verifier-heading {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2b6f7b;
+  margin-bottom: 12px;
+}
+
+.bloxberg-pdf-section {
+  min-height: 680px;
+  position: relative;
+}

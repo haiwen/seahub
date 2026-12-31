@@ -1,7 +1,7 @@
 import React from 'react';
 import { DropdownItem } from 'reactstrap';
 import PropTypes from 'prop-types';
-import { gettext, isPro, folderPermEnabled, enableRepoSnapshotLabel, enableResetEncryptedRepoPassword, isEmailConfigured, enableMultipleOfficeSuite, enableStorageClasses } from '@/utils/constants';
+import { gettext, isPro, folderPermEnabled, enableRepoSnapshotLabel, enableResetEncryptedRepoPassword, isEmailConfigured, enableMultipleOfficeSuite, enableStorageClasses, enableBloxberg } from '@/utils/constants';
 import { Utils } from '@/utils/utils';
 import MobileItemMenu from '../components/mobile-item-menu';
 import CustomDropdown from './dropdown';
@@ -118,6 +118,12 @@ class LibraryOperationMenu extends React.Component {
     if (enableMultipleOfficeSuite && isPro) {
       operations.push('Office Suite');
     }
+    if (enableBloxberg) {
+      if (!repo.encrypted) {
+        operations.push('Blockchain Certify');
+      }
+      operations.push('Blockchain Certificates');
+    }
     return operations;
   };
 
@@ -197,6 +203,12 @@ class LibraryOperationMenu extends React.Component {
         break;
       case 'Archive':
         translateResult = this.props.repo && this.props.repo.archive_status === 'archived' ? gettext('Unarchive') : gettext('Archive');
+        break;
+      case 'Blockchain Certify':
+        translateResult = gettext('Blockchain Certify');
+        break;
+      case 'Blockchain Certificates':
+        translateResult = gettext('Blockchain Certificates');
         break;
       default:
         break;

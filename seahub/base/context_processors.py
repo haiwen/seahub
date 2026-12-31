@@ -29,7 +29,7 @@ from seahub.settings import SEAFILE_VERSION, SITE_DESCRIPTION, \
     FILE_SERVER_ROOT, NOTIFICATION_SERVER_URL, \
     ENABLE_METADATA_MANAGEMENT, BAIDU_MAP_KEY, GOOGLE_MAP_KEY, GOOGLE_MAP_ID, \
     ENABLE_SEAFILE_AI, ENABLE_AI_CHAT, ENABLE_NOTIFICATION_SERVER, OFFICE_SUITE_ENABLED_EDIT_FILE_TYPES, ENABLE_THUMBNAIL_SERVER, \
-    ENABLE_FACE_RECOGNITION, ENABLE_STORAGE_CLASSES, SHARE_LINK_ALWAYS_SEND_PASSWORD_SEPARATELY
+    ENABLE_FACE_RECOGNITION, ENABLE_STORAGE_CLASSES, SHARE_LINK_ALWAYS_SEND_PASSWORD_SEPARATELY, ENABLE_BLOXBERG
 
 from seahub.organizations.models import OrgAdminSettings
 from seahub.organizations.settings import ORG_ENABLE_ADMIN_CUSTOM_LOGO
@@ -126,6 +126,7 @@ def base(request):
 
         avatar_url, is_default, date_uploaded = api_avatar_url(username)
     chat_and_search_available = verify_chat_ai_config()
+    enable_bloxberg = getattr(dj_settings, 'ENABLE_BLOXBERG', ENABLE_BLOXBERG)
     result = {
         'seafile_version': SEAFILE_VERSION,
         'site_title': config.SITE_TITLE,
@@ -193,6 +194,8 @@ def base(request):
         'enable_metadata_management': ENABLE_METADATA_MANAGEMENT,
         'enable_seadoc': ENABLE_SEADOC,
         'enable_seafile_ai': ENABLE_SEAFILE_AI,
+        'enable_bloxberg': enable_bloxberg,
+        'bloxberg_explorer_url': getattr(dj_settings, 'BLOXBERG_EXPLORER_URL', '') if enable_bloxberg else '',
         'chat_and_search_available': chat_and_search_available,
         'enable_notification_server': ENABLE_NOTIFICATION_SERVER,
         'notification_server_url': NOTIFICATION_SERVER_URL,

@@ -1,0 +1,86 @@
+.bloxberg-certs-modal .modal-dialog {
+  max-width: 960px;
+}
+
+.bloxberg-certs-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.bloxberg-certs-table-wrapper {
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+.bloxberg-certs-table {
+  width: 100%;
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+.bloxberg-certs-table th {
+  font-weight: 500;
+  color: var(--bs-body-secondary-color, #666);
+  border-top: none;
+  white-space: nowrap;
+  padding: 10px 10px;
+}
+
+.bloxberg-certs-table td {
+  vertical-align: middle;
+  padding: 10px 10px;
+}
+
+.bloxberg-cert-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.bloxberg-cert-badge-done {
+  background-color: #e6f4ea;
+  color: #137333;
+}
+
+.bloxberg-cert-badge-progress {
+  background-color: #fef7e0;
+  color: #b06000;
+}
+
+.bloxberg-cert-badge-failed {
+  background-color: #fce8e6;
+  color: #c5221f;
+}
+
+.bloxberg-cert-type-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  background-color: #edf4f6;
+  color: #2b6f7b;
+}
+
+.bloxberg-tx-hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.bloxberg-cert-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.bloxberg-certs-empty {
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--bs-body-secondary-color, #666);
+}

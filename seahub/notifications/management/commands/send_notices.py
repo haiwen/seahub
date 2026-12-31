@@ -395,6 +395,8 @@ class Command(BaseCommand):
             # format mail content and send
             notices = []
             for notice in user_notices:
+                if notice.msg_type == 'bloxberg_msg':
+                    continue
                 d = json.loads(notice.detail)
                 repo_id = d.get('repo_id')
                 group_id = d.get('group_id')

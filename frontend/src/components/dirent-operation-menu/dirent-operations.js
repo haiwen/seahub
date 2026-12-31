@@ -1,3 +1,4 @@
+import { bloxbergAPI } from '@/api/bloxberg-api';
 import { seafileAPI } from '@/api/seafile-api';
 import { gettext, name, username } from '@/utils/constants';
 import URLDecorator from '@/utils/url-decorator';
@@ -241,6 +242,18 @@ export const convertWithOnlyOffice = async (repoID, path, dirent, loadDirentList
     const res = await seafileAPI.onlyofficeConvert(repoID, filePath);
     loadDirentList && loadDirentList(res.data.parent_dir);
     toaster.success(gettext('Successfully converted {name_placeholder}').replace('{name_placeholder}', dirent.name));
+  } catch (error) {
+    handleError(error);
+  }
+};
+
+export const certifyFileOnBloxberg = async (repoID, path, dirent) => {
+  const filePath = Utils.joinPath(path, dirent.name);
+  try {
+    await bloxbergAPI.canCertify(repoID, 'file', filePath);
+    toaster.success(gettext('Certifying file via bloxberg blockchain...'), { duration: 3 });
+    await bloxbergAPI.certify(repoID, filePath, 'file', dirent.name);
+    toaster.success(gettext('Certification started. You will be notified once the certificate is ready.'));
   } catch (error) {
     handleError(error);
   }

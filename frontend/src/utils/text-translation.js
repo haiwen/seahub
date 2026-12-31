@@ -75,6 +75,10 @@ const TextTranslation = {
     key: 'View Snapshot',
     value: gettext('View Snapshot')
   },
+  BLOCKCHAIN_CERTIFY: {
+    key: 'Blockchain Certify',
+    value: gettext('Blockchain Certify')
+  },
   OPEN_WITH: {
     key: 'Open with',
     value: gettext('Open with')
