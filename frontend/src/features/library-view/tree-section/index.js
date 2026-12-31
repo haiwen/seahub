@@ -7,10 +7,11 @@ import { gettext } from '@/utils/constants';
 
 import './index.css';
 
-const TreeSection = ({ repoID, stateStorageKey, title, children, renderHeaderOperations, className }) => {
+const TreeSection = ({ repoID, stateStorageKey, title, children, renderHeaderOperations, className, isHeaderDropAllowed, onHeaderDrop }) => {
   const [showChildren, setShowChildren] = useState(true);
   const [highlight, setHighlight] = useState(false);
   const [freeze, setFreeze] = useState(false);
+  const [isDropActive, setIsDropActive] = useState(false);
 
   const storageKey = useMemo(() => `${TREE_PANEL_SECTION_STATE_KEY}_${repoID}`, [repoID]);
 
@@ -60,6 +61,31 @@ const TreeSection = ({ repoID, stateStorageKey, title, children, renderHeaderOpe
     setHighlight(false);
   }, []);
 
+  const onHeaderDragEnter = useCallback((event) => {
+    if (isHeaderDropAllowed && !isHeaderDropAllowed(event)) return;
+    event.preventDefault();
+    setIsDropActive(true);
+  }, [isHeaderDropAllowed]);
+
+  const onHeaderDragOver = useCallback((event) => {
+    if (isHeaderDropAllowed && !isHeaderDropAllowed(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+  }, [isHeaderDropAllowed]);
+
+  const onHeaderDragLeave = useCallback((event) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    setIsDropActive(false);
+  }, []);
+
+  const handleHeaderDrop = useCallback((event) => {
+    setIsDropActive(false);
+    if (isHeaderDropAllowed && !isHeaderDropAllowed(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onHeaderDrop(event);
+  }, [isHeaderDropAllowed, onHeaderDrop]);
+
   const renderOperations = useCallback(() => {
     if (!renderHeaderOperations) {
       return null;
@@ -74,11 +100,15 @@ const TreeSection = ({ repoID, stateStorageKey, title, children, renderHeaderOpe
     <div className={classnames('tree-section', className)}>
       <div
         tabIndex="0"
-        className={classnames('tree-section-header', { 'tree-section-header-hover': highlight })}
+        className={classnames('tree-section-header', { 'tree-section-header-hover': highlight && !isDropActive, 'tree-section-header-drop': isDropActive })}
         onMouseEnter={onMouseEnter}
         onMouseOver={onMouseOver}
         onMouseLeave={onMouseLeave}
         onFocus={onMouseEnter}
+        onDragEnter={onHeaderDrop ? onHeaderDragEnter : undefined}
+        onDragOver={onHeaderDrop ? onHeaderDragOver : undefined}
+        onDragLeave={onHeaderDrop ? onHeaderDragLeave : undefined}
+        onDrop={onHeaderDrop ? handleHeaderDrop : undefined}
       >
         <span className="tree-section-header-title">{title}</span>
         <div className="tree-section-header-operations">
@@ -107,6 +137,8 @@ TreeSection.propTypes = {
   title: PropTypes.any.isRequired,
   children: PropTypes.any,
   className: PropTypes.string,
+  isHeaderDropAllowed: PropTypes.func,
+  onHeaderDrop: PropTypes.func,
 };
 
 export default TreeSection;
