@@ -2492,6 +2492,9 @@ class LibContentView extends React.Component {
       this.loadDirentList(this.state.path);
       return;
     }
+    if (!Utils.isChildPath(direntPath, this.state.path)) {
+      return;
+    }
     let direntList = this.state.direntList.filter(item => {
       return item.name !== name;
     });
