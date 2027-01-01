@@ -200,6 +200,13 @@ def login(request, template_name='registration/login.html',
                  getattr(settings, 'ENABLE_CAS', False) or \
                  getattr(settings, 'ENABLE_REMOTE_USER_AUTHENTICATION', False)
 
+    hide_password_login = bool(
+        getattr(settings, 'HIDE_PASSWORD_LOGIN_FORM', False)
+        and enable_sso
+        and request.GET.get('local') != '1'
+    )
+    sso_login_button_text = getattr(settings, 'SSO_LOGIN_BUTTON_TEXT', '')
+
     login_bg_image_path = get_login_bg_image_path()
 
     return render(request, template_name, {
@@ -210,6 +217,8 @@ def login(request, template_name='registration/login.html',
         'remember_days': config.LOGIN_REMEMBER_DAYS,
         'signup_url': signup_url,
         'enable_sso': enable_sso,
+        'hide_password_login': hide_password_login,
+        'sso_login_button_text': sso_login_button_text,
         'enable_multi_adfs': getattr(settings, 'ENABLE_MULTI_ADFS', False),
         'login_bg_image_path': login_bg_image_path,
     })
