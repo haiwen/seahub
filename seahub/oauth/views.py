@@ -299,6 +299,15 @@ def oauth_callback(request):
         profile.login_id = login_id.strip()
         profile.save()
 
+    if getattr(settings, 'OAUTH_SYNC_AVATAR', False):
+        avatar_url = oauth_user_info.get('avatar_url', '')
+        if avatar_url:
+            try:
+                from seahub.oauth.avatar import sync_oauth_avatar
+                sync_oauth_avatar(user, avatar_url)
+            except Exception as e:
+                logger.warning('Failed to sync OAuth avatar for %s: %s', email, e)
+
     if CUSTOM_GET_USER_ROLE:
         remote_role_value = oauth_user_info.get('role', '')
         if remote_role_value:
