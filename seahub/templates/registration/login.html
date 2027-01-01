@@ -46,6 +46,7 @@ html, body, #wrapper { height:100%; }
 <div class="login-panel-outer-container vh">
 <div class="login-panel" id="log-in-panel">
     <h1 class="login-panel-hd">{% trans "Log In" %}</h1>
+    {% if not hide_password_login %}
     <form action="" method="post" id="login-form">{% csrf_token %}
         <input type="text" name="login" placeholder="{% trans "Email or Username" %}" aria-label="{% trans "Email or Username" %}" title="{% trans "Email or Username" %}" value="" class="input mb-3" />
         <div class="position-relative">
@@ -88,9 +89,10 @@ html, body, #wrapper { height:100%; }
 
         <button type="submit" class="submit btn btn-primary btn-block mb-3">{% trans "Log In" %}</button>
     </form>
+    {% endif %}
 
     {% if enable_sso %}
-    <button id="sso" class="btn btn-secondary btn-block">{% trans "Single Sign-On" %}</button>
+    <button id="sso" class="btn {% if hide_password_login %}btn-primary{% else %}btn-secondary{% endif %} btn-block">{% if sso_login_button_text %}{{ sso_login_button_text }}{% else %}{% trans "Single Sign-On" %}{% endif %}</button>
     {% endif %}
 
     {% if enable_multi_adfs %}
@@ -126,7 +128,9 @@ html, body, #wrapper { height:100%; }
     {% endif %}
 
     <div class="login-panel-bottom-container d-flex justify-content-center" id="login-bottom">
+        {% if not hide_password_login %}
         <a href="{{ SITE_ROOT }}accounts/password/reset/" class="normal px-2 bottom-item">{% trans "Forgot password?" %}</a>
+        {% endif %}
         {% if enable_signup %}
         <a href="{{ signup_url }}" class="normal px-2 bottom-item" id="sign-up">{% trans "Signup" %}</a>
         {% endif %}
@@ -167,7 +171,9 @@ $('#lang-context').on('click', function() {
     });
 });
 
+{% if not hide_password_login %}
 $('[name="login"]').trigger('focus');
+{% endif %}
 
 $('#toggle-show-password').on('click', function() {
   var isPasswordVisible = $(this).toggleClass('password-visibility-icon-visible').hasClass('password-visibility-icon-visible');
